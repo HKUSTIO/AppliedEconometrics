@@ -1,6 +1,6 @@
 ---
-title: "PhD Applied Econometrics"
-subtitle: "Introduction"
+title: "Introduction"
+subtitle: "PhD Applied Econometrics"
 date: "2021-09-01"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
@@ -12,5 +12,68 @@ output:
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+## Prerequisite
+
+- ECON5300.
+- Understand the basics of statistical inference, ordinary least squares estimation, instrumental variable estimation, generalized method of moments, maximum likelihood estimation, and the estimation of panel data models.
+
 ## Learning Goal
+
+- The ultimate learning goal is to be able to establish and implement the empirical strategy for supporting empirical statements.
+- This requires understanding the concepts and theory of econometrics and causal inference and the application of these methods in recent publications. 
+- This also requires understanding programming and project management for conducting applied microeconomics research. 
+
+## Topics
+
+- Potential outcome model.
+- Classical randomized experiments.
+- Regular assignment mechanism.
+- Difference-in-difference.
+- Regression discontinuity design.
+- Discrete choice model.
+- Machine learning.
+- Applications.
+
+## Textbook of Econometrics
+
+- Bruce Hansen, 2021, Econometrics, manuscript.
+  - [Author's page](https://www.ssc.wisc.edu/~bhansen/econometrics/) 
+- Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+  - [Publisher's website](https://www.cambridge.org/core/books/causal-inference-for-statistics-social-and-biomedical-sciences/71126BE90C58F1A431FE9B2DD07938AB)
+
+## Textbook of R
+
+- Garrett Grolemund, Hands-on Programming with R.
+  - [Online](https://rstudio-education.github.io/hopr/)
+- Hadley Wickham and Garrett Grolemund, R for Data Science.
+  - [Online](https://r4ds.had.co.nz/)
+- Hadley Wickham, R Packages.
+  - [Online](https://r-pkgs.org/)
+- Christoph Hanck, Martin Arnold, Alexander Gerber, and Martin Schmelzer, Introduction to Econometrics with R.
+  - [Online](https://www.econometrics-with-r.org/)
+
+## Evaluation
+
+- Homework for each topic:
+  - Write R code to simulate data.
+  - Write R code to estimate the parameters using the method.
+  - Students can use packages in R.
+
+- Presentation of recent publications:
+  - Pick up 1 applied microeconomics paper published in the top 5 journals since 2010.
+  - Summarize the motivation, questions, and main findings in 3 pages.
+  - List up empirical statements claimed in the paper.
+  - Critically evaluate the empirical strategy used to support each statement.
+
+- No exam.
+
+
+
+
+
+
+
+
+
+
 

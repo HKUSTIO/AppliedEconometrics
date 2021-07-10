@@ -1,0 +1,100 @@
+---
+title: "Potential Outcome Model"
+subtitle: "PhD Applied Econometrics"
+date: "2021-09-01"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+
+## Unit and action
+
+
+- Consider a situation where an _action_ (or manipulation, treatment, or intervention) is applied to a _unit_.
+- For example, I (=unit) take the aspirin (=action) and you (= another unit) do not take the aspirin (=another action).
+
+## Potential outcomes
+
+- The potential outcome is the outcome that could happen when an action was applied to a unit.
+- For example, the potential outcome for me when I take Aspirin, denoted by $Y(Aspirin)$, takes a value of either headache or no headache. 
+- The potential outcome for me when I do not take Aspirin, denoted by $Y(No Aspirin)$, also takes a value of either headache or no headache.
+- Supose that the true potential outcomes are like:
+
+
+| Unit | Potential outcomes | |
+|------|--------------------|-|
+| | $Y(Aspirin)$ | $Y(No Aspirin)$ |
+| I | No Headache | Headache |
+
+## Causal effect
+
+- The causal effect of taking the aspirin for me involves the comparison of two potential outcomes $Y(Aspirin)$ and $Y(No Aspirin)$.
+- If $Y(Aspirin)$ is No Headache and $Y(NoAspirin)$ is Headache, the causal effect is labeled as the Improvement due to Aspirin.
+
+
+| Unit | Potential outcomes | | Causal effect |
+|------|--------------------|-|---------------|
+| | $Y(Aspirin)$ | $Y(No Aspirin)$ | |
+| I | No Headache | Headache | Improvement due to Aspirin |
+
+## Possible causal effects
+
+- The truth is either of the following scenarios but we do not know which is true:
+
+| Unit | Potential outcomes | | Causal effect |
+|------|--------------------|-|---------------|
+| | $Y(Aspirin)$ | $Y(No Aspirin)$ | |
+| I | No Headache | Headache | Improvement due to Aspirin |
+| I | No Headache | No Headache | Headache gone regardless of Aspirin |
+| I | Headache | No Headache | Aspirin caused headache |
+| I | Headache | Headache | No effect of Aspirin |
+
+## Fundamental problem of causal inference
+
+- The definition depends on the potential outcomes, but not on which outcome is actually observed.
+    - For example, I take Aspirin and feel no headache can be either of Improvement due to Aspirin and Headache gone regardless of Aspirin, becuase the headache could have gone without taking Aspirin.
+- The definition is based on the comparison of potential outcomes of the same unit.
+    - For example, I take Aspirin and feel no headache and you do not take Aspirin and feel headache does not mean that Aspirin improved my headache.
+- The _individual causal effect_ is _well-defined_ but _never estimated_ because at most one of the potential outcomes can be realized and observed for each unit.
+
+
+## Complications with multiple units
+
+- Multiple units, I and you, may take actions.
+- In general, my action can affect you and your action can affect me. 
+- In this case, the potential outome is defined for each pair of actions for me and you.
+  - $Y(Aspirin, Aspirin)$, $Y(Aspirin, No Aspirin)$, $Y(No Aspirin, Aspirin)$, $Y(No Aspirin, No Aspirin)$ takes a value of either Headache or No Headache.
+
+
+## SUTVA
+
+- To avoid this complication, we assume:
+
+- __Assumption: SUTVA (Stable unit treatment value assumption)__: 
+  1. The potential outcomes for any unit do not vary with the treatments assigned to other units, and;
+  2. there are no different forms or versions of each treatment level, which lead to different potential outcomes.
+  
+
+## Assignment mechanism
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
