@@ -3146,7 +3146,9 @@ slide:not(.current) .plotly.html-widget{
           </hgroup>
   </slide>
 
-<slide class=""><hgroup><h2>Unit and action</h2></hgroup><article  id="unit-and-action">
+<slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Causality: The Basic Framework</h2></hgroup><article  id="causality-the-basic-framework">
+
+</article></slide><slide class=""><hgroup><h2>Unit and action</h2></hgroup><article  id="unit-and-action">
 
 <ul>
 <li>Consider a situation where an <em>action</em> (or manipulation, treatment, or intervention) is applied to a <em>unit</em>.</li>
@@ -3293,7 +3295,247 @@ slide:not(.current) .plotly.html-widget{
 </ol></li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Assignment mechanism</h2></hgroup><article  id="assignment-mechanism"></article></slide>
+</article></slide><slide class=""><hgroup><h2>Notations</h2></hgroup><article  id="notations">
+
+<ul>
+<li>Units: \(i = 1, \cdots, N\).</li>
+<li>Treatment indicator: \(W_i \in \{0, 1\}\).</li>
+<li>Potential outcomes: \(Y_i(W_i)\).</li>
+<li>Pre-treatment variabels or covariates: \(X_i\).</li>
+<li>\(\mathbf{Y}(0)\): and \(\mathbf{Y}(1)\) be the \(N\)-component column vectors of potential outcomes with \(i\)th elements equal to \(Y_i(0)\) and \(Y_i(1)\).</li>
+<li>\(\mathbf{W}\): \(N\)-component column vector with \(i\)th element equal to \(W_i\).</li>
+<li>\(\mathbf{X}\): \(N \times K\) matrix of covariates with \(i\)th row equal to \(X_i\).</li>
+<li>The set of treatments to which unit \(i\) can be exposed: \(\mathbb{T}_i\).</li>
+<li>Assume \(\mathbb{T}_i = \mathbb{T} = \{0, 1\}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Causal estimands</h2></hgroup><article  id="causal-estimands">
+
+<ul>
+<li><p>The <em>unit-level causal effects</em>: \[
+Y_i(1) - Y_i(0), i = 1, \cdots, N.
+\]</p></li>
+<li><p>The <em>average causal effect</em>: \[
+\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)].
+\]</p></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Causal estimands</h2></hgroup><article  id="causal-estimands-1">
+
+<ul>
+<li>The <em>average causal effect conditional on the covariate</em>:</li>
+</ul>
+
+<p>\[
+\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, X_i = f}^N [Y_i(1) - Y_i(0)].
+\]</p>
+
+<ul>
+<li>The <em>average causal effect for those who were exposed to it</em>:</li>
+</ul>
+
+<p>\[
+\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, W_i = 1}^N [Y_i(1) - Y_i(0)].
+\]</p>
+
+</article></slide><slide class=""><hgroup><h2>Causal estimands</h2></hgroup><article  id="causal-estimands-2">
+
+<ul>
+<li>The <em>average causal effect for positive outcomes</em>: \[
+\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i(0) &gt; 0, Y_i(1) &gt; 0}^N [Y_i(1) - Y_i(0)].
+\]
+
+<ul>
+<li>e.g. effects on wages for employed workers.</li>
+<li>The definition depends on the potential outcomes but not on observed outcomes.</li>
+</ul></li>
+<li>The general function of potential outcomes: \[
+\tau = \tau(\mathbf{Y}(0), \mathbf{Y}(1), \mathbf{X}, \mathbf{W}),
+\]
+
+<ul>
+<li>where \(\tau\) is a row-exchangeable function.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Causal inference as missing data problem</h2></hgroup><article  id="causal-inference-as-missing-data-problem">
+
+<table class = 'rmdtable'>
+<tr class="header">
+<th align="left">Unit</th>
+<th align="left">Potential outcomes</th>
+<th align="left"></th>
+<th align="left">Causal Effecte</th>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">\(Y_i(0)\)</td>
+<td align="left">\(Y_i(1)\)</td>
+<td align="left">\(Y_i(1) - Y_i(0)\)</td>
+</tr>
+<tr class="even">
+<td align="left">Patient 1</td>
+<td align="left">1</td>
+<td align="left">7</td>
+<td align="left">6</td>
+</tr>
+<tr class="odd">
+<td align="left">Patient 2</td>
+<td align="left">6</td>
+<td align="left">5</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">Patient 3</td>
+<td align="left">1</td>
+<td align="left">5</td>
+<td align="left">4</td>
+</tr>
+<tr class="odd">
+<td align="left">Patient 4</td>
+<td align="left">8</td>
+<td align="left">7</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">Average</td>
+<td align="left">4</td>
+<td align="left">6</td>
+<td align="left">2</td>
+</tr>
+</table>
+
+<ul>
+<li>The average causal effect of this population is 2.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observed outcomes</h2></hgroup><article  id="observed-outcomes">
+
+<ul>
+<li><p>The <em>observed</em> outcome of unit \(i\) is: \[
+Y_i^{obs} = Y_i(W_i) = 
+\begin{cases}
+Y_i(0) &amp; \text{   if   } W_i = 0\\
+Y_i(1) &amp; \text{   if   } W_i = 1.
+\end{cases}
+\]</p></li>
+<li><p>The <em>missing</em> potential outcome of unit \(i\) is: \[
+Y_i^{mis} = Y_i(1 - W_i) = 
+\begin{cases}
+Y_i(1) &amp; \text{   if   } W_i = 0\\
+Y_i(0) &amp; \text{   if   } W_i = 1.
+\end{cases}
+\]</p></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observations from the previous treatment</h2></hgroup><article  id="observations-from-the-previous-treatment">
+
+<table class = 'rmdtable'>
+<tr class="header">
+<th align="left">Unit</th>
+<th align="left">Treatment</th>
+<th align="left">Observed outcome</th>
+</tr>
+<tr class="odd">
+<td align="left">Patient 1</td>
+<td align="left">1</td>
+<td align="left">7</td>
+</tr>
+<tr class="even">
+<td align="left">Patient 2</td>
+<td align="left">0</td>
+<td align="left">6</td>
+</tr>
+<tr class="odd">
+<td align="left">Patient 3</td>
+<td align="left">1</td>
+<td align="left">5</td>
+</tr>
+<tr class="even">
+<td align="left">Patient 4</td>
+<td align="left">0</td>
+<td align="left">8</td>
+</tr>
+</table>
+
+<ul>
+<li>The average outcomes are 6 for teated and 7 for not treated.</li>
+<li>The simple difference means that the treatment has the causal effect of -1, whreas the true average causal effect is 2.</li>
+<li>No valid coclusion can be made without knowing the treatment assignment mechanism to correct the missing data problem.</li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>A Classification of Assignment Mechanisms</h2></hgroup><article  id="a-classification-of-assignment-mechanisms">
+
+</article></slide><slide class=""><hgroup><h2>Assignment mechanism</h2></hgroup><article  id="assignment-mechanism">
+
+<ul>
+<li><p>The <em>assignment mechanism</em> is a function that assigns probabilities to all \(2^N\) possible values for the \(N\)-vector of assignments \(\mathbf{W}\), given the \(N\)-vectors of potential outcomes \(\mathbf{Y}(0)\) and \(\mathbf{Y}(1)\), and given \(N \times K\) matrix of covariates \(\mathbf{X}\).</p></li>
+<li><p><strong>Definition: Assignment Mechanism</strong>:</p>
+
+<ul>
+<li>Given a population of \(N\) units, the assignment mechanism is a row-exchangeable function \(\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]\), taking on values in \([0, 1]\), satisfying: \[
+  \sum_{\mathbf{W} \in \{0, 1\}^N} \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 1,
+  \] for all \(\mathbf{X}\), \(\mathbf{U}(1)\), and \(\mathbf{Y}(1)\).</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Remarks on the assignment mechanism</h2></hgroup><article  id="remarks-on-the-assignment-mechanism">
+
+<ul>
+<li>In general, dependence of the assignment on the potential outcomes is not ruled out.</li>
+<li>The dependence of the assignment on the covariate, assignment, and the potential outcomes of other units does not contradict with SUTVA, because SUTVA is about the definition of the potential outcomes, i.e., a function of what is \(Y_i\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Unit assigmnemt probability</h2></hgroup><article  id="unit-assigmnemt-probability">
+
+<ul>
+<li>Assignment mechanism is a joint probability of assignments for the entire population.</li>
+<li>We can derive the unit assignment probability from the assignment mechanism:</li>
+<li><strong>Definition: Unit Assignment Probability</strong>: \[
+  p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)) = \sum_{\mathbf{W}: W_i = 1} \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]
+  \]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Finite population propensity score</h2></hgroup><article  id="finite-population-propensity-score">
+
+<ul>
+<li>The average unit assignment probability for units with \(X_i = x\) is called the <em>propesity score</em> at \(x\).</li>
+<li><strong>Definition: Finite Population Propensity Score</strong>: \[
+  e(x) = \frac{1}{N(x)} \sum_{i: X_i = x} p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)),
+  \] where \(N(x) = \#\{i = 1, \cdots, N| X_i = x\}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Restrictions on the assignment mechanism</h2></hgroup><article  id="restrictions-on-the-assignment-mechanism">
+
+<ul>
+<li><p>To classify the various types of assignment mechanisms, present three general properties that assignment mechanisms may satisfy.</p>
+
+<ol>
+<li>Individualistic assignment.</li>
+<li>Probabilistic assignment.</li>
+<li>Unconfounded assignment.</li>
+</ol></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Individualistic assignment</h2></hgroup><article  id="individualistic-assignment">
+
+<ul>
+<li>The first restriction limits the dependence of the treatment assignment for unit \(i\) on the outcomes and assignments for other units.</li>
+<li><strong>Definition: Individualistic Assignemnt</strong>:
+
+<ul>
+<li>An assignment mechanism \(\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]\) is <em>individualistic</em> if, for some functions \(q(\cdot) \in [0, 1]\): \[
+p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(X_i, Y_i(0), Y_i(1))
+\]</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Probabilistic assignment</h2></hgroup><article  id="probabilistic-assignment">
+
+<ul>
+<li>The second restriction requires that every unit has positive probability of being assigned to treatment level 0 and to treatment level 1.</li>
+<li><strong>Definition: Probabilistic Assignment</strong>:</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>

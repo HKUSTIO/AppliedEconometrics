@@ -12,6 +12,7 @@ output:
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+# Causality: The Basic Framework
 
 ## Unit and action
 
@@ -81,20 +82,166 @@ knitr::opts_chunk$set(echo = FALSE)
   2. there are no different forms or versions of each treatment level, which lead to different potential outcomes.
   
 
+## Notations
+
+- Units: $i = 1, \cdots, N$.
+- Treatment indicator: $W_i \in \{0, 1\}$.
+- Potential outcomes: $Y_i(W_i)$.
+- Pre-treatment variabels or covariates: $X_i$.
+- $\mathbf{Y}(0)$: and $\mathbf{Y}(1)$ be the $N$-component column vectors of potential outcomes with $i$th elements equal to $Y_i(0)$ and $Y_i(1)$.
+- $\mathbf{W}$: $N$-component column vector with $i$th element equal to $W_i$.
+- $\mathbf{X}$: $N \times K$ matrix of covariates with $i$th row equal to $X_i$.
+- The set of treatments to which unit $i$ can be exposed: $\mathbb{T}_i$.
+- Assume $\mathbb{T}_i = \mathbb{T} = \{0, 1\}$.
+
+## Causal estimands
+
+
+- The _unit-level causal effects_:
+$$
+Y_i(1) - Y_i(0), i = 1, \cdots, N.
+$$
+
+- The _average causal effect_:
+$$
+\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)].
+$$
+
+## Causal estimands
+
+- The _average causal effect conditional on the covariate_:
+
+$$
+\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, X_i = f}^N [Y_i(1) - Y_i(0)].
+$$
+
+- The _average causal effect for those who were exposed to it_:
+
+$$
+\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, W_i = 1}^N [Y_i(1) - Y_i(0)].
+$$
+
+## Causal estimands
+
+- The _average causal effect for positive outcomes_:
+$$
+\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i(0) > 0, Y_i(1) > 0}^N [Y_i(1) - Y_i(0)].
+$$
+  - e.g. effects on wages for employed workers.
+  - The definition depends on the potential outcomes but not on observed outcomes.
+
+
+- The general function of potential outcomes:
+$$
+\tau = \tau(\mathbf{Y}(0), \mathbf{Y}(1), \mathbf{X}, \mathbf{W}),
+$$
+    - where $\tau$ is a row-exchangeable function.
+
+
+## Causal inference as missing data problem
+
+| Unit | Potential outcomes | | Causal Effecte |
+|------|--------------------|-|----------------|
+| | $Y_i(0)$ | $Y_i(1)$ | $Y_i(1) - Y_i(0)$ |
+| Patient 1 | 1 | 7 | 6 |
+| Patient 2 | 6 | 5 | -1 |
+| Patient 3 | 1 | 5 | 4 |
+| Patient 4 | 8 | 7 | -1 |
+| Average | 4 | 6 | 2 |
+
+- The average causal effect of this population is 2.
+
+
+## Observed outcomes
+
+- The _observed_ outcome of unit $i$ is:
+$$
+Y_i^{obs} = Y_i(W_i) = 
+\begin{cases}
+Y_i(0) & \text{   if   } W_i = 0\\
+Y_i(1) & \text{   if   } W_i = 1.
+\end{cases}
+$$
+
+
+- The _missing_ potential outcome of unit $i$ is:
+$$
+Y_i^{mis} = Y_i(1 - W_i) = 
+\begin{cases}
+Y_i(1) & \text{   if   } W_i = 0\\
+Y_i(0) & \text{   if   } W_i = 1.
+\end{cases}
+$$
+
+## Observations from the previous treatment
+
+| Unit | Treatment | Observed outcome |
+|------|-----------|------------------|
+| Patient 1 | 1 | 7 |
+| Patient 2 | 0 | 6 |
+| Patient 3 | 1 | 5 |
+| Patient 4 | 0 | 8 |
+
+- The average outcomes are 6 for teated and 7 for not treated.
+- The simple difference means that the treatment has the causal effect of -1, whreas the true average causal effect is 2.
+- No valid coclusion can be made without knowing the treatment assignment mechanism to correct the missing data problem.
+
+# A Classification of Assignment Mechanisms 
+
 ## Assignment mechanism
 
+- The _assignment mechanism_ is a function that assigns probabilities to all $2^N$ possible values for the $N$-vector of assignments $\mathbf{W}$, given the $N$-vectors of potential outcomes $\mathbf{Y}(0)$ and $\mathbf{Y}(1)$, and given $N \times K$ matrix of covariates $\mathbf{X}$.
+
+- __Definition: Assignment Mechanism__:
+    - Given a population of $N$ units, the assignment mechanism is a row-exchangeable function $\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]$, taking on values in $[0, 1]$, satisfying:
+    $$
+    \sum_{\mathbf{W} \in \{0, 1\}^N} \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 1,
+    $$
+    for all $\mathbf{X}$, $\mathbf{U}(1)$, and $\mathbf{Y}(1)$.
+    
+## Remarks on the assignment mechanism
+
+- In general, dependence of the assignment on the potential outcomes is not ruled out.
+- The dependence of the assignment on the covariate, assignment, and the potential outcomes of other units does not contradict with SUTVA, because SUTVA is about the definition of the potential outcomes, i.e., a function of what is $Y_i$.
+    
+## Unit assigmnemt probability
+
+- Assignment mechanism is a joint probability of assignments for the entire population.
+- We can derive the unit assignment probability from the assignment mechanism:
+- __Definition: Unit Assignment Probability__:
+    $$
+    p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)) = \sum_{\mathbf{W}: W_i = 1} \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]
+    $$
+    
+## Finite population propensity score
+
+- The average unit assignment probability for units with $X_i = x$ is called the _propesity score_ at $x$.
+- __Definition: Finite Population Propensity Score__:
+    $$
+    e(x) = \frac{1}{N(x)} \sum_{i: X_i = x} p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)),
+    $$
+    where $N(x) = \#\{i = 1, \cdots, N| X_i = x\}$.
+    
+    
+## Restrictions on the assignment mechanism
+
+- To classify the various types of assignment mechanisms, present three general properties that assignment mechanisms may satisfy.
+
+  1. Individualistic assignment.
+  2. Probabilistic assignment.
+  3. Unconfounded assignment.
 
 
+## Individualistic assignment
 
+- The first restriction limits the dependence of the treatment assignment for unit $i$ on the outcomes and assignments for other units.
+- __Definition: Individualistic Assignemnt__:
+  - An assignment mechanism $\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _individualistic_ if, for some functions $q(\cdot) \in [0, 1]$:
+  $$
+  p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(X_i, Y_i(0), Y_i(1))
+  $$
 
+## Probabilistic assignment
 
-
-
-
-
-
-
-
-
-
-
+- The second restriction requires that every unit has positive probability of being assigned to treatment level 0 and to treatment level 1.
+- __Definition: Probabilistic Assignment__:
