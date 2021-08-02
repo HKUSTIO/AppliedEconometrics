@@ -245,3 +245,65 @@ $$
 
 - The second restriction requires that every unit has positive probability of being assigned to treatment level 0 and to treatment level 1.
 - __Definition: Probabilistic Assignment__:
+  - An assignment mechanism $\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _probabilistic_ if:
+  $$
+  0 < p_i(\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)) < 1, \forall \mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0), \forall i.
+  $$
+
+
+## Unconfounded assignment
+
+- The third condition states that the assignment does not depend on the potential outcome.
+- __Definition: Unconfounded Assignment__:
+  - An assignment mechanism $\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _unconfounded_ if:
+  $$
+  \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1)', \mathbf{Y}(0)']
+  $$
+  for all $\mathbf{W}, \mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0), \mathbf{Y}(1)', \mathbf{Y}(0)'$.
+- If an assignment mechanism is unconfounded, we can simplify the assignment to $\mathbb{P}(\mathbf{W}|\mathbf{X})$.
+
+## Individualistic, probabilistic, and unconfounded assignment
+
+- The assignment mechanism is written as:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}(\mathbf{W}|\mathbf{X}) = c \cdot \prod_{i = 1}^N q(X_i)^{W_i} \cdot [1 - q(X_i)]^{1 - W_i},
+$$
+and the propensity score is the unit-level assignment probability:
+$$
+e(x) = q(x).
+$$
+- Given individualistic assignment, the combination of probabilistic and unconfounded assignment is referred to as _strongly ignorable treatment assignment_.
+
+
+## Randomized experiment
+
+- __Definition: Randomized Experiment__:
+  - A _randomized experiment_ is an assignment mechanism that:
+    - is probabilistic, and
+    - has a known functional form that is controlled by the researcher.
+  
+- __Definition: Classical Randomized Experiment__:
+  - A _classical randomized experiment_ is a randomized experiment with an assignment mechanism that is:
+    - individualistic, and
+    - unconfounded.
+
+## Observational studies: Regular assignment mechanisms (with compliance)
+
+- __Definition: Observational Study__:
+  - An assignment mechanism corresponds to an observational study if the functional form of the assignment mechanism is known.
+  
+- __Definition: Regular Assignment Mechanism__:
+  - An assignment mechanism is _regular_ if:
+    - the assignment mechanism is individualistic,
+    - the assignment mechanism is probabilistic, and
+    - the assignment mechanism is unconfounded.
+
+## Observational studies: Regular assignment mechanism with non-compliance
+
+- There is a situation where the _assignment_ to the treatment, such as the invitation to the job training program, is unconfounded, but the _receipt_ of the treatment, such as the participation in the job training, is confounded.
+- This regular assignment mechanism _with non-compliance_ needs a special consideration.
+
+
+
+
+
