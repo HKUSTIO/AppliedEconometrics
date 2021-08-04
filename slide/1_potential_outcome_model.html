@@ -9,7 +9,6 @@
 
 
 
-  <meta name="date" content="2021-09-01" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,7 +109,6 @@ slide:not(.current) .plotly.html-widget{
       <h1 data-config-title><!-- populated from slide_config.json --></h1>
       <h2 data-config-subtitle><!-- populated from slide_config.json --></h2>
       <p data-config-presenter><!-- populated from slide_config.json --></p>
-            <p style="margin-top: 6px; margin-left: -2px;">2021-09-01</p>
           </hgroup>
   </slide>
 
@@ -427,8 +425,8 @@ Y_i(0) &amp; \text{   if   } W_i = 1.
 </table>
 
 <ul>
-<li>The average outcomes are 6 for teated and 7 for not treated.</li>
-<li>The simple difference means that the treatment has the causal effect of -1, whreas the true average causal effect is 2.</li>
+<li>The average outcomes are 6 for treated and 7 for not treated.</li>
+<li>The simple difference means that the treatment has the causal effect of -1, whereas the true average causal effect is 2.</li>
 <li>No valid coclusion can be made without knowing the treatment assignment mechanism to correct the missing data problem.</li>
 </ul>
 
@@ -561,6 +559,67 @@ e(x) = q(x).
 </ul></li>
 </ul>
 
+</article></slide><slide class=""><hgroup><h2>Completely randomized experiments</h2></hgroup><article  id="completely-randomized-experiments">
+
+<ul>
+<li>A fixed number of units, say \(N_t\), is drawn at random from the population of \(N\) units to receive the active treatment, with the remaining \(N_c = N - N_t\) assigned to the control group.</li>
+<li>The assignment probability: \[
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\begin{pmatrix}
+N\\
+N_t
+\end{pmatrix}^{-1},
+\] for all \(\mathbf{W}\) such that \(\sum_{i = 1}^N W_i = N_t\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Stratfied randomized experiments</h2></hgroup><article  id="stratfied-randomized-experiments">
+
+<ul>
+<li>First partition the population on the basis of covariate values into \(G\) strata, i.e. if the covariate space is \(\mathbb{X}\), partition \(\mathbb{X}\) into \(\mathbb{X}_1, \cdots, \mathbb{X}_G\), so that \(\bigcup_g \mathbb{X}_g = \mathbb{X}\) and \(\mathbb{X}_g \cap \mathbb{X}_{g&#39;} = \emptyset\) if \(g \neq g&#39;\).</li>
+<li>Let \(G_{ig} = 1_{X_i \in \mathbf{X}_g}\) and \(N_g\) be the number of units in stratum \(g\).</li>
+<li>Fix the number of treated units in each stratum as \(N_{tg}\) such that \(\sum_g N_{tg} = N_t\).</li>
+<li>The assignment probability is: \[
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\begin{pmatrix}
+N_g\\
+N_{tg}
+\end{pmatrix}^{-1},
+\] for all \(\mathbf{W}\) such that \(\sum_{i = 1}^N W_i \cdot G_{ig} = N_{tg}\) for all \(g\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Paired randomized experiments</h2></hgroup><article  id="paired-randomized-experiments">
+
+<ul>
+<li>An extreme case of stratification where each stratum contains exactly one treated unit and exactly one control unit.</li>
+<li>There are \(G = N/2\) strata and \(N_g = 2\) and \(N_{tg} = 1\) for all \(g\).</li>
+<li>The assignment probability is: \[
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
+\] for all \(\mathbf{W}\) such that \(\sum_{i = 1}^N W_i \cdot G_{ig} = 1\) for all \(g\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Clustered randomized experiments</h2></hgroup><article  id="clustered-randomized-experiments">
+
+<ul>
+<li>Partition the covariate space into clusters and treatments are assigned randomly to entire clusters, with all units within a cluster receiving the same level of the treatment.</li>
+<li>This design may be motivated by concerns that there are interactions between units.</li>
+<li>\(G_t\) out of \(G\) clusters are selected randomly to be assigned to the treatment group.</li>
+<li>Let \(\overline{W}_g = \sum_{i: G_{ig} = 1} W_i / N_g\) be the average value of \(W_i\).</li>
+<li>The assignment probability is: \[
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\begin{pmatrix}
+G \\
+G_t
+\end{pmatrix}^{-1},
+\] for all \(\mathbf{W}\) such that if \(G_{ig} = G_{i&#39;g} = 1\) and \(\sum_g \overline{W}_g = G_t\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observational studies: Regular assignment mechanism with non-compliance</h2></hgroup><article  id="observational-studies-regular-assignment-mechanism-with-non-compliance">
+
+<ul>
+<li>There is a situation where the <em>assignment</em> to the treatment, such as the invitation to the job training program, is unconfounded, but the <em>receipt</em> of the treatment, such as the participation in the job training, is confounded.</li>
+<li>This regular assignment mechanism <em>with non-compliance</em> needs a special consideration.</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Observational studies: Regular assignment mechanisms (with compliance)</h2></hgroup><article  id="observational-studies-regular-assignment-mechanisms-with-compliance">
 
 <ul>
@@ -582,11 +641,14 @@ e(x) = q(x).
 </ul></li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Observational studies: Regular assignment mechanism with non-compliance</h2></hgroup><article  id="observational-studies-regular-assignment-mechanism-with-non-compliance">
+</article></slide><slide class=""><hgroup><h2>Sampling-based and randomization-based approaches</h2></hgroup><article  id="sampling-based-and-randomization-based-approaches">
 
 <ul>
-<li>There is a situation where the <em>assignment</em> to the treatment, such as the invitation to the job training program, is unconfounded, but the <em>receipt</em> of the treatment, such as the participation in the job training, is confounded.</li>
-<li>This regular assignment mechanism <em>with non-compliance</em> needs a special consideration.</li>
+<li>It is common to view the sample analyzed as a random sample drawn randomly from a large super-population.</li>
+<li>In this sampling-based approach, the uncertainty is viewed as arising from this sampling, with knowledge of the full population leading to full knowledge of the estimands.</li>
+<li>In this lecture, employ the randomization-based approach: we view the sample at hand as the full population of interest and define the estimands in terms of this finite population.</li>
+<li>The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, the we cannot infer the exact values of the estimands even if all units in the population are observed.</li>
+<li>The randomnes comes from the treatment assignment mechanism, not from the sampling.</li>
 </ul></article></slide>
 
 

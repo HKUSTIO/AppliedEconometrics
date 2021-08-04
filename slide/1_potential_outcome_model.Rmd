@@ -181,8 +181,8 @@ $$
 | Patient 3 | 1 | 5 |
 | Patient 4 | 0 | 8 |
 
-- The average outcomes are 6 for teated and 7 for not treated.
-- The simple difference means that the treatment has the causal effect of -1, whreas the true average causal effect is 2.
+- The average outcomes are 6 for treated and 7 for not treated.
+- The simple difference means that the treatment has the causal effect of -1, whereas the true average causal effect is 2.
 - No valid coclusion can be made without knowing the treatment assignment mechanism to correct the missing data problem.
 
 # A Classification of Assignment Mechanisms 
@@ -285,6 +285,69 @@ $$
   - A _classical randomized experiment_ is a randomized experiment with an assignment mechanism that is:
     - individualistic, and
     - unconfounded.
+    
+## Completely randomized experiments
+
+- A fixed number of units, say $N_t$, is drawn at random from the population of $N$ units to receive the active treatment, with the remaining $N_c = N - N_t$ assigned to the control group.
+- The assignment probability:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\begin{pmatrix}
+N\\
+N_t
+\end{pmatrix}^{-1},
+$$
+for all $\mathbf{W}$ such that $\sum_{i = 1}^N W_i = N_t$.
+
+## Stratfied randomized experiments
+
+- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{X}$, partition $\mathbb{X}$ into $\mathbb{X}_1, \cdots, \mathbb{X}_G$, so that $\bigcup_g \mathbb{X}_g = \mathbb{X}$ and $\mathbb{X}_g \cap \mathbb{X}_{g'} = \emptyset$ if $g \neq g'$.
+- Let $G_{ig} = 1_{X_i \in \mathbf{X}_g}$ and $N_g$ be the number of units in stratum $g$.
+- Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_t$.
+- The assignment probability is:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\begin{pmatrix}
+N_g\\
+N_{tg}
+\end{pmatrix}^{-1},
+$$
+for all $\mathbf{W}$ such that $\sum_{i = 1}^N W_i \cdot G_{ig} = N_{tg}$ for all $g$.
+
+## Paired randomized experiments
+
+- An extreme case of stratification where each stratum contains exactly one treated unit and exactly one control unit.
+- There are $G = N/2$ strata and $N_g = 2$ and $N_{tg} = 1$ for all $g$.
+- The assignment probability is:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
+$$
+for all $\mathbf{W}$ such that $\sum_{i = 1}^N W_i \cdot G_{ig} = 1$ for all $g$.
+
+
+## Clustered randomized experiments
+
+- Partition the covariate space into clusters and treatments are assigned randomly to entire clusters, with all units within a cluster receiving the same level of the treatment.
+- This design may be motivated by concerns that there are interactions between units.
+- $G_t$ out of $G$ clusters are selected randomly to be assigned to the treatment group.
+- Let $\overline{W}_g = \sum_{i: G_{ig} = 1} W_i / N_g$ be the average value of $W_i$.
+- The assignment probability is:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\begin{pmatrix}
+G \\
+G_t
+\end{pmatrix}^{-1},
+$$
+for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W}_g = G_t$.
+
+
+## Observational studies: Regular assignment mechanism with non-compliance
+
+- There is a situation where the _assignment_ to the treatment, such as the invitation to the job training program, is unconfounded, but the _receipt_ of the treatment, such as the participation in the job training, is confounded.
+- This regular assignment mechanism _with non-compliance_ needs a special consideration.
+
+
 
 ## Observational studies: Regular assignment mechanisms (with compliance)
 
@@ -297,12 +360,11 @@ $$
     - the assignment mechanism is probabilistic, and
     - the assignment mechanism is unconfounded.
 
-## Observational studies: Regular assignment mechanism with non-compliance
+## Sampling-based and randomization-based approaches
 
-- There is a situation where the _assignment_ to the treatment, such as the invitation to the job training program, is unconfounded, but the _receipt_ of the treatment, such as the participation in the job training, is confounded.
-- This regular assignment mechanism _with non-compliance_ needs a special consideration.
-
-
-
-
+- It is common to view the sample analyzed as a random sample drawn randomly from a large super-population.
+- In this sampling-based approach, the uncertainty is viewed as arising from this sampling, with knowledge of the full population leading to full knowledge of the estimands.
+- In this lecture, employ the randomization-based approach: we view the sample at hand as the full population of interest and define the estimands in terms of this finite population.
+- The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, the we cannot infer the exact values of the estimands even if all units in the population are observed.
+- The randomness comes from the treatment assignment mechanism, not from the sampling.
 
