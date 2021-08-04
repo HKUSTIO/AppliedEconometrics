@@ -1,7 +1,6 @@
 ---
 title: "Potential Outcome Model"
 subtitle: "PhD Applied Econometrics"
-date: "2021-09-01"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
   ioslides_presentation:
