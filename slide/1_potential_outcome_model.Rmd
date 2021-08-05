@@ -364,7 +364,7 @@ for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W
 
 - It is common to view the sample analyzed as a random sample drawn randomly from a large super-population.
 - In this sampling-based approach, the uncertainty is viewed as arising from this sampling, with knowledge of the full population leading to full knowledge of the estimands.
-- In this lecture, employ the randomization-based approach: we view the sample at hand as the full population of interest and define the estimands in terms of this finite population.
-- The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, the we cannot infer the exact values of the estimands even if all units in the population are observed.
-- The randomness comes from the treatment assignment mechanism, not from the sampling.
+- We often employ the randomization-based approach: we view the sample at hand as the full population of interest and define the estimands in terms of this finite population.
+- The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, we cannot infer the exact values of the estimands even if all units in the population are observed.
+- Be careful about which approach is used.
 
