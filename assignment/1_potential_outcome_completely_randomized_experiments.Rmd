@@ -28,7 +28,7 @@ $$
 1. Critically read Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. “Incentives Work: Getting Teachers to Come to School.” The American Economic Review 102 (4): 1241–78.
   - List up the causal claims made in the paper as many as possible.
   - For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
-  - For each of the causal inferences, explain the assumptions needed to validate the method.
+  - For each of the causal inferences, explain the assumptions needed to validate the methods.
   - Describe how each of the assumptions are justified (or not justified) in the paper.
   
   
