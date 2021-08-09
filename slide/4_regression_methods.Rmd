@@ -13,3 +13,115 @@ library(foreach)
 library(magrittr)
 library(ggplot2)
 ```
+
+## Incorporating covariates
+
+- A researcher may wish to carry out if covariates are recorded for each unit.
+- If one has covariates observed prior to the randomization, one should modify the design of the experiment and carry out a stratified randomized experiment.
+- Moreover, if one has a conducted a completely randomized experiment where the randomization did not take the covariates into accoutn, one can just ignore the covariates and focus on the difference in means to estimate the average treatment effect. 
+
+## The role of ex-post covariate adjustment
+
+- Consider a case where the completely randomized experiments did not take the covariates into account at the design stage.
+- There are still some roles in ex-post covariate adjustment.
+- If the covariates are sufficiently strongly correlated with the potential outcomes, the estimation results may be more precise.
+- The covariates allow the assessments of heterogeneity in treatment effects.
+- If the randomization is compromised because of practical problems, adjusting for covariate differences may remove the biases. 
+
+## Regression methods and the randomization-based approach
+
+- We often use regression methods to estimate treatment effects, especially for controlling for covariates.
+- However, the inference of regression methods are based on sampling-based approach.
+- Moreover, the assumptions for the regression methods do not immediately follow from randomization.
+- Therefore, regression methods often go beyond analyses that are justified by randomization and end up with analyses that rely on a mix of randomization assumptions, modelling assumptions, and large sample approximations.
+
+## Mixing sampling-based and randomization-based approach
+
+- We assume that the sample of size $N$ can be a simple random sample drawn from an infinite super-population.
+- This random sample induces a distribution on the pair of potential outcomes and covariates.
+- Then, the treatment status is randomly assigned and observed outcome is determined.
+- The estimand is the super-population average treatment effect:
+$$
+\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)],
+$$
+which is the expected value of the unit-level treatment effects under the distribution induced by sampling from the super-population.
+
+## Notations
+
+- For each covariate value $X = x$;
+$$
+\mu_c(x) \equiv \mathbb{E}[Y_i(0)|X_i = x], \mu_t \equiv \mathbb{E}[Y_i(1) | X_i = x],
+$$
+$$
+\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^t \equiv \mathbb{E}[Y_i(0)|X_i = x],
+$$
+$$
+\tau(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x].
+$$
+- Marginally:
+$$
+\mu_c \equiv \mathbb{E}[Y_i(0)] = \mathbb{E}[\mu_c(X_i)], \mu_t \equiv \mathbb{E}[Y_i(1)] = \mathbb{E}[\mu_1(X_i)], 
+$$
+$$
+\sigma_c^2 \equiv \mathbb{V}[Y_i(0)] = \mathbb{E}[\sigma_c^2(X_i)] + \mathbb{V}[\mu_c(X_i)],
+$$
+$$
+\sigma_t^2 \equiv \mathbb{V}[Y_i(1)] = \mathbb{E}[\sigma_t^2(X_i)] + \mathbb{V}[\mu_t(X_i)].
+$$
+
+## Notations
+
+- For the covariates:
+$$
+\mu_X \equiv \mathbb{E}[X_i], \Omega_X \equiv \mathbb{V}(X_i) = \mathbb{E}[(X_i - \mu_X)' (X_i - \mu_X)].
+$$
+
+
+## Linear regression with no covariate
+
+- Specify a linear regression function for the observed outcome $Y_i^{obs}$:
+$$
+Y_i^{obs} = \alpha + \tau \cdot W_i + \epsilon_i.
+$$
+- Remark that this linear regression function is correctly specified without loss of generality, because we can set:
+$$
+\alpha = \mu_{c}, \tau = \tau_{sp}, \epsilon_i = Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}]. 
+$$
+
+## Ols estimator of $\tau$
+
+- The ordinary least squares (ols) estimator for $\tau$ is defined as:
+$$
+(\hat{\tau}_{ols}, \hat{\alpha}_{ols}) \equiv \text{argmin}_{\tau, \alpha} \sum_{i = 1}^N (Y_i^{obs} - \alpha - \tau \cdot W_i)^2,
+$$
+and is solved as:
+$$
+\hat{\tau}_{ols} = \frac{\sum_{i = 1}^N(W_i - \overline{W}) (Y_i^{obs} - \overline{Y}^{obs})}{\sum_{i = 1}^N (W_i - \overline{W})^2}, \hat{\alpha}_{ols} = \overline{Y}^{obs} - \hat{\tau}_{ols} \cdot \overline{W}, 
+$$
+where:
+$$
+\overline{Y}^{obs} \equiv \frac{1}{N} \sum_{i = 1}^N Y_i^{obs}, \overline{W} = \frac{1}{N} \sum_{i = 1}^N W_i.
+$$
+
+## Ols estimator as Neyman's estimator
+
+- A simple algebra shows that:
+$$
+\hat{\tau}_{ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{c} \equiv \hat{\tau}_{fs}
+$$
+- Thus, the ols estimator is equivalent to Neyman's estimator for the finite-sample average treatment effect.
+- In the previous lecture, we showed that $\hat{\tau}_{fs}$ is unbiased for $\tau_{sp}$ with random assignment and random sampling.
+- This shows that $\hat{\tau}_{ols}$ is unbiased for $\tau_{sp}$.
+
+
+## Is conditional mean zero assumption justified from the current setting?
+
+- We did not use the standard argument for the unbiasedness of the ols estimator that rely on the conditional mean zero assumption.
+- Can we justify this assumption from the random assignment and random sampling?
+- Specifying the linear regression model is equivalent to _defining_ $\epsilon_i$ as follows:
+$$
+\epsilon_i \equiv Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}].
+$$
+- In other words, can we derive $\mathbb{E}(\epsilon_i | W_i = w) = 0$ for $w = 0, 1$ from random assignment and randomg sampling?
+
+
