@@ -1,0 +1,15 @@
+---
+title: "Completely Randomized Experiments"
+subtitle: "Regression methods for completely randomized experiments"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+```

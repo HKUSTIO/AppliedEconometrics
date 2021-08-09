@@ -1,6 +1,6 @@
 ---
 title: "Completely Randomized Experiments"
-subtitle: "PhD Applied Econometrics"
+subtitle: "Neyman's inference for average treatment effects"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
   ioslides_presentation:
@@ -13,149 +13,6 @@ library(foreach)
 library(magrittr)
 library(ggplot2)
 ```
-
-# Fisher's exact p-value for sharp null hypotheses
-
-## Sharp null hypothesis
-
-- Consider the null hypothesis:
-$$
-H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
-$$
-- Under this null hypothesis, we can infer all the missing potential outcomes from the observed ones.
-- A null hypothesis of this property is called the _sharp null hypothesis_.
-- Under a sharp null hypothesis, we can infer the exact distribution of any statistics that is a function of $\mathbf{Y}^{obs}, \mathbf{W}$, and $\mathbf{X}$.
-
-## The difference in the means by treatment status
-
-- Consider a statistics:
-$$
-T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X}) \equiv \overline{Y}_t^{obs} - \overline{Y}_c^{c} = \frac{1}{N_t} \sum_{i: W_i = 1}Y_i^{obs} - \frac{1}{N_c} \sum_{i:W_i = 0} Y_i^{obs}.
-$$
-- The p-value of the observation $\mathbf{Y}^{obs}, \mathbf{W}^{ohbs}$, and $\mathbf{X}$ (where $\mathbf{W}^{ohbs}$ is the realized treatment assignment) is:
-$$
-p = \mathbb{P}[|T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X})| \ge |T^{ave}(\mathbf{W}^{obs}, \mathbf{Y}^{obs}, \mathbf{X})|],
-$$
-where the probability is about $\mathbf{W}$.
-
-## Calculating the p-value
-
-- Without the null hypothesis, we do not know the value of $\mathbf{Y}^{obs}$ when the treatment status $\mathbf{W}$ is changed.
-- However, under the null, we know that the treatment status does not change the value of $\mathbf{Y}^{obs}$.
-- Moreover, we know the distribution of $\mathbf{W}$.
-- Then, we can sample $\mathbf{W}$ and estimate the p-value by the empirical probability of the event $|T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X})| \ge |T^{ave}(\mathbf{W}^{obs}, \mathbf{Y}^{obs}, \mathbf{X})|$.
-
-
-## Simulation
-
-```{r}
-set.seed(1)
-N <- 1000
-R <- 1000
-e <- 0.5
-outcome <-
-  data.frame(
-    y0 = rnorm(N, mean = 0, sd = 1),
-    y1 = rnorm(N, mean = 0.2, sd = 1)
-  )
-head(outcome)
-```
-
-## Simulation
-
-```{r}
-assignment_realized <- (runif(N) < e)
-head(assignment_realized)
-outcome_realized <- 
-  outcome$y0 * (1 - assignment_realized) + outcome$y1 * assignment_realized
-head(outcome_realized)
-statistics_realized <- 
-  mean(outcome_realized[assignment_realized]) - 
-  mean(outcome_realized[!assignment_realized])
-statistics_realized
-```
-
-## Simulation
-
-```{r}
-assignment_simulated <- purrr::map(1:R, ~  (runif(N) < e))
-statistics_simulated <-
-  assignment_simulated %>%
-  purrr::map(
-    ~ mean(outcome_realized[.]) - mean(outcome_realized[!.])) %>%
-  purrr::reduce(c)
-probability <- 
-  mean(abs(statistics_simulated) > abs(statistics_realized))
-probability
-```
-
-- Therefore, the null hypothesis is rejected at the 1% level.
-
-## Simulation 
-
-```{r, echo = FALSE}
-data.frame(statistics = abs(statistics_simulated)) %>%
-  ggplot(aes(x = statistics)) +
-  geom_density() +
-  geom_vline(xintercept = statistics_realized) +
-  theme_classic()
-```
-
-## Rank statistics
-
-- We can construct many other statistics.
-- Consider the noralized rank of observation $i$:
-$$
-R_i \equiv \sum_{j = 1}^N 1_{Y_j^{obs} < Y_i^{obs}} - \frac{N + 1}{2},
-$$
-and consider the difference in means of the ranks by treatment status:
-
-$$
-T^{rank} \equiv  |\overline{R}_t - \overline{R}_c| \equiv | \frac{1}{N_t} \sum_{i: W_i = 1} R_i - \frac{1}{N_c} \sum_{i: W_i = 0} R_i|.
-$$
-- We can evaluate that the probability that $T^{rank}$ is greater than the realized $T^{rank}$ by simulation to calculate the p-value.
-- This test is robust to the outliers and the thick-tailed distributions.
-
-## Simulation
-
-```{r}
-rank_realized <- rank(outcome_realized) - 1
-statistics_realized <- 
-  mean(rank_realized[assignment_realized]) - 
-  mean(rank_realized[!assignment_realized])
-statistics_realized
-```
-
-
-## Simulation
-
-```{r}
-assignment_simulated <- purrr::map(1:R, ~  (runif(N) < e))
-statistics_simulated <-
-  assignment_simulated %>%
-  purrr::map(
-    ~ mean(rank_realized[.]) - mean(rank_realized[!.])) %>%
-  purrr::reduce(c)
-probability <- 
-  mean(abs(statistics_simulated) > abs(statistics_realized))
-probability
-```
-
-
-- Therefore, the null hypothesis is rejected at the 1% level.
-
-## Simulation 
-
-```{r, echo = FALSE}
-data.frame(statistics = abs(statistics_simulated)) %>%
-  ggplot(aes(x = statistics)) +
-  geom_density() +
-  geom_vline(xintercept = statistics_realized) +
-  theme_classic()
-```
-
-
-# Neyman's inference for average treatment effects
 
 ## Finite-sample average treatment effect
 
@@ -250,6 +107,39 @@ where:
 $$
 \sigma_c^2 \equiv \mathbb{V}[Y_i(0)], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)].
 $$
+
+
+## Simulation
+
+```{r}
+set.seed(1)
+N <- 1000
+R <- 1000
+e <- 0.5
+outcome <-
+  data.frame(
+    y0 = rnorm(N, mean = 0, sd = 1),
+    y1 = rnorm(N, mean = 0.2, sd = 1)
+  )
+head(outcome)
+```
+
+## Simulation
+
+```{r}
+assignment_realized <- (runif(N) < e)
+head(assignment_realized)
+outcome_realized <- 
+  outcome$y0 * (1 - assignment_realized) + outcome$y1 * assignment_realized
+head(outcome_realized)
+statistics_realized <- 
+  mean(outcome_realized[assignment_realized]) - 
+  mean(outcome_realized[!assignment_realized])
+statistics_realized
+```
+
+
+
 
 ## Simulation
 
