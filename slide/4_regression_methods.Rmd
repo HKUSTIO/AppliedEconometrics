@@ -12,6 +12,8 @@ knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
 library(foreach)
 library(magrittr)
 library(ggplot2)
+library(modelsummary)
+library(kableExtra)
 ```
 
 
@@ -302,6 +304,139 @@ where $\widehat{V}_\gamma$ is the sampling variance estimator for $\hat{\gamma}_
   1. $Q \xrightarrow{d} \chi(\text{dim}(X_i))$.
   
 # Simulation
+
+## Generate covariates
+
+```{r}
+set.seed(1)
+N <- 1000
+R <- 1000
+e <- 0.5
+tau_sp <- 1
+covariates <- rnorm(N, 0, 1)
+head(covariates)
+```
+
+## Generate potential outcomes
+
+```{r}
+outcomes <-
+  data.frame(
+    y0 = rnorm(N, mean = 0, sd = 1),
+    y1 = rnorm(N, mean = tau_sp, sd = 1),
+    x = covariates
+  )
+outcomes <-
+  outcomes %>%
+  dplyr::mutate(
+    y0 = y0 + (exp(x) - exp(1/2)) * 0.01,
+    y1 = y1 + (exp(x) - exp(1/2)) * 0.02,
+    tau = y1 - y0
+  ) 
+head(outcomes)
+```
+
+## Distribution of the individual treatment effects
+
+- The sample mean of the individual treatment effects is near the super-population average treatment effect.
+
+```{r, echo = FALSE}
+outcomes %>%
+  ggplot(aes(x = tau)) +
+  geom_density() +
+  geom_vline(xintercept = tau_sp) +
+  labs(x = "individual treatment effect") + 
+  theme_classic() +
+  annotate(
+    geom = "text",
+    x = tau_sp + 0.5,
+    y = 0.01,
+    label = "tau_sp" 
+  )
+```
+
+
+## Assign treatment and get observations
+
+```{r}
+assignment_realized <- (runif(N) < e)
+head(assignment_realized)
+data_realized <- 
+  data.frame(
+    x = covariates,
+    w = assignment_realized,
+    y = outcomes$y0 * (1 - assignment_realized) + outcomes$y1 * assignment_realized
+  )
+head(data_realized)
+```
+
+## Calculate ols estimator
+
+- Estimate with no covariates, covariates, and interactions:
+
+```{r}
+result_ols <-
+  c(
+    "y ~ w",
+    "y ~ w + x",
+    "y ~ w + x + w:x"
+  ) %>%
+  purrr::map(as.formula) %>%
+  purrr::map(
+    .,
+    ~ lm(
+      formula = .,
+      data = data_realized
+      )
+  )
+```
+
+## Estimation results
+
+```{r}
+result_ols %>%
+  modelsummary(vcov = "HC2") 
+```
+
+## Manually calculate the standard errors
+
+```{r}
+se_hetero <-
+  result_ols %>%
+  purrr::map(
+    .,
+    ~ data.frame(
+      data_realized,
+      residual = .$residuals
+      ) %>%
+      dplyr::mutate(w_bar = mean(w)) %>%
+      dplyr::summarise(
+        v = sum((w - w_bar)^2 * residual^2 / (w_bar * (1 - w_bar))^2) 
+        / (length(w) * (length(w) - 2))
+      ) %>%
+      dplyr::ungroup() %>%
+      sqrt()
+  ) %>%
+  dplyr::bind_rows()
+```
+
+## Showing the manually calculated standard error
+
+```{r}
+data.frame(
+  model = c("No covariate", "Covariates", "Interactions"),
+  "Heterskedasticity robust standard error" = se_hetero$v
+  ) %>%
+  kbl() %>%
+  kable_styling()
+```
+
+
+
+
+
+
+
 
 
   
