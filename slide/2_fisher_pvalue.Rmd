@@ -43,8 +43,7 @@ where the probability is about $\mathbf{W}$.
 - Moreover, we know the distribution of $\mathbf{W}$.
 - Then, we can sample $\mathbf{W}$ and estimate the p-value by the empirical probability of the event $|T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X})| \ge |T^{ave}(\mathbf{W}^{obs}, \mathbf{Y}^{obs}, \mathbf{X})|$.
 
-
-## Simulation
+## Generate potential outcomes
 
 ```{r}
 set.seed(1)
@@ -59,7 +58,7 @@ outcome <-
 head(outcome)
 ```
 
-## Simulation
+## Assign treatment and observe outcomes
 
 ```{r}
 assignment_realized <- (runif(N) < e)
@@ -73,7 +72,7 @@ statistics_realized <-
 statistics_realized
 ```
 
-## Simulation
+## Calculate the p-value
 
 ```{r}
 assignment_simulated <- purrr::map(1:R, ~  (runif(N) < e))
@@ -89,7 +88,7 @@ probability
 
 - Therefore, the null hypothesis is rejected at the 1% level.
 
-## Simulation 
+## Compare the realized test statistics with its distribution under the null
 
 ```{r, echo = FALSE}
 data.frame(statistics = abs(statistics_simulated)) %>%
@@ -114,7 +113,7 @@ $$
 - We can evaluate that the probability that $T^{rank}$ is greater than the realized $T^{rank}$ by simulation to calculate the p-value.
 - This test is robust to the outliers and the thick-tailed distributions.
 
-## Simulation
+## Calculate the rank statistics
 
 ```{r}
 rank_realized <- rank(outcome_realized) - 1
@@ -125,7 +124,7 @@ statistics_realized
 ```
 
 
-## Simulation
+## Calculate the p-value
 
 ```{r}
 assignment_simulated <- purrr::map(1:R, ~  (runif(N) < e))
@@ -142,7 +141,7 @@ probability
 
 - Therefore, the null hypothesis is rejected at the 1% level.
 
-## Simulation 
+## Compare the realized test statistics with its distribution under the null
 
 ```{r, echo = FALSE}
 data.frame(statistics = abs(statistics_simulated)) %>%

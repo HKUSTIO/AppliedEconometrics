@@ -14,6 +14,7 @@ library(magrittr)
 library(ggplot2)
 ```
 
+
 ## Incorporating covariates
 
 - A researcher may wish to carry out if covariates are recorded for each unit.
@@ -77,18 +78,20 @@ $$
 $$
 
 
-## Linear regression with no covariate
+# Linear regression with no covariate
+
+## Definie a linear regression function
 
 - Specify a linear regression function for the observed outcome $Y_i^{obs}$:
 $$
-Y_i^{obs} = \alpha + \tau \cdot W_i + \epsilon_i.
+Y_i^{obs} \equiv \alpha + \tau \cdot W_i + \epsilon_i.
 $$
 - Remark that this linear regression function is correctly specified without loss of generality, because we can set:
 $$
 \alpha = \mu_{c}, \tau = \tau_{sp}, \epsilon_i = Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}]. 
 $$
 
-## Ols estimator of $\tau$
+## Define ols estimator of $\tau$
 
 - The ordinary least squares (ols) estimator for $\tau$ is defined as:
 $$
@@ -122,6 +125,183 @@ $$
 $$
 \epsilon_i \equiv Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}].
 $$
-- In other words, can we derive $\mathbb{E}(\epsilon_i | W_i = w) = 0$ for $w = 0, 1$ from random assignment and randomg sampling?
+- In other words, can we derive $\mathbb{E}(\epsilon_i | W_i = w) = 0$ for $w = 0, 1$ from random sampling and random assignment?
+
+## Showing conditional mean zero
+
+- The random sampling allows viewing the potential outcome as random variables.
+- Moreover, the randam assignment implies:
+$$
+\mathbb{P}[W_i = 1|Y_i(0), Y_i(1)] = \mathbb{P}(W_i = 1).
+$$
+- Therefore:
+$$
+\mathbb{E}[\epsilon_i | W_i = 0] = \mathbb{E}[Y_i(0) - \mu_c| W_i = 0] = \mathbb{E}[Y_i(0) - \mu_c] = 0,
+$$
+and:
+$$
+\mathbb{E}[\epsilon_i | W_i = 1] = \mathbb{E}[Y_i(1) - \mu_c - \tau_{sp}| W_i = 1] = \mathbb{E}[Y_i(1) - \mu_c - \tau_{sp}] = 0. 
+$$
+
+## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
+
+- The standard robust sampling variance estimator of $\hat{\tau}_{ols}$ allowing for heteroskedasticity due to $W_i$:
+$$
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{\sum_{i = 1}^N \hat{\epsilon}_i \cdot (W_i - \overline{W})^2}{[\sum_{i = 1}^N (W_i - \overline{W})^2]^2},
+$$
+where:
+$$
+\hat{\epsilon}_i \equiv Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i.
+$$
+
+## ..is the same with $\widehat{\mathbb{V}}_{Neyman}$ for $\hat{\tau}_{fs}$
 
 
+- A simple algebra shows:
+$$
+\widehat{\mathbb{V}}_{hetero} = \frac{s_c^2}{N_c} + \frac{s_t^2}{N_t} = \widehat{\mathbb{V}}_{Neyman},
+$$
+where:
+$$
+s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}^{Obs})^2, s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}^{Obs})^2.
+$$
+- Whereas $\widehat{\mathbb{V}}_{Neyman}$ for $\hat{\tau}_{fs}$ is justified as a conservative estimator for the variance of $\hat{\tau}_{fs}$ due to random assignment, $\widehat{\mathbb{V}}_{hetero}$ is justified as a consistent estimator to the variance of $\hat{\tau}_{ols}$ under random sampling.
+
+# Linear regression with additional covariates
+
+## Define a linear regression function
+
+- We have $X_i$ as additional covariates.
+- Define a linear regression function with $X_i$ as:
+$$
+Y_i^{obs} \equiv \alpha + \tau \cdot W_i + X_i \beta + \epsilon_i.
+$$
+- We _do not_ assume that the conditional mean of $Y_i^{obs}$ is actually linear in $W_i$ and $W_i$.
+- We are interested in $\tau$ but _not_ in the nuisance parameters $\alpha$ and $\beta$.
+
+
+## Define ols estimator for $\tau$
+
+- The ols estimator is defined using least squares:
+$$
+(\hat{\tau}_{ols}, \hat{\alpha}_{ols}, \hat{\beta}_{ols}) \equiv \text{argmin}_{\tau, \alpha, \beta} \sum_{i = 1}^N(Y_i^{obs} - \alpha - \tau \cdot W_i - X_i \beta)^2.
+$$
+- Define the super-population values as:
+$$
+(\hat{\tau}^*, \hat{\alpha}^*, \hat{\beta}^*) \equiv \text{argmin}_{\tau, \alpha, \beta} \mathbb{E}(Y_i^{obs} - \alpha - \tau \cdot W_i - X_i \beta)^2.
+$$
+
+
+## Consistency of $\hat{\tau}_{ols}$
+
+- If $X_i \beta$ is included, $\hat{\tau}_{ols}$ is no longer unbiased for $\tau_{sp}$ in the finite sample.
+- In the large sample, $\hat{\tau}_{ols}$ converges to $\tau^*$ as shown in the basic econometrics.
+- Moreover, we can show $\tau^* = \tau_{sp}$. 
+- Therefore, in the large sample, $\hat{\tau}_{ols}$ is unbiased for $\tau_{sp}$.
+- Intuition:
+  - In the large sample, $\hat{\tau}_{ols}$ is unbiased for $\tau_{sp}$, because in the large sample, the correlation between $W_i$ and $X_i$ is zero because of the random assignment.
+  - In the finite sample, however, the correlation between $W_i$ and $X_i$ can be non-zero.
+  
+## Asymptotic normality of $\hat{\tau}_{ols}$
+
+- __Theorem__:
+  - Suppose we conduct a completely randomized experiment in a sample drawn at random from an infinite population. Then:
+  1. $\tau^* = \tau_{sp}$.
+  1. $\hat{\tau}_{ols}$ is asymptotically normal centered at $\tau_{sp}$, i.e.:
+  $$
+  \sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
+  $$ 
+  where:
+  $$
+  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^*)]}{p^2 \cdot (1 - p)^2}.
+  $$
+  
+## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
+
+- The estimator of the sampling variance of $\hat{\tau}_{ols}$ is:
+$$
+\scriptsize
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - \text{dim}(X_i))} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot (Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{Ols})^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
+$$
+- Including $X_i$ may reduce the sampling variance to the degree of correlated with the potential outcome.
+- The price paid for this is to give up the finite-sample unbiasedness.
+- The unkindness in the large sample is maintained.
+  
+# Linear regression with covariates and interactions
+
+- We can further define a linear regression function with covariates and interactions:
+$$
+Y_i^{obs} \equiv \alpha + \tau \cdot W_i + X_i \beta + W_i \cdot (X_i - \overline{X}) \gamma + \epsilon_i.
+$$
+- Again, we _do not_ assume that this is the correct specification for the conditional mean of $Y_i^{obs}$.
+- We are interested in $\tau$ but _not_ in the nuisance parameters $\alpha$, $\beta$, and $\gamma$.
+
+
+## Define ols estimator for $\tau$
+
+- Define ols estimator as:
+$$
+\scriptsize
+(\hat{\tau}_{ols}, \hat{\alpha}_{ols}, \hat{\beta}_{ols}, \hat{\gamma}_{ols}) \equiv \text{argmin}_{\tau, \alpha, \beta, \gamma} \sum_{i = 1}^N [Y_i^{obs} - \alpha - \tau \cdot W_i - X_i \beta - W_i \cdot (X_i - \overline{X}) \gamma]^2.
+$$
+- Define $\tau^*, \alpha^*, \beta^*$, and $\gamma^*$ as their super-population counterparts.
+
+
+## Consistency of $\hat{\tau}_{ols}$
+
+- $\hat{\tau}_{ols}$ is no longer unbiased for $\tau_{sp}$ in the finite sample.
+- In the large sample, $\hat{\tau}_{ols}$ converges to $\tau^*$ as shown in the basic econometrics.
+- Moreover, we can show $\tau^* = \tau_{sp}$. 
+- Therefore, in the large sample, $\hat{\tau}_{ols}$ is unbiased for $\tau_{sp}$.
+- Intuition:
+  - In the large sample, $\hat{\tau}_{ols}$ is unbiased for $\tau_{sp}$, because in the large sample, the correlation between $W_i$ and $X_i$ is zero because of the random assignment.
+  - In the finite sample, however, the correlation between $W_i$ and $X_i$ can be non-zero.
+  
+## Asymptotic normality of $\hat{\tau}_{ols}$
+
+- __Theorem__:
+  - Suppose we conduct a completely randomized experiment in a sample drawn at random from an infinite population. Then:
+  1. $\tau^* = \tau_{sp}$.
+  1. $\hat{\tau}_{ols}$ is asymptotically normal centered at $\tau_{sp}$, i.e.:
+  $$
+  \sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
+  $$ 
+  where:
+  $$
+  \scriptsize
+  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^* - W_i \cdot (X_i - \mu_X) \gamma^*)]}{p^2 \cdot (1 - p)^2}.
+  $$
+  
+## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
+
+- The estimator of the sampling variance of $\hat{\tau}_{ols}$ is:
+$$
+\tiny
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - \text{dim}(X_i))} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot [ Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{ols} - W_i \cdot (X_i - \overline{X})\hat{\gamma}_{ols} ]^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
+$$
+- Including $X_i$ may reduce the sampling variance to the degree of correlated with the potential outcome.
+- The price paid for this is to give up the finite-sample unbiasedness.
+- The unkindness in the large sample is maintained.
+
+
+## Can we test the presence of treatment effect heterogeneity?
+
+- Based on the ols estimator $\hat{\tau}_{ols}$ and its sampling variance estimator, we can test the null of $\tau_{sp}$.
+- Can we further test the following null hypothesis?: $Y_i(1) - Y_i(0) = \tau$ for some $\tau$.
+
+
+## Chi-squared test statistics
+- Consider a test statistics such that:
+$$
+Q \equiv \hat{\gamma}_{ols}' \widehat{V}_\gamma^{-1} \hat{\gamma}_{ols},
+$$
+where $\widehat{V}_\gamma$ is the sampling variance estimator for $\hat{\gamma}_{ols}$.
+- __Theorem__:
+  - Suppose we conduct a completely randomized experiment in a random sample from an infinite population. If $Y_i(1) - Y_i(0) = \tau$ for some value $\tau$ and all units, then:
+  1. $\gamma^* = 0$.
+  1. $Q \xrightarrow{d} \chi(\text{dim}(X_i))$.
+  
+# Simulation
+
+
+  

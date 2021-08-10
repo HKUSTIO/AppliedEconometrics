@@ -116,8 +116,9 @@ $$
 \sigma_c^2 \equiv \mathbb{V}[Y_i(0)], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)].
 $$
 
+# Simulation
 
-## Simulation
+## Generate potential outcome
 
 ```{r}
 set.seed(1)
@@ -132,7 +133,7 @@ outcome <-
 head(outcome)
 ```
 
-## Simulation
+## Assign treatment and observe outcomes
 
 ```{r}
 assignment_realized <- (runif(N) < e)
@@ -149,7 +150,7 @@ statistics_realized
 
 
 
-## Simulation
+## Construct Neyman's estimator
 
 ```{r}
 mean_t <- mean(outcome_realized[assignment_realized])
@@ -160,7 +161,7 @@ tau_fs <- mean_t - mean_c
 tau_fs
 ```
 
-## Simulation
+## Evaluate the standard error
 
 ```{r}
 var_c <- 

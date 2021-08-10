@@ -281,7 +281,9 @@ s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{ob
 \]</li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Simulation</h2></hgroup><article  id="simulation">
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Simulation</h2></hgroup><article  id="simulation">
+
+</article></slide><slide class=""><hgroup><h2>Generate potential outcome</h2></hgroup><article  id="generate-potential-outcome">
 
 <pre class = 'prettyprint lang-r'>set.seed(1)
 N &lt;- 1000
@@ -302,7 +304,7 @@ head(outcome)</pre>
 ## 5  0.3295078  0.2693956
 ## 6 -0.8204684 -1.4626489</pre>
 
-</article></slide><slide class=""><hgroup><h2>Simulation</h2></hgroup><article  id="simulation-1">
+</article></slide><slide class=""><hgroup><h2>Assign treatment and observe outcomes</h2></hgroup><article  id="assign-treatment-and-observe-outcomes">
 
 <pre class = 'prettyprint lang-r'>assignment_realized &lt;- (runif(N) &lt; e)
 head(assignment_realized)</pre>
@@ -322,7 +324,7 @@ statistics_realized</pre>
 
 <pre >## [1] 0.1967453</pre>
 
-</article></slide><slide class=""><hgroup><h2>Simulation</h2></hgroup><article  id="simulation-2">
+</article></slide><slide class=""><hgroup><h2>Construct Neyman’s estimator</h2></hgroup><article  id="construct-neymans-estimator">
 
 <pre class = 'prettyprint lang-r'>mean_t &lt;- mean(outcome_realized[assignment_realized])
 mean_c &lt;- mean(outcome_realized[!assignment_realized])
@@ -333,7 +335,7 @@ tau_fs</pre>
 
 <pre >## [1] 0.1967453</pre>
 
-</article></slide><slide class=""><hgroup><h2>Simulation</h2></hgroup><article  id="simulation-3">
+</article></slide><slide class=""><hgroup><h2>Evaluate the standard error</h2></hgroup><article  id="evaluate-the-standard-error">
 
 <pre class = 'prettyprint lang-r'>var_c &lt;- 
   sum((outcome_realized[!assignment_realized] - mean_c)^2) /
