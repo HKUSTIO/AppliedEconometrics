@@ -1,0 +1,64 @@
+---
+title: "Completely Randomized Experiments"
+subtitle: "Stratified randomized experiments"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+# Stratified random experiments
+
+## Treatment assignment mechanism
+
+- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{X}$, partition $\mathbb{X}$ into $\mathbb{X}_1, \cdots, \mathbb{X}_G$, so that $\bigcup_g \mathbb{X}_g = \mathbb{X}$ and $\mathbb{X}_g \cap \mathbb{X}_{g'} = \emptyset$ if $g \neq g'$.
+- Let $G_{ig} = 1_{X_i \in \mathbf{X}_g}$ and $N_g$ be the number of units in stratum $g$.
+- Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_t$.
+- The assignment probability is:
+$$
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\begin{pmatrix}
+N_g\\
+N_{tg}
+\end{pmatrix}^{-1},
+$$
+
+## Benefits of stratification
+
+- Many assignments vectors that would have positive probability with a completely randomized experiment have probability zero with the stratified randomized experiment.
+- By doing so, the stratification rules out substantial imbalances in the covariate distributions in the two treatment groups that could arise by chance in a completely randomized experiment.
+- If the stratification is random, no gain will be obtained.
+- However, if the stratification is based on characteristics that are associated with the outcomes of interest, stratified random experiments can be more informative than completely randomized experiments.
+
+## Finite-sample average treatment effet in each strata
+
+- Define the finite-sample average treatment effect in strata $g$ as:
+$$
+\tau_{fsg} \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i(1) - Y_i(0)]. 
+$$
+
+## Fisher's exact p-value for sharp null hypotheses
+
+- Consider testing a sharp null hypothesis:
+$$
+H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
+$$
+- We can consider a type of test statistics:
+$$
+T_{\lambda} \equiv \Bigg|\sum_{g = 1}^G \lambda_g [\overline{Y}_{tg}^{obs} - \overline{Y}_{cg}^{obs}]\Bigg|,
+$$
+where:
+$$
+\overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{cg}} \sum_{i: G_{ig} = 1} (1 - W_i) \cdot Y_i^{obs}, \overline{Y}_{tg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} W_i \cdot Y_i^{obs}.
+$$
+
+
