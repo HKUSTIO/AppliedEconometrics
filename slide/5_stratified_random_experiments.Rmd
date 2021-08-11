@@ -16,6 +16,18 @@ library(modelsummary)
 library(kableExtra)
 ```
 
+<style type="text/css">
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+</style>
+
 # Stratified random experiments
 
 ## Treatment assignment mechanism
@@ -45,8 +57,17 @@ $$
 $$
 \tau_{fsg} \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i(1) - Y_i(0)]. 
 $$
+- Let the stratum proportion and the propensity score be:
+$$
+q_g \equiv \frac{N_g}{N},
+$$
+$$
+e_g \equiv \frac{N_{tg}}{N_g}.
+$$
 
-## Fisher's exact p-value for sharp null hypotheses
+# Fisher's exact p-value for sharp null hypotheses
+
+## Sharp null hypothesis
 
 - Consider testing a sharp null hypothesis:
 $$
@@ -62,3 +83,248 @@ $$
 $$
 
 
+## Choice of weight $\lambda_g$
+
+- A choice to balance the population proportion of strata:
+$$
+\lambda_{g0} \equiv q_g.
+$$
+- When there is substantial variation in stratum-specific proportions of treated units, the following weight often gives a higher power:
+$$
+\lambda_{g1} \equiv \frac{q_g \cdot e_{g} \cdot (1 - e_g)}{\sum_{g = 1}^G q_g \cdot e_{g} \cdot (1 - e_g)},
+$$
+which gives a higher wright on stratum with a balanced treatment status.
+
+## Set simulation parameters
+
+```{r}
+set.seed(1)
+G <- 2
+N <- 1000
+R <- 1000
+q <- c(0.6, 0.4)
+e <- c(0.3, 0.7)
+tau_fs <- c(0.2, 0.3)
+```
+
+## Generate potential outcomes
+
+```{r}
+outcome <-
+  foreach (g = 1:G, .combine = "rbind") %do% {
+    outcome_g <-
+      data.frame(
+        g = g,
+        y_0 = rnorm(N * q[g], mean = 0, sd = 1),
+        y_1 = rnorm(N * q[g], mean = tau_fs[g], sd = 1)
+        )
+    return(outcome_g)
+  } 
+head(outcome)
+```
+
+## Assign treatment 
+
+```{r}
+outcome <-
+  outcome %>%
+  dplyr::group_by(g) %>%
+  dplyr::mutate(w = (runif(length(g)) < e[unique(g)])) %>%
+  dplyr::ungroup()
+head(outcome)
+```
+
+
+## Generate observed outcome and assignment
+
+```{r}
+outcome_observed <-
+  outcome %>%
+  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
+  dplyr::select(g, y, w)
+head(outcome_observed)
+```
+
+
+## Check the statrum balance and propensity score
+
+```{r}
+weight <-
+  outcome_observed %>%
+  dplyr::group_by(g) %>%
+  dplyr::summarise(
+    e = sum(w) / length(w),
+    q = length(g)
+    ) %>%
+  dplyr::ungroup() %>%
+  dplyr::mutate(
+    q = q / sum(q),
+    lambda_0 = q,
+    lambda_1 = q * e * (1 - e) / sum(q * e * (1 - e))
+    )
+weight
+```
+
+## Calculate statistics of each stratum
+
+```{r}
+statistics_observed <-
+  outcome_observed %>%
+  dplyr::group_by(g) %>%
+  dplyr::summarise(
+    tau = mean(y * w) - mean(y * (1 - w)),
+    ) %>%
+  dplyr::ungroup()
+statistics_observed  
+```
+
+## Calculate statistics
+
+```{r}
+statistics_observed <- 
+  statistics_observed %>%
+  dplyr::left_join(weight, by = "g") %>%
+  dplyr::summarise(
+    tau_0 = sum(tau * lambda_0) %>% abs(),
+    tau_1 = sum(tau * lambda_1) %>% abs()
+    )
+statistics_observed
+```
+
+## Simulate statistics
+
+
+```{r}
+statistics_simulated <-
+  foreach (r = 1:R, .combine = "rbind") %do% {
+    statistics_simulated <-
+      outcome_observed %>%
+      dplyr::left_join(weight, by = "g") %>%
+      dplyr::group_by(g) %>%
+      dplyr::mutate(w = (runif(length(g)) < unique(e))) %>%
+      dplyr::summarise(
+        tau = mean(y * w) - mean(y * (1 - w)),
+        ) %>%
+      dplyr::ungroup() %>% 
+      dplyr::left_join(weight, by = "g")  %>%
+      dplyr::summarise(
+        tau_0 = sum(tau * lambda_0) %>% abs(),
+        tau_1 = sum(tau * lambda_1) %>% abs()
+        )
+    return(statistics_simulated)
+  }
+```
+
+## Calculate p-value
+
+```{r}
+p_value_0 <-  mean(statistics_observed$tau_0 < statistics_simulated$tau_0)
+p_value_0
+p_value_1 <-  mean(statistics_observed$tau_1 < statistics_simulated$tau_1)
+p_value_1
+```
+
+## Compare the realized test statistics with its distribution under the null with $\lambda_{g0}$
+
+```{r, echo = FALSE}
+data.frame(statistics = abs(statistics_simulated$tau_0)) %>%
+  ggplot(aes(x = statistics)) +
+  geom_density() +
+  geom_vline(xintercept = statistics_observed$tau_0) +
+  theme_classic()
+```
+
+## Compare the realized test statistics with its distribution under the null wutg $\lambda_{g1}$
+
+```{r, echo = FALSE}
+data.frame(statistics = abs(statistics_simulated$tau_1)) %>%
+  ggplot(aes(x = statistics)) +
+  geom_density() +
+  geom_vline(xintercept = statistics_observed$tau_1) +
+  theme_classic()
+```
+
+
+
+# Neyman's inference for average treatment effects
+
+## Finite-sample average treatment effect
+
+- Consider a finite-sample average treatment effect as an estimand:
+$$
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
+$$
+where $fs$ represents being the finite-sample parameter.
+
+## Estimator for the finite-sample average treatment effect
+
+- We can estimate the difference in means for each stratum:
+$$
+\hat{\tau}_{fsg} \equiv \overline{Y}_{tg}^{obs} - \overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} W_i \cdot Y_i^{obs} - \frac{1}{N_{cg}} \sum_{i: G_{ig} = 0} (1 - W_i) \cdot Y_i^{obs}.
+$$
+- Then, we can take the weighted average:
+$$
+\hat{\tau}_{fs} \equiv \sum_{g = 1}^G q_g \hat{\tau}_{fsg}.
+$$
+
+- With the fixed stratum size, the unbiasedness of each within-stratum estimator implies unbiasedness of $\hat{\tau}_{fs}$ to $\tau_{fs}$.
+
+## Random assignment variance of $\hat{\tau}_{fs}$
+
+- Random assignment within each strata implies that the within-stratum estimators are mutually uncorrelated.
+- Therefore, the random assignment variance of $\hat{\tau}_{fs}$ is:
+$$
+\mathbb{V}(\hat{\tau}_{fs}) = \sum_{g = 1}^G q_g^2 \mathbb{V}(\hat{\tau}_{fsg}).
+$$
+- We can use $\widehat{\mathbb{V}}_{Neyman}(\hat{\tau}_{fsg})$ as a conservative estimator for $\mathbb{V}(\hat{\tau}_{fsg})$.
+
+# Regression methods for completely randomized experiments
+
+## Super-population average treatment effect
+
+- Suppose out estimand is the super-population average treatment effect:
+$$
+\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)].
+$$
+- Also let:
+$$
+\tau_{spg} \equiv \mathbb{E}[Y_i(1) - Y_i(0)|G_{ig} = 1].
+$$
+- To consistently estimate $\tau_{sp}$, we need to fully interacat strata dummies in the linear regression.
+
+## Define a linear regression function
+
+- Define a linear regression function as:
+$$
+Y_i^{obs} \equiv \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^G \tau_g \cdot W_i \cdot G_{ig} + \epsilon_i.
+$$
+- Then, the ols estimator is such that for $g = 1, \cdots, G$:
+$$
+\hat{\tau}_{olsg} = \overline{Y}_{tg}^{ols} - \overline{Y}_{tc}^{ols},
+$$
+which is a consistent estimator for $\tau_{spg}$.
+- Because $\tau_{sp} \equiv \sum_{g = 1}^G q_g \cdot \tau_{spg}$, $\hat{\tau}_{sp} \equiv \sum_{g = 1}^G q_g \cdot \hat{\tau}_{olsg}$ is a consistent estimator.
+
+## Transforming the linear regression funciton
+
+- Inserting $\tau_G = (\tau - \sum_{g = 1}^{G - 1} q_g \cdot \tau_g)/q_G$ to the linear regression function, we have:
+$$
+Y_i^{obs} = \tau \cdot W_i \cdot \frac{G_{iG}}{q_G} + \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^{G - 1} \tau_g \cdot G_{ig} \cdot [G_{ig} - G_{iG} \cdot \frac{q_g}{q_G}] + \epsilon_i.
+$$
+- By estimating this linear regression function by the ols method, we can directly estiamte $\tau_{sp}$.
+
+
+## If strata dummies are not fully interacted
+
+- If we estimate the following linear regression function:
+$$
+Y_i^{obs} = \tau \cdot W_i + \sum_{g = 1}^G \beta_g \cdot G_{ig} + \epsilon_i,
+$$
+the ols estimator $\hat{\tau}_{ols}$ does not converge to $\tau_{sp}$, but to:
+$$
+\tau_\omega \equiv \frac{\sum_{g = 1}^G \omega_g \cdot \tau_{spg}}{\sum_{g = 1}^G \omega_g},
+$$
+where:
+$$
+\omega_g \equiv q_g \cdot e_g \cdot (1 - e_g).
+$$
