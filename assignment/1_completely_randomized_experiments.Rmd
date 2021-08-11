@@ -1,5 +1,5 @@
 ---
-title: "Potential outcome model and the completely randomized experiments"
+title: "Completely randomized experiments"
 output: html_document
 ---
 
@@ -23,7 +23,9 @@ $$
 S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - Y_i(0) - (\overline{Y}(1) - \overline{Y}(0)].
 $$
 
-1. Replicate the simulation of Fisher's p-value calculation and Neyman's average treatment effect inference.
+1. Replicate the simulation of Fisher's p-value calculation in `2_fisher_pvalue.html`.
+
+1. Replicate the simulation of Neyman's average treatment effect inference in `3_neyman_inference.html`.
 
 1. Critically read Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. “Incentives Work: Getting Teachers to Come to School.” The American Economic Review 102 (4): 1241–78.
   - List up the causal claims made in the paper as many as possible.

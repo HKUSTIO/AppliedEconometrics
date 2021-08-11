@@ -1,0 +1,54 @@
+---
+title: "Completely randomized experiments"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1. Replicate simulation of regression methods in `4_regression_methods.html`.
+
+1. Simulate data according to the following setting for a stratified randomized experiments:
+```{r}
+set.seed(1)
+G <- 2
+N <- 1000
+R <- 1000
+q <- c(0.6, 0.4)
+e <- c(0.3, 0.7)
+tau_fs <- c(0.2, 0.3)
+```
+
+```{r}
+outcome <-
+  foreach (g = 1:G, .combine = "rbind") %do% {
+    outcome_g <-
+      data.frame(
+        g = g,
+        y_0 = rnorm(N * q[g], mean = 0, sd = 1),
+        y_1 = rnorm(N * q[g], mean = tau_fs[g], sd = 1)
+        )
+    return(outcome_g)
+  } 
+head(outcome)
+```
+
+```{r}
+outcome <-
+  outcome %>%
+  dplyr::group_by(g) %>%
+  dplyr::mutate(w = (runif(length(g)) < e[unique(g)])) %>%
+  dplyr::ungroup()
+head(outcome)
+```
+  1. Calculate a consistent ols estimator for $\tau_{sp}$. You can use `lm` for this.
+  1. Manually calculate the standard error. Remember to adjust the degree of freedom when estimating the standard deviation of the residuals $\sigma_{tg}$ and $\sigma_{cg}$.
+

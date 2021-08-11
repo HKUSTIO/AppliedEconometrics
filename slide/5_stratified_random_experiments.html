@@ -485,12 +485,26 @@ Y_i^{obs} = \tau \cdot W_i \cdot \frac{G_{iG}}{q_G} + \sum_{g = 1}^G \alpha_g \c
 <li>By estimating this linear regression function by the ols method, we can directly estiamte \(\tau_{sp}\).</li>
 </ul>
 
+</article></slide><slide class=""><hgroup><h2>Asymptotic normality</h2></hgroup><article  id="asymptotic-normality">
+
+<ul>
+<li><strong>Theorem</strong>:
+
+<ul>
+<li>Suppose we conduct a stratified randomized experiment in a sample drawn at random from an infinite population. Then: \[
+\sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
+\] where: \[
+V \equiv \sum_{g = 1}^G q_g^2 \cdot \Bigg( \frac{\sigma_{cg}^2}{(1 - e_g) \cdot q_g} + \frac{\sigma_{tg}^2}{e_g \cdot q_g } \Bigg).
+\]</li>
+</ul></li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>If strata dummies are not fully interacted</h2></hgroup><article  id="if-strata-dummies-are-not-fully-interacted">
 
 <ul>
 <li>If we estimate the following linear regression function: \[
 Y_i^{obs} = \tau \cdot W_i + \sum_{g = 1}^G \beta_g \cdot G_{ig} + \epsilon_i,
-\] the ols estimator \(\hat{\tau}_{ols}\) does not converges to \(\tau_{sp}\), but to: \[
+\] the ols estimator \(\hat{\tau}_{ols}\) does not converge to \(\tau_{sp}\), but to: \[
 \tau_\omega \equiv \frac{\sum_{g = 1}^G \omega_g \cdot \tau_{spg}}{\sum_{g = 1}^G \omega_g},
 \] where: \[
 \omega_g \equiv q_g \cdot e_g \cdot (1 - e_g).

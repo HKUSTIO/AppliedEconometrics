@@ -313,6 +313,18 @@ Y_i^{obs} = \tau \cdot W_i \cdot \frac{G_{iG}}{q_G} + \sum_{g = 1}^G \alpha_g \c
 $$
 - By estimating this linear regression function by the ols method, we can directly estiamte $\tau_{sp}$.
 
+## Asymptotic normality
+
+- __Theorem__:
+  - Suppose we conduct a stratified randomized experiment in a sample drawn at random from an infinite population. Then:
+  $$
+  \sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
+  $$
+  where:
+  $$
+  V \equiv \sum_{g = 1}^G q_g^2 \cdot \Bigg( \frac{\sigma_{cg}^2}{(1 - e_g) \cdot q_g} + \frac{\sigma_{tg}^2}{e_g \cdot q_g } \Bigg).
+  $$
+
 
 ## If strata dummies are not fully interacted
 

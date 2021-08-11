@@ -231,6 +231,8 @@ $$
   
 # Linear regression with covariates and interactions
 
+## Define a linear regression function
+
 - We can further define a linear regression function with covariates and interactions:
 $$
 Y_i^{obs} \equiv \alpha + \tau \cdot W_i + X_i \beta + W_i \cdot (X_i - \overline{X}) \gamma + \epsilon_i.
