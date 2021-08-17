@@ -1,6 +1,5 @@
 ---
-title: "Completely Randomized Experiments"
-subtitle: "Stratified randomized experiments"
+title: "Stratified randomized experiments"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
   ioslides_presentation:
