@@ -52,7 +52,7 @@ head(outcome)
   a. Calculate a consistent ols estimator for $\tau_{sp}$. You can use `lm` for this.
   a. Manually calculate the standard error. Remember to adjust the degree of freedom when estimating the standard deviation of the residuals $\sigma_{tg}$ and $\sigma_{cg}$.
 
-1. Critically read Krueger, Alan B., and Diane M. Whitmore. 2001. “The Effect of Attending a Small Class in the Early Grades on College‐test Taking and Middle School Test Results: Evidence from Project Star.” Economic Journal  111 (468): 1–28.  
+1. Critically read Banerjee, Abhijit V., Shawn Cole, Esther Duflo, and Leigh Linden. 2007. “Remedying Education: Evidence from Two Randomized Experiments in India.” The Quarterly Journal of Economics 122 (3): 1235–64.  
   a. List up the causal claims made in the paper as many as possible.
   a. For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
   a. For each of the causal inferences, explain the assumptions needed to validate the methods.
