@@ -1,0 +1,522 @@
+---
+title: "Regular assignment mechanism"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+<style type="text/css">
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+</style>
+
+# Regular assignment mechanism
+
+## Causal inference for observational studies
+
+- So far, we have considered a situation where the treatment assignment is controlled by an experimenter and the mechanism was known.
+- In observational studies, the mechanism is not known.
+- Nevertheless, we often proceed the analysis assuming that it is a regular assignment mechanism:
+1. Individualistic,
+1. Probabilistic,
+1. Unconfounded.
+
+## Unconfoundedness
+
+- Among three assumptions, unconfoundedness is the most controversial.
+- In the super-population setting, unconfoundedness implies:
+$$
+\mathbb{P}[W_i = 1| Y_i(0), Y_i(1), X_i] = \mathbb{P}[W_i = 1| X_i] = e(X_i),
+$$
+or:
+$$
+W_i \perp \!\!\! \perp Y_i(1), Y_i(0) | X_i.
+$$
+- This assumption is __not testable__, because it compares the distribution of missing outcomes $Y_i(1 - w)$ with the distribution of observed outcomes $Y_i(W_i)$.
+- Therefore, we need to rely on the background knowledge to justify the assumption: e.g. caseworkers assign job training programs according to a known index of observed characteristics.
+
+## Balancing covariate distributions
+
+- In observational studies, the observed covariates can be substantially unbalanced between treated and control units.
+- In the regular assignment mechanism, we can remove all biases in comparisons between treated and control units as long as we adjust for differences in observed covariates.
+- Therefore, the main focus of the analysis using the regular assignment mechanism is how to adjust the covariance distributions.
+
+## Balancing score
+
+- It is easier to balance the covariate distributions if we could reduce the dimensionality of the covariates while maintaining the unconfoundedness.
+- __Definition: Balancing score__
+  - A balancing score $b(x)$ is a function of the covariates such that:
+  $$
+  W_i \perp \!\!\! \perp X_i | b(X_i).
+  $$
+- There can be multiple balancing scores including $X_i$ itself.
+
+
+## Propensity score is a balancing score
+
+- We can show that the propensity score is a balancing score.
+- First, we have:
+$$
+\mathbb{P}[W_i = 1| X_i, e(X_i)] = \mathbb{P}[W_i = 1| X_i] = e(X_i).
+$$
+- Second, we have:
+$$
+\begin{split}
+\mathbb{P}[W_i = 1| e(X_i)] 
+&= \mathbb{E}[W_i|e(X_i)]\\
+&= \mathbb{E}[\mathbb{E}[W_i | X_i, e(X_i)] | e(X_i)]\\
+&= \mathbb{E}[e(X_i)| e(X_i)]\\
+&= e(X_i).
+\end{split}
+$$
+- Therefore:
+$$
+\mathbb{P}[W_i = 1| X_i, e(X_i)] = \mathbb{P}[W_i = 1| e(X_i)].
+$$
+
+
+## Balancing score maintains unconfoundedness
+
+- __Lemma: Unconfoundedness given a balancing score__
+  - In a regular assignment mechanism, the assignment is unconfounded given any balancing score:
+  $$
+  W_i \perp \!\!\! \perp Y_i(0), Y_i(1) | b(X_i).
+  $$
+$$
+\begin{split}
+&\mathbb{P}[W_i = 1 | Y_i(0), Y_i(1), b(X_i)]\\
+&= \mathbb{E}[W_i | Y_i(0), Y_i(1), b(X_i)]\\
+&= \mathbb{E}[[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
+&= \mathbb{E}[[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
+&= \mathbb{E}[[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
+&= \mathbb{E}[W_i | b(X_i)] \\
+&= \mathbb{P}[W_i = 1 | b(X_i)].
+\end{split}
+$$
+
+
+## Adjusting balancing score is sufficient
+
+- The previous lemma implies that it is sufficient for removing biases associated with differences in the covariates to adjust the difference in the balancing scores.
+- Because the propensity score is a balancing score, it is sufficient for adjusting the differences in the propensity scores.
+
+## Propensity score is the coarsest balancing score
+
+- __Lemma: Coarseness of balancing score__
+  - The propensity score is the coarsest balancing score. That is, the propensity score is a function of every balansing score.
+  
+- Suppose not. Then, there is a balancing score $b(x)$ and values $x, x'$ such that $b(x) = b(x')$ but $e(x) \neq e(x')$.
+- Then, we have:
+$$
+\mathbb{P}(W_i = 1| X_i = x) = e(x) \neq e(x') \mathbb{P}(W_i = 1| X_i = x'). 
+$$
+- Then, $W_i$ and $X_i$ are not independent on $b(x) = b(x')$.
+
+# Estimation and inference
+
+## Estimands
+
+- The super-population average tretment effect:
+$$
+\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)] = \mathbb{E}[\tau_{sp}(X_i)],
+$$
+where $\tau_{sp}(X_i)$ is:
+$$
+\tau_{sp}(X_i) \equiv \mu_t(x) - \mu_c(x) = \mathbb{E}[Y_i(1) - Y_i(0) | X_i = x].
+$$
+
+## Estimands
+
+- The finite-sample average treatment effect:
+$$
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N[Y_i(1) - Y_i(0)].
+$$
+- It is sometimes useful to estimate the conditional average treatment effect on the value of the pretreatment variables in the finite sample:
+$$
+\tau_{cond} \equiv \frac{1}{N} \sum \tau_{sp}(X_i).
+$$
+
+
+## Efficiency bound
+
+- The asymptotic sampling variance of any estimator to $\tau_{sp}$ cannot be smaller than:
+$$
+\mathbb{V}_{sp}^{eff} \equiv \mathbb{E}\Big[ \frac{\sigma_c^2(X_i)}{1 - e(X_i)} + \frac{\sigma_t^2(X_i)}{e(X_i)} + [\tau_{sp}(X_i) - \tau_{sp}]^2 \Big].
+$$
+- The first two terms get bigger as the propensity scores are unbalanced.
+- The third term gets bigger as the treatment effects are heterogeneous across the values of the covariates.
+
+## Efficiency bound
+
+- The asymptotic sampling variance of any estimator to $\tau_{cond}$ cannot be smaller than:
+$$
+\mathbb{V}_{cond}^{eff} \equiv \mathbb{E}\Big[ \frac{\sigma_c^2(X_i)}{1 - e(X_i)} + \frac{\sigma_t^2(X_i)}{e(X_i)}\Big].
+$$
+- The first two terms get bigger as the propensity scores are unbalanced.
+- The term $[\tau_{sp}(X_i) - \tau_{sp}]^2$ does not show up here.
+
+## Estimation strategies
+
+- Model-based imputation: Imputing the missing potential outcomes by a model such as a linear regression function.
+- Weighting estimator: Estimating the propensity score and then estimating the treatment effect as if a randomized experiment.
+- Blocking estimator: Estimating the propensity score and then estimating the treatment effect as if a stratified randomized experiment.
+- Matching estimator: Find a pair of treated and control units with a similar set of covariates.
+
+## Model-based imputation
+
+- It is common in Economics to assume:
+$$
+Y_i^{obs} = \tau \cdot W_i + W_i \cdot X_i \beta_t + (1 - W_i) \cdot X_i \beta_c + \epsilon_i,
+$$
+and estiamte the super-population or finite-sample averaget treatment effect by:
+$$
+\hat{\tau}_{ols} = \frac{1}{N} \sum_{i = 1}^N[W_i \cdot (Y_i^{obs} - X_i \hat{\beta}_{c, ols}) + (1 - W_i) (X_i \hat{\beta}_{t, ols} - Y_i^{obs})].
+$$
+- The estimator is inaccurate when the covariates are unbalanced, because:
+$$
+Y_i^{obs} - X_i \hat{\beta}_{c, ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{c, ols},
+$$
+$$
+X_i \hat{\beta}_{t, ols} - Y_i^{obs})] = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{t, ols}.
+$$
+
+
+## Weighting estimator
+
+- Under the unconfoundedness, we have:
+$$
+\begin{split}
+\mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot W_i}{e(X_i)} \Bigg] 
+&= \mathbb{E}\Bigg[ \mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot W_i}{e(X_i)} \Bigg | X_i \Bigg] \Bigg]\\
+&= \mathbb{E}\Bigg[ \mathbb{E}\Bigg[ \frac{Y_i(1) \cdot W_i}{e(X_i)} \Bigg | X_i \Bigg] \Bigg]\\
+&= \mathbb{E}\Bigg[  \frac{\mathbb{E}[Y_i(1) | X_i] \cdot \mathbb{E}[W_i | X_i]}{e(X_i)}  \Bigg]\\
+&= \mathbb{E}[  \mathbb{E}[Y_i(1) | X_i] ]\\
+&= \mathbb{E}[Y_i(1)].
+\end{split}
+$$
+
+
+## Weighting estimator
+
+- Similarly, we have:
+$$
+\mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot (1 - W_i)}{1 - e(X_i)} \Bigg] = \mathbb{E}[Y_i(0)].
+$$
+- Then, we can estiamte $\tau_{sp}$ by:
+$$
+\begin{split}
+\hat{\tau}_{weight} &\equiv \frac{1}{N} \sum_{i = 1}^N \frac{W_i \cdot Y_i^{obs}}{\hat{e}(X_i)} - \frac{1}{N} \sum_{i = 1}^N \frac{(1 - W_i) \cdot Y_i^{obs}}{1 - \hat{e}(X_i)}.
+\end{split}
+$$
+- This is againg imprecise when the covariance distribution is unbalanced, i.e. either $\hat{e}(X_i)$ or $1 - \hat{e}(X_i)$ is close to zero.
+
+
+## BLocking estimator
+
+- To avoid extreme valeus in the propensity score, one may stratify samples according to the value of the propensity score: For $j = 0, 1, \cdots, J$, $b_0 = 0 \le \cdots \le b_j \le \cdots \le b_J = 1$, let $B_i(j)$ be a binary indicator of $b_{j - 1} < \hat{e}(X_i) \le b_j$.
+- Then, define the strata-level treatment effect:
+$$
+\hat{\tau}^{diff}(j) \equiv \frac{\sum_{i: B_i(j) = 1} Y_i \cdot W_i}{\sum_{i: B_i(j) = 1} W_i} - \frac{\sum_{i: B_i(j) = 0} Y_i \cdot (1 - W_i)}{\sum_{i: B_i(j) = 0} (1 - W_i)},
+$$
+to construct:
+$$
+\hat{\tau}^{diff} \equiv \sum_{j = 1} \frac{N(j)}{N} \hat{\tau}^{diff}(j).
+$$
+
+## Matching estimator
+
+- Define some metric on the space of covariates and let $M(i) \subset \{1, \cdots, N\}$ be the $M$-nearest units of $i$ in the opposite group of $i$.
+- Then, define:
+$$
+\hat{Y}_i(0) = (1 - W_i) \cdot Y_i^{obs} + W_i \cdot \frac{1}{M} \sum_{j \in M(i)} Y_j,
+$$
+$$
+\hat{Y}_i(1) = W_i \cdot Y_i^{obs} + (1 - W_i) \cdot \frac{1}{M} \sum_{j \in M(i)} Y_j,
+$$
+and construct:
+$$
+\hat{\tau}_{matching} \equiv \frac{1}{N} \sum_{i = 1}^N [\hat{Y}_i(1) - \hat{Y}_i(0)].
+$$
+
+
+# Assessing unconfoundedness
+
+## Seeking supporting evidence for unconfoundedness
+
+- The unconfoundedness assumption is not testable. 
+- Giving up testing it, we try to estimate _pseudo_-causal estimands with a priori known values, which are typically zero, under assumptions more restrictive than unconfoundedness.
+- If these analyses suggest the null hypothesis does not hold, then the unconfoundedness assumption will be viewed less plausible.
+- If the unconfoundedness assumption is less plausible, we should conclude that it is not possible to estimate credibly and precisly the causal effects of interest.
+
+## Estimating effects on pseudo-outcomes
+
+- One approachs is to test the __pseudo-outcome unconfoundedness__:
+$$
+W_i \perp \!\!\! \perp X_i^p | X_i^r,
+$$
+for a partition of the covariates $X_i = (X_i^p, X_i^r)$.
+- Testing this property makes sense if a stronger version of unconfoundedness, __subset unconfoundedness__ , is supposed to hold
+$$
+W_i \perp \!\!\! \perp (Y_i(1), Y_i(0)) | X_i^r.
+$$
+and $X_i^p$ is considered to be the proxiy to the potential outcome, such as the lagged outcomes.
+- This is a design-stage method because the observation of the outcomes is not required.
+
+## Estimating effects of pseudo-treatments
+
+- Suppose that the assignment was such that thee was 1 treatment group and 2 control groups.
+$$
+W_i =
+\begin{cases}
+1 &\text{   if   } G_i = t\\
+0 &\text{   if   } G_i = c_1, c_2.
+\end{cases}
+$$
+- Moreover, suppose that a stronger version of unconfoundedness, __group unconfoundedness__, is supposed to hold:
+$$
+G_i \perp \!\!\! \perp Y_i(0), Y_i(1) | X_i,
+$$
+which has a testable implication:
+$$
+G_i \perp \!\!\! \perp Y_i(0) | X_i, G_i \in \{c_1, c_2\} \Leftrightarrow
+G_i \perp \!\!\! \perp Y_i^{obs} | X_i, G_i \in \{c_1, c_2\}.
+$$
+
+## Robustness to the pretreatment variables
+
+- Again assume __subset unconfoundedness__:
+$$
+W_i \perp \!\!\! \perp (Y_i(1), Y_i(0)) | X_i^r,
+$$
+for a partition of the covariates $X_i = (X_i^p, X_i^r)$.
+- Then, the estimated treatment effect should be robust to the inclusion of $X_i^r$.
+
+# Simulation
+
+## Set simulation parameters
+
+```{r}
+set.seed(1)
+N <- 1000
+J <- 4
+M <- 1
+d <- 0.05
+beta_t <- c(1, 0.1)
+beta_c <- c(0, 0.05)
+```
+
+## Generate potential outcomes
+
+```{r}
+outcome <-
+  tibble::tibble(
+    x = rnorm(N),
+    y_0 = beta_c[1] + beta_c[2] * x + rnorm(N),
+    y_1 = beta_t[1] + beta_t[2] * x + rnorm(N)
+  )
+head(outcome)
+```
+
+
+## Check the estimand
+
+```{r}
+tau_fs <- 
+  outcome %>%
+  dplyr::summarise(tau = mean(y_1 - y_0)) %>%
+  dplyr::pull(tau)
+tau_fs
+```
+
+
+## Assign treatment 
+
+```{r}
+outcome <-
+  outcome %>%
+  dplyr::mutate(
+    e = exp(x) / (1 + exp(x)),
+    w = (runif(N) < e)
+    )
+head(outcome)
+```
+
+## Check the balance in the covariate
+
+```{r, echo = FALSE, message = FALSE}
+outcome %>%
+  ggplot(
+    aes(
+      x = x,
+      fill = w
+    )
+  ) +
+  geom_histogram() +
+  scale_fill_viridis_d() +
+  theme_classic()
+```
+
+
+## Generate observed outcome and assignment
+
+```{r}
+outcome_observed <-
+  outcome %>%
+  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
+  dplyr::select(y, w, x)
+head(outcome_observed)
+```
+
+## Impute by a linear regression
+
+```{r}
+result <-
+  lm(
+    data = outcome_observed,
+    formula = y ~ w + w:x 
+  )
+result %>%
+  modelsummary(fmt = 6)
+```
+
+## Impute by a linear regression
+
+- If misspecified:
+
+```{r}
+result <-
+  c(
+    y ~ w + w:exp(x),
+    y ~ w + w:x^2,
+    y ~ w + w:(x + x^2)
+  ) %>%
+  purrr::map(
+    .,
+    ~ lm(
+      data = outcome_observed,
+      formula = .
+      )
+  )
+```
+
+## Impute by a linear regression
+
+```{r}
+result %>%
+  modelsummary(fmt = 6)
+```
+
+
+## Weighing estimator
+
+- Estimate the propensity score by a logistic function (correctly specified):
+```{r}
+propensity_score <-
+  glm(
+    data = outcome_observed,
+    formula = w ~ x,
+    family = binomial("logit")
+  )
+propensity_score %>%
+  modelsummary(fmt = 6)
+```
+
+## Weighting estimator
+
+```{r}
+outcome_observed <-
+  outcome_observed %>%
+  dplyr::mutate(e = predict(propensity_score, type = "response"))
+outcome_observed %>%
+  ggplot(
+    aes(
+      x = x,
+      y = e
+    )
+  ) +
+  geom_line() +
+  theme_classic()
+```
+
+## Weighting estimator
+
+```{r}
+outcome_observed %>%
+  dplyr::mutate(weight = (w / e + (1 - w) / (1 - e)) / length(w)) %>%
+  dplyr::summarise(y = sum(w * y * weight) - sum((1 - w) * y * weight)) 
+```
+
+## Blocking estimator
+
+```{r}
+blocking_estimator <-
+  outcome_observed %>%
+  dplyr::mutate(j = dplyr::ntile(outcome_observed$e, J)) %>%
+  dplyr::group_by(j) %>%
+  dplyr::summarise(
+    N_j = length(y),
+    y = sum(y * w) / sum(w) - sum(y * (1 - w)) / sum(1 - w)
+    ) %>%
+  dplyr::ungroup()
+blocking_estimator
+```
+
+## Blocking estimator
+
+```{r}
+blocking_estimator %>%
+  dplyr::summarise(y = sum(y * N_j) / sum(N_j))
+```
+
+## Matching estimator
+
+```{r}
+matched <-
+  MatchIt::matchit(
+    data = outcome_observed,
+    formula = w ~ x,
+    method = "nearest",
+    distance = "glm",
+    ratio = M
+  )
+ matched 
+```
+
+## Matching estimator
+
+```{r}
+matched_observed <-
+  MatchIt::match.data(matched) 
+matched_observed
+```
+
+## Matching estimator
+
+```{r}
+matched_observed %>%
+  dplyr::group_by(subclass) %>%
+  dplyr::summarise(y = sum(y * w) - sum(y * (1 - 1))) %>%
+  dplyr::ungroup() %>%
+  dplyr::summarise(y = mean(y))
+```
+
+
+
+
