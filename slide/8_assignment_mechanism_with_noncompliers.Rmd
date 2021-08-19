@@ -1,0 +1,230 @@
+---
+title: "Assignment mechanism with Noncompliers"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+<style type="text/css">
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+</style>
+
+# Assignment mechanism with Noncompliers
+
+## Noncompliers
+
+- So far, we have assumed that the _assignment_ of treatment implied the _receipt_ of treatment.
+  - Prescribing drug means that the subject takes the drug.
+- However, there are many cases in which a subject assigned to treatment does not receive the treatment.
+  - Supplied supplements on infant mortality to a village but some of the villagers could not receive the supplements.
+- Moreover, there may be cases where subjects not assigned to treatment may receive the treatment.
+  - Men who were not drafted to the Vietnam War volunteered.
+- Subjects whose treatment _receipt_ status differs from treatment _assignment_ status are called _noncompliers_.
+  
+## Intention-to-treat (ITT) and treatment effect
+
+- This problem arises regardless of whether experimental or observational.
+- If the treatment was randomly assigned, the average effect of _assignment_ treatment can be estimated.
+- However, if there are noncompliers, this can differ from the average effect of _receiving_ treatment. 
+- The former is called _intention-to-treat (ITT)_ effect and is distinguished from the latter.
+- ITT effects are informative, but may not be robust to the changes in the compliance behaviors. 
+- In other situations, people's compliance behavior can be different and hence the ITT may change even if the treatment effect is invariant.
+
+## Potential treatment receipt status
+
+- To describe this situation, we introduce variables representing treatment assignment and treatment receipt status.
+- Treatment assignment status: $Z_i$ takes value $1$ if assigned and $0$ otherwise.
+- Treatment receipt status: $W_i^{obs}$ takes value $1$ if received and $0$ otherwise.
+- The key is that individual treatment receipt status is a function of the individual's treatment assignment status.
+  - A subject may never take the treatment, or always take.
+  - A subject may take the treatment only when assigned treatment, or only when not assigned.
+- This relation is described by the following potential outcome model:
+$$
+W_i^{obs} = W_i(Z_i) =
+\begin{cases}
+W_i(0) & \text{   if   } Z_i = 0\\
+W_i(1) & \text{   if   } Z_i = 1.
+\end{cases} 
+$$
+
+## Observed and missing treatment status
+
+- We can observe $W_i(Z_i)$, the treatment receipt status under the observed treatment assignment status.
+- However, we never observe $W_i(1 - Z_i)$, the treatment receipt status under the missing treatment assignment status.
+
+
+## Extension of the potential outcome model
+
+- The potential outcome is now a function of both treatment assignment and receipt status.
+$$
+Y_i^{obs} = Y_i(Z_i, W_i).
+$$
+- We observe:
+$$
+Y_i[Z_i, W_i(Z_i)] = Y_i[1, W_i(1)], Y_i[0, W_i(0)].
+$$
+- However, we never observe:
+$$
+Y_i[Z_i, W_i(1 - Z_i)] = Y_i[1, W_i(0)], Y_i[1, W_i(0)].
+$$
+
+## Random assignment of $Z_i$
+
+- We still assume that the treatment assignment is random.
+- This is true in randomized experiments.
+- We have to justify this in observational studies.
+- __Assumption: Random assignment of $Z_i$__
+$$
+\mathbb{P}[Z_i = 1 | W_i(0), W_i(1), Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1)] = \mathbb{P}(Z_i = 1).
+$$
+
+## Notations
+
+- The subsample sizes by treatment assignment status:
+$$
+N_0 \equiv \sum_{i = 1}^N (1 - Z_i), N_1 \equiv \sum_{i = 1}^N Z_i.
+$$
+- The subsample sizes by treatment receipt status:
+$$
+N_c \equiv \sum_{i = 1}^N (1 - W_i^{obs}), N_t \equiv \sum_{i = 1}^N W_i^{obs}.
+$$
+
+## Notations
+
+- The subsample sizes by both treatment assignment and receipt status:
+$$
+N_{0c} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot (1 - W_i^{obs}), N_{0t} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}.
+$$
+$$
+N_{1c} \equiv \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}), N_{1t} \equiv \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
+$$
+
+## Notations
+
+- The average outcomes by treatment assignment status:
+$$
+\overline{Y}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot Y_i^{obs}, \overline{Y}_1^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N Z_i \cdot Y_i^{obs}.
+$$
+
+- The average treatment receipt by treatment assignment status:
+$$
+\overline{W}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}, \overline{W}_1^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
+$$
+
+## Notations
+
+- The average outcomes by treatment receipt status:
+$$
+\overline{Y}_c^{obs} \equiv \frac{1}{N_c} \sum_{i = 1}^N (1 - W_i^{obs}) \cdot Y_i^{obs}, \overline{Y}_t^{obs} \equiv \frac{1}{N_t} \sum_{i = 1}^N W_i^{obs} \cdot Y_i^{obs}.
+$$
+
+## Notations
+
+- The average outcomes by both treatment assignment and receipt status:
+$$
+\overline{Y}_{0c}^{obs} \equiv \frac{1}{N_{0c}} \sum_{i = 1}^N (1 - Z_i) \cdot (1 - W_i^{obs}) \cdot Y_i^{obs}.
+$$
+$$
+\overline{Y}_{0t}^{obs} \equiv \frac{1}{N_{0t}} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs} \cdot Y_i^{obs}.
+$$
+$$
+\overline{Y}_{1c}^{obs} \equiv \frac{1}{N_{1c}} \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}) \cdot Y_i^{obs}.
+$$
+$$
+\overline{Y}_{1t}^{obs} \equiv \frac{1}{N_{0t}} \sum_{i = 1}^N Z_i \cdot W_i^{obs} \cdot Y_i^{obs}.
+$$
+
+# One-sided noncompliers
+
+## One-sided noncompliers
+
+- Assume that subject never receives treatment unless assigned treatment:
+$$
+W_i(0) = 0, \forall i.
+$$
+- This holds in most of experiment: subjects will not take new supplements if not supplied.
+
+## Compliance status
+
+- Subjects are divided into latent compliance status according to their value of $W_i(z)$.
+$$
+G_i \equiv 
+\begin{cases}
+\text{co if   } W_i(1) = 1 \\
+\text{nc if   } W_i(1) = 0.
+\end{cases}
+$$
+
+- Underlying compliance status:
+
+| | $Z_i = 0$ | $Z_i = 1$ |
+|-|-----------|-----------|
+| $W_i^{obs} = 0$ | nc or co | nc |
+| $W_i^{obs} = 1$ | - | co | 
+
+
+## Compliance status share
+
+- The subsample sizes of compliers and noncompliers
+$$
+N_{co} \equiv \sum_{i = 1}^N 1_{G_i = co}, N_{nc} \equiv \sum_{i = 1}^N 1_{G_i = nc}.
+$$
+- The sample fractions of compliers and noncompliers
+$$
+\pi_{co} \equiv \frac{N_{co}}{N}, \pi_{nt} \equiv \frac{N_{nc}}{N} = 1 - \pi_{co}.
+$$
+
+
+## ITT for the receipt of treatment
+
+- The ITT for the receipt of treatment:
+$$
+ITT_W \equiv \frac{1}{N}\sum_{i = 1}^N[W_i(1) - W_i(0)],
+$$
+can be estimated unbiasedly by the average difference in treatment status:
+$$
+\widehat{ITT}_W \equiv \overline{W}_1^{obs} - \overline{W}_0^{obs} = \overline{W}_1^{obs}.
+$$
+- The standard error is also estimated by:
+$$
+\widehat{\mathbb{V}}(\widehat{ITT}_W) \equiv \frac{s_{W, 0}^2}{N_0} + \frac{s_{W, 1}^2}{N_1}.
+$$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
