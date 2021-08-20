@@ -537,6 +537,148 @@ $$
 
 # Simulation
 
+## Set simulation parameters
+
+```{r}
+set.seed(1)
+N <- 1000
+e <- 0.5
+tau <- c(1, 2)
+```
+
+## Generate potential outcomes
+
+```{r}
+df_latent <-
+  dplyr::bind_rows(
+    tibble::tibble(
+      g = "nc",
+      y_0 = rnorm(N),
+      y_1 = tau[1] + rnorm(N)
+    ),
+    tibble::tibble(
+      g = "co",
+      y_0 = rnorm(N),
+      y_1 = tau[2] + rnorm(N)
+    )   
+  )
+df_latent
+```
+
+## Check the estimand
+
+```{r}
+df_latent %>%
+  dplyr::filter(g == "co") %>%
+  dplyr::summarise(mean(y_1) - mean(y_0))
+```
+
+
+
+## Assign treatment 
+
+```{r}
+df_latent <-
+  df_latent %>%
+  dplyr::mutate(z = (runif(length(g)) < e))
+df_latent
+```
+
+
+## Treatment receipt status
+
+```{r}
+df_latent <-
+  df_latent %>%
+  dplyr::mutate(
+    w = ifelse(
+      g == "nc",
+      FALSE,
+      z
+    )
+  )
+df_latent
+```
+
+
+
+## Generate observed outcome and assignment
+
+```{r}
+df_observed <-
+  df_latent %>%
+  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
+  dplyr::select(y, z, w)
+head(df_observed)
+```
+
+## Estimate $ITT_W$ manually
+
+```{r}
+itt_w <-
+  df_observed %>%
+  dplyr::filter(z == 1) %>%
+  dplyr::summarise(w = sum(w) / length(w)) %>%
+  dplyr::pull(w)
+itt_w
+```
+
+## Estimate $ITT_W$ by a least squares method
+
+```{r}
+df_observed %>%
+  lm(
+    data = .,
+    formula = w ~ z
+  ) %>%
+  modelsummary(fmt = 6)
+```
+
+## Estimate $ITT_Y$ manually
+
+```{r}
+itt_y <-
+  df_observed %>%
+  dplyr::group_by(z) %>%
+  dplyr::summarise(y = mean(y)) %>%
+  dplyr::ungroup() %>%
+  dplyr::summarise(y = sum(y * z) - sum(y * (1 - z))) %>%
+  dplyr::pull(y)
+itt_y
+```
+
+## Estimate $ITT_Y$ by a least squares method
+
+```{r}
+df_observed %>%
+  lm(
+    data = .,
+    formula = y ~ z
+  ) %>%
+  modelsummary(fmt = 6)
+```
+
+## Estimate $ITT_{Y, co} = \tau_{late}$ manually
+
+```{r}
+tau_late <-
+  itt_y / itt_w
+tau_late
+```
+
+## Estimate $ITT_{Y, co} = \tau_{late}$ by 2SLS
+
+```{r}
+df_observed %>%
+  estimatr::iv_robust(
+    data = .,
+    formula = y ~ w | z
+  ) %>%
+  modelsummary(fmt = 6)
+```
+
+
+
 
 
 
