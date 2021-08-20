@@ -317,7 +317,7 @@ N_{co} \equiv \sum_{i = 1}^N 1_{G_i = co}, N_{nc} \equiv \sum_{i = 1}^N 1_{G_i =
 \]</li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>ITT for the receipt of treatment</h2></hgroup><article  id="itt-for-the-receipt-of-treatment">
+</article></slide><slide class=""><hgroup><h2>Estimate ITT effect for the receipt of treatment</h2></hgroup><article  id="estimate-itt-effect-for-the-receipt-of-treatment">
 
 <ul>
 <li>The ITT for the receipt of treatment: \[
@@ -328,6 +328,355 @@ ITT_W \equiv \frac{1}{N}\sum_{i = 1}^N[W_i(1) - W_i(0)],
 <li>The standard error is also estimated by: \[
 \widehat{\mathbb{V}}(\widehat{ITT}_W) \equiv \frac{s_{W, 0}^2}{N_0} + \frac{s_{W, 1}^2}{N_1}.
 \]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Estimate ITT effect for the outcome</h2></hgroup><article  id="estimate-itt-effect-for-the-outcome">
+
+<ul>
+<li>The ITT for the outcome: \[
+ITT_Y \equiv \frac{1}{N}\sum_{i = 1}^N\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\},
+\] can be estimated unbiasedly by the average difference in treatment status: \[
+\widehat{ITT}_Y \equiv \overline{Y}_1^{obs} - \overline{Y}_0^{obs}.
+\]</li>
+<li>The standard error is also estimated by: \[
+\widehat{\mathbb{V}}(\widehat{ITT}_Y) \equiv \frac{s_{Y, 0}^2}{N_0} + \frac{s_{Y, 1}^2}{N_1}.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Decomposing \(ITT_Y\)</h2></hgroup><article  id="decomposing-itt_y">
+
+<ul>
+<li>Using the ITT effect for the outcome by compliance status: \[
+ITT_{Y, co} \equiv \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\}, 
+\] and: \[
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\},
+\] we can decompose \(ITT_Y\) as: \[
+ITT_Y = ITT_{Y, co} \cdot ITT_W + ITT_{Y, nc} \cdot (1 - ITT_W).
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Unidentification of \(ITT_{Y, co}\) and \(ITT_{Y, nc}\)</h2></hgroup><article  id="unidentification-of-itt_y-co-and-itt_y-nc">
+
+<ul>
+<li>We cannot identify \(ITT_{Y, co}\) and \(ITT_{Y, nc}\) because we do not know the compliance status of each subject and hence we cannot condition the data on the compliance data.</li>
+<li>\(ITT_{Y, no}\) is not informative, because they never receive the treatment, irrespective of the assignment.</li>
+<li>\(ITT_{Y, co}\) is informative, because this compares the outcome when the treatment is received and not.</li>
+<li>Then, under what kind of additional assumptions, can we identify \(ITT_{Y, co}\)?</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Latent unconfoundedness</h2></hgroup><article  id="latent-unconfoundedness">
+
+<ul>
+<li>Randomized experiment ensures that the unconfoundedness of \(Z_i\), but not \(W_i^{obs}\)</li>
+<li>However, randomized experiment at least ensures the <em>latent</em> unconfoundedness of \(W_i^{obs}\).</li>
+<li><strong>Lemma: Latent unconfoundedness of \(W_i^{obs}\)</strong>
+
+<ul>
+<li>The random assignment of \(Z_i\) implies for \(g \in G\): \[
+\mathbb{P}[W_i^{obs} = 1 | Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1), G_i = g] = \mathbb{P}(W_i^{obs} = 1).
+\]</li>
+</ul></li>
+<li>For \(g = nc\), \(W_i^{obs}\) is always \(0\). Therefore, the equation trivially holds</li>
+<li>For \(g = c\), \(W_i^{obs} = Z_i\). Therefore, the random assignment of \(Z_i\) implies the unconfoundedness of \(W_i^{obs}\) for compliers.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Exclusion restriction for noncompliers</h2></hgroup><article  id="exclusion-restriction-for-noncompliers">
+
+<ul>
+<li><strong>Assumption : Exclusion restriction for noncompliers</strong>
+
+<ul>
+<li>For all noncompliers: \[
+Y_i(0, 0) = Y_i(1, 0).
+\]</li>
+</ul></li>
+<li>This rules out that an effect of the assignment on the outcome for noncompliers.</li>
+<li>The random assignment of \(Z_i\) <em>does not</em> justify this assumption.</li>
+<li>This is a <em>substantive</em> assumption to be justified by the contextual knowledge.</li>
+<li>For example, the double blinding makes subjects unaware of the treatment assignment, and hence <em>may</em> justify this assumption if nicely implemented.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Exclusion restriction for compliers</h2></hgroup><article  id="exclusion-restriction-for-compliers">
+
+<ul>
+<li>The exclusion restriction for noncompliers is necessary for identifying \(ITT_{Y, co}\).</li>
+<li>The following assumption of exclusion restriction for compliers is not necessary, but only changes the interpretation of \(ITT_{Y, co}\):</li>
+<li><strong>Assumption: Exclusion restriction for compliers</strong>:
+
+<ul>
+<li>For all compliers, for \(w = 0, 1\): \[
+Y_i(0, w) = Y_i(1, w).
+\]</li>
+</ul></li>
+<li>If this assumption holds: \[
+ITT_{Y, co} = \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i[1, w] - Y_i[0, w]\},
+\] which is purely the effect of changing the treatment receipt status.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Identifying \(ITT_{Y, co}\)</h2></hgroup><article  id="identifying-itt_y-co">
+
+<ul>
+<li>The exclusion restriction for noncompliers implies: \[
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\} = 0.
+\]</li>
+<li>Therefore: \[
+ITT_Y = ITT_{Y, co} \cdot ITT_W + ITT_{Y, nc} \cdot (1 - ITT_W) = ITT_{Y, co} \cdot ITT_W,
+\] and so: \[
+ITT_{Y, co} = \frac{ITT_Y}{ITT_W}.
+\]</li>
+<li>We call this the <strong>local average treatment effect (LATE)</strong> or <strong>complier average causal effect (CECE)</strong>, \(\tau_{late}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Moment-based estimator for \(\tau_{late}\)</h2></hgroup><article  id="moment-based-estimator-for-tau_late">
+
+<ul>
+<li>Because we have \(\widehat{ITT}_Y\) and \(\widehat{ITT}_W\), we can estiamte \(\tau_{late}\) by: \[
+\widehat{ITT}_{late} \equiv \frac{\widehat{ITT}_Y}{\widehat{ITT}_W}.
+\]</li>
+<li>The sampling variance is: \[
+\begin{split}
+\mathbb{V}(\widehat{ITT}_{late}) &amp;= \frac{1}{ITT_W^2} \cdot \mathbb{V}(\widehat{ITT}_Y) + \frac{ITT_Y^2}{ITT_W^4} \cdot \mathbb{V}(\widehat{ITT}_W) \\
+&amp;- 2 \cdot \frac{ITT_Y}{ITT_W^3} \cdot \mathbb{C}(\widehat{ITT}_Y, \widehat{ITT}_W).
+\end{split}
+\]</li>
+<li>We can replace with the sample analogues. However, it can by a poor approximation when \(ITT_W\) is close to 0.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Connection to the instrumental variable (IV) estimator</h2></hgroup><article  id="connection-to-the-instrumental-variable-iv-estimator">
+
+<ul>
+<li>Take the infinite super-population perspective.</li>
+<li>Define: \[
+\tau_{late} = \mathbb{E}[Y_i(1) - Y_i(0)| G_i = co],
+\] \[
+\alpha \equiv \mathbb{E}[Y_i(0)], 
+\] \[
+\nu_i \equiv Y_i(1) - Y_i(0) - \tau_{late}, 
+\] \[
+\epsilon_i \equiv Y_i(0) - \alpha.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Structural equation</h2></hgroup><article  id="structural-equation">
+
+<ul>
+<li>Then, we have a structural equation: \[
+Y_i(w) = \alpha + \tau_{late} \cdot w + \epsilon_i + w \cdot \nu_i.
+\]</li>
+<li>Then, for observations, we have: \[
+Y_i^{obs} = Y_i(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i + \cdot W_i^{obs} \cdot \nu_i.
+\]</li>
+<li>The OSL estimator does not consistently estimate \(\tau_{late}\), because \(\epsilon_i + \cdot W_i^{obs} \cdot \nu_i\) is potentially correlated with \(W_i^{obs}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Conditionam mean zero</h2></hgroup><article  id="conditionam-mean-zero">
+
+<ul>
+<li>Because of the random assignment of \(Z_i\), we have: \[
+\mathbb{E}[\epsilon_i|Z_i] = \mathbb{E}[Y_i(0)|Z_i] - \mathbb{E}[Y_i(0)] = \mathbb{E}[Y_i(0)] - \mathbb{E}[Y_i(0)] = 0.
+\]</li>
+<li>The one-sided compliance implies: \[
+\mathbb{E}[W_i^{obs} \cdot \nu_i| Z_i = 0] = \mathbb{E}[0 \cdot \nu_i| Z_i = 0] = 1.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Conditional mean zero</h2></hgroup><article  id="conditional-mean-zero">
+
+<ul>
+<li>Moreover, the one-sided noncompliers and the random assignment of \(Z_i\) implies: \[
+\begin{split}
+&amp;\mathbb{E}[W_i^{obs} \cdot \nu_i| Z_i = 1]\\
+&amp;= \mathbb{E}[0 \cdot \nu_i | Z_i = 1, W_i = 0] \mathbb{P}(W_i^{obs} = 0| Z_i = 1)\\
+&amp;+ \mathbb{E}[1 \cdot \nu_i | Z_i = 1, W_i = 1] \mathbb{P}(W_i^{obs} = 1 | Z_i = 1)\\
+&amp;= \mathbb{E}[\nu_i | Z_i = 1, W_i^{obs} = 1, G_i = co] \pi_{co}\\
+&amp;= \mathbb{E}[Y_i(1) - Y_i(0) - \tau_{late} | Z_i = 1, G_i = co] \pi_{co}\\
+&amp;= \mathbb{E}[Y_i(1) - Y_i(0) - \tau_{late} | G_i = co] \pi_{co}\\
+&amp;= 0.
+\end{split}
+\]</li>
+<li>Therefore, we have the conditional mean zero property: \[
+\mathbb{E}[\epsilon_i + \cdot W_i^{obs} \cdot \nu_i| Z_i] = 0.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Reduced-form equation</h2></hgroup><article  id="reduced-form-equation">
+
+<ul>
+<li>We can rewrite the structural equation as: \[
+\begin{split}
+Y_i^{obs} 
+&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot W_i^{obs} + \epsilon_i + \cdot W_i^{obs} \cdot \nu_i\\
+&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \eta_i \\
+&amp;= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,\\
+&amp;= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,
+\end{split}
+\] where: \[
+\pi_0 \equiv \mathbb{E}[W_i^{obs}|Z_i = 0] = 0,
+\] \[
+\pi_1 \equiv \mathbb{E}[W_i^{obs}|Z_i = 1] - \mathbb{E}[W_i^{obs}|Z_i = 0] \mathbb{E}[W_i^{obs}|Z_i = 1] = \pi_{co}.
+\] under the one-sided noncompliers.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Reduced-form equation</h2></hgroup><article  id="reduced-form-equation-1">
+
+<ul>
+<li>Therefore, we have the reduced-form equation: \[
+Y_i^{obs} = \alpha + \gamma \cdot Z_i + \eta_i, \gamma \equiv \pi_{co} \cdot \tau_{late}.
+\]</li>
+<li>We know: \[
+\hat{\gamma}_{ols} = \overline{Y}_1^{obs} - \overline{Y}_0^{obs} = \widehat{ITT}_Y.
+\]</li>
+<li>Therefore, the instrumental variable estimator for \(\tau_{late}\), which is \(\hat{\gamma}_{ols}/\hat{\pi}_{co}\), is numerically the same with \(\widehat{ITT}_{Y, co}\).</li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Two-sided noncompliers</h2></hgroup><article  id="two-sided-noncompliers">
+
+</article></slide><slide class=""><hgroup><h2>Generalize compliance behaviors</h2></hgroup><article  id="generalize-compliance-behaviors">
+
+<ul>
+<li>In experiments, we may be able to ensure that subjects who are not assigned treatmet do not receives treatment.</li>
+<li>However, especially in observational studies, subjects may voluntarily take treatment, even if assigned treatment.</li>
+<li>In such a situation, we need to generalize the compliance status.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Compliance status</h2></hgroup><article  id="compliance-status-1">
+
+<ul>
+<li>We consider 4 compliance status: Allways takers, never takers, compliers, and defiers. \[
+G_i =
+\begin{cases}
+nt &amp;\text{   if   } W_i(0) = 0, W_i(1) = 0,\\
+co &amp;\text{   if   } W_i(0) = 0, W_i(1) = 1,\\
+df &amp;\text{   if   } W_i(0) = 1, W_i(1) = 0,\\
+at &amp;\text{   if   } W_i(0) = 1, W_i(1) = 1.
+\end{cases}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Underlying compliance status</h2></hgroup><article  id="underlying-compliance-status">
+
+<ul>
+<li>The are two underlying compliance status for each pair of \(Z_i\) and \(W_i^{obs}\):</li>
+</ul>
+
+<table class = 'rmdtable'>
+<tr class="header">
+<th align="left"></th>
+<th align="left">\(Z_i = 0\)</th>
+<th align="left">\(Z_i = 1\)</th>
+</tr>
+<tr class="odd">
+<td align="left">\(W_i^{obs} = 0\)</td>
+<td align="left">nt/co</td>
+<td align="left">nt/df</td>
+</tr>
+<tr class="even">
+<td align="left">\(W_i^{obs} = 1\)</td>
+<td align="left">at/df</td>
+<td align="left">at/co</td>
+</tr>
+</table>
+
+</article></slide><slide class=""><hgroup><h2>ITT effects</h2></hgroup><article  id="itt-effects">
+
+<ul>
+<li>The ITT analysis is unchanged with the two-sided compliers</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Decomposing \(ITT_Y\)</h2></hgroup><article  id="decomposing-itt_y-1">
+
+<ul>
+<li>With the two-sided noncompliers, \(ITT_Y\) is a mixture of ITT effects of 4 compliance status. \[
+\begin{split}
+ITT_Y 
+&amp;= ITT_{Y, nt} \cdot \pi_{nt} + ITT_{Y, co} \cdot \pi_{co} \\
+&amp;+ ITT_{Y, df} \cdot \pi_{df} + ITT_{Y, at} \cdot \pi_{at}.
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Exclusion restrictions for nevertakers and alwaystakers</h2></hgroup><article  id="exclusion-restrictions-for-nevertakers-and-alwaystakers">
+
+<ul>
+<li><strong>Assumption: Exclusion restriction for nevertakers</strong>
+
+<ul>
+<li>For all nevertakers: \[
+Y_i(0, 0) = Y_i(1, 0).
+\]</li>
+</ul></li>
+<li><strong>Assumption: Exclusion restriction for alwaystakers</strong>
+
+<ul>
+<li>For all alwaystakers: \[
+Y_i(0, 1) - Y_i(1, 1).
+\]</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Implications for \(ITT_{Y, nt}\) and \(ITT_{Y, at}\)</h2></hgroup><article  id="implications-for-itt_y-nt-and-itt_y-at">
+
+<p>\[
+\begin{split}
+ITT_{Y, nt} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+&amp;=\frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
+&amp;=0.
+\end{split}
+\]</p>
+
+<p>\[
+\begin{split}
+ITT_{Y, at} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+&amp;=\frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i(1, 1) - Y_i(0, 1) \}\\
+&amp;=0.
+\end{split}
+\] - Therefore, \(ITT_Y\) is a mixture of compliers and defiers.</p>
+
+</article></slide><slide class=""><hgroup><h2>Monotonicity</h2></hgroup><article  id="monotonicity">
+
+<ul>
+<li>Moreover, we assume there are no defiers.</li>
+<li>This is a substantive assumption that needs to be justified from the contextual knowledge.</li>
+<li>For example, suppose that:
+
+<ul>
+<li>\(Z_i\): draft to the Vietnam war.</li>
+<li>\(W_i^{obs}\): go to the Vietnam war.</li>
+<li>Compliers: goes to the Vietnam war if drafted, while does not if not drafted.</li>
+<li>Defiers: volunteers to the Vietnam war if not drafted, while does not go if drafted.</li>
+</ul></li>
+<li>Formally:</li>
+<li><strong>Asumption: Monotonicity</strong>
+
+<ul>
+<li>For all subjects \(W_i(1) \ge W_i(0)\).</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Identification of \(ITT_{Y, co}\)</h2></hgroup><article  id="identification-of-itt_y-co">
+
+<ul>
+<li>Under the exclusion restriction for nevertakes, alwaystakers, and the monotonicity, we have: \[
+ITT_Y = ITT_{Y, co} \cdot \pi_{co}.
+\]</li>
+<li>Moreover: \[
+\begin{split}
+ITT_W 
+&amp;= \mathbb{E}[W_i(1) - W_i(0)| G_i = nt] \cdot \pi_{nt} + \mathbb{E}[W_i(1) - W_i(0)| G_i = at] \cdot \pi_{at}\\
+&amp;+ \mathbb{E}[W_i(1) - W_i(0)| G_i = co] \cdot \pi_{co} + \mathbb{E}[W_i(1) - W_i(0)| G_i = df] \cdot \pi_{df}\\
+&amp;=\pi_{co}.
+\end{split}
+\]</li>
+<li>Therefore, \(ITT_{Y, co}\) is identified as: \[
+ITT_{Y, co} = \frac{ITT_Y}{ITT_W}.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Estimation and inference</h2></hgroup><article  id="estimation-and-inference">
+
+<ul>
+<li>The estimation and inference is, therefore, the same as the one-sided noncompliers.</li>
+<li>The connection to the instrumental variable estimation is the same as well.</li>
 </ul></article></slide>
 
 
