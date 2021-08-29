@@ -100,4 +100,8 @@ knitr::opts_chunk$set(echo = FALSE)
 - Inside the R chunk, you can write and run R code.
 - The outputs are shown to the report.
 
+## How to write R code?
+
+- Please try to replicate the first assignment.
+- Meanwhile, you should go over the aforementioned R textbooks.
 
