@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-subtitle: "PhD Applied Econometrics"
+subtitle: "PhD Applied Micro-econometrics"
 date: "2021-09-01"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
@@ -12,34 +12,31 @@ output:
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+# Introduction 
+
 ## Prerequisite
 
 - ECON5300.
-- Understand the basics of statistical inference, ordinary least squares estimation, instrumental variable estimation, generalized method of moments, maximum likelihood estimation, and the estimation of panel data models.
+- Students should understand the basics of statistical inference, ordinary least squares estimation, instrumental variable estimation, generalized method of moments, maximum likelihood estimation, and the estimation of panel data models.
+- If you are unsure about the basic econometrics, refer to Bruce Hansen, 2021, Econometrics [Author's page](https://www.ssc.wisc.edu/~bhansen/econometrics/) 
 
 ## Learning Goal
 
-- The ultimate learning goal is to be able to establish and implement the empirical strategy for supporting empirical statements.
-- This requires understanding the concepts and theory of econometrics and causal inference and the application of these methods in recent publications. 
-- This also requires understanding programming and project management for conducting applied microeconomics research. 
+- The learning goal of this course is to be able to understand, design, and implement effective empirical strategies to support empirical claims, particularly causal claims, at the level required for professional researchers of empirical microeconomics. 
+- These empirical strategies include randomized experiments with and without compliance, regression discontinuity, the difference-in-difference, and recent techniques such as causal machine learning.
+- I expect students to understand how to write code in R to perform simulation, estimation, and inference. 
+- I also expect students to learn how to read empirical microeconomics papers critically.
 
-## Topics
-
-- Potential outcome model.
-- Classical randomized experiments.
-- Regular assignment mechanism.
-- Difference-in-difference.
-- Regression discontinuity design.
-- Discrete choice model.
-- Machine learning.
-- Applications.
 
 ## Textbook of Econometrics
 
-- Bruce Hansen, 2021, Econometrics, manuscript.
-  - [Author's page](https://www.ssc.wisc.edu/~bhansen/econometrics/) 
-- Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
-  - [Publisher's website](https://www.cambridge.org/core/books/causal-inference-for-statistics-social-and-biomedical-sciences/71126BE90C58F1A431FE9B2DD07938AB)
+- Randomized experiments:
+  - Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+    - [Publisher's website](https://www.cambridge.org/core/books/causal-inference-for-statistics-social-and-biomedical-sciences/71126BE90C58F1A431FE9B2DD07938AB)
+  - Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. 
+    - [arXiv](http://arxiv.org/abs/1607.00698)
+- Other topics are based on papers.
+
 
 ## Textbook of R
 
@@ -54,26 +51,53 @@ knitr::opts_chunk$set(echo = FALSE)
 
 ## Evaluation
 
-- Homework for each topic:
-  - Write R code to simulate data.
-  - Write R code to estimate the parameters using the method.
-  - Students can use packages in R.
+- Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
+- Assignment 70\%: 
+  - I will assign at least ten homework.
+  - Students have to write the solution in Rmarkdown and submit the original Rmd file and the compiled HTML file. 
+  - I share the submitted solutions with the other students for their reference.
+- Participation 20\%: 
+  - Every time you ask a question during the class, you will earn 1 point up to 20 points. 
+  - To claim a point, you have to note the question and answer in the designated channel of the Slack workspace.
+- Presentation 10\%.
 
-- Presentation of recent publications:
-  - Pick up 1 applied microeconomics paper published in the top 5 journals since 2010.
-  - Summarize the motivation, questions, and main findings in 3 pages.
-  - List up empirical statements claimed in the paper.
-  - Critically evaluate the empirical strategy used to support each statement.
+# Setting up the environment
 
-- No exam.
+## R and RStudio
 
+- Download and install R from the [website](https://www.r-project.org/).
+- Download and install RStudio from the [website](https://www.rstudio.com/).
 
+## RStudio project
 
+- Make RStudio project from `file > New Project...`
+- Choose `New Directory`.
+- If you do not write C/C++ functions, choose `R Package`.
+  - I recommend to develop a project as a package, because then you can install and load user-defined functions like the other R packages.
+- If you write C/C++ functions, choose `R Package using RcppEigen`.
+  - We do not use C/C++ functions in this class.
+- In the following, you can start the project by double-clicking the `ECON612-T.Rproj` file in the project folder.
+  - By default, the working directory is set at the project folder.
+  - Every path written inside the project folder should be relative to the projeft foler to make the project portable.
 
+## Reporting by Rmarkdown
 
+- Make a folder `assignment` in the project folder.
+- Make a HTML Rmarkdown file from `File > R Markdown > HTML`.
+- Save it to `assignment` folder as `0_intrtoduction.Rmd`.
+- Make the title "Assignment 0".
+- Then, you can "knit" the Rmarkdown file to generate an HTML report by pressing `Ctrl + Shift + K`.
+- If you successfully knit the Rmd file, you should find `0_introduction.html` in the `assignment` folder.
 
+## Reporting by Rmarkdown
 
-
-
+- In the Rmd file, you can use the markdown syntax.
+- For example, `#`, `##`, `###` are headings.
+- `-` makes an itemized list.
+- Please refer to the [cheatsheets](https://rmarkdown.rstudio.com/lesson-15.HTML).
+- Moreover, inside the Rmd file, you can make _R chunks_.
+- Put the cursol in a line you want to create the R chunk and press `Ctrl + Alt + I` to insert the chunk.
+- Inside the R chunk, you can write and run R code.
+- The outputs are shown to the report.
 
 
