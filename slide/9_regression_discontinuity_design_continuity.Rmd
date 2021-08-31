@@ -185,8 +185,20 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "espr", y.lim = c(0, 25)
 rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25))
 ```
 
+# Point estimation of the sharp RD treatment effect
 
+## Estimator of the regression function
 
+- We need to decide how to estimate $\mathbb{E}[Y_i^{obs}| X_i = x]$ for $X_i \ge c$ and $X_i < c$.
+- Modern RD empirical work often employs _local polynomical_ methods, which focus on approximating the regression functions only near the cutoff.
+- It is is robust and less sensitive to boundary and overfitting problem.
+- In contrast, a _global polynomial_ approximation should be avoided, because it has a poor approximation at boundary points.
 
+## Local polynomical point estimator
 
-
+- Choose a polynomial order $p$, a kernel function $K(\cdot)$, and a bandwidth $h$.
+- For observations above the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2$, $\cdots, $(X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_+$, is the point estimator to $\mu_+ \equiv \mathbb{E}[Y_i(1)| X_i = c]$.
+- For observations below the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2$, $\cdots, $(X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i(0)| X_i = c]$.
+- Calculate the sharp RD estimator $\hat{\tau}_{srd} \equiv \hat{\mu}_+ - \hat{\mu}_-$.
