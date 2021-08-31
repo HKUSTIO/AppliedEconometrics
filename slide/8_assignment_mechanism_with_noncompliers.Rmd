@@ -534,6 +534,132 @@ $$
 - The estimation and inference is, therefore, the same as the one-sided noncompliers.
 - The connection to the instrumental variable estimation is the same as well.
 
+# Multi-value instrumental variables
+
+## Generalizing the instrumental variable
+
+- The treatment assignment $Z$ is often interpreted as the instrumental variable in econometrics.
+- In econometrics, we often use multi-valued or even continuous variable instead of a binary variable as $Z$.
+- How do we generalize the LATE to the multi-valued instrumental variables?
+
+## Potential outcome and structural selection model
+
+- Consider the following framework:
+$$
+Y(1) = \mu_1(X) + U_1,
+$$
+$$
+Y(0) = \mu_0(X) + U_0,
+$$
+$$
+D = 1\{\mu_D(Z, X) \ge V\}.
+$$
+- We observe $Y^{obs} = Y(1) \cdot D + Y(0) \cdot (1 - D)$.
+
+## About the additive separability
+
+- Note that the additive separability of the potential outcome is without loss of generality, because if:
+$$
+Y(1) = \tilde{\mu}_1(X, \tilde{U}_1),
+$$
+we can redefine:
+$$
+\mu_1(X) \equiv \mathbb{E}[\tilde{\mu}_1(X, \tilde{U}_1)|X],
+$$
+and:
+$$
+U_1 \equiv Y(1) - \mathbb{E}[\tilde{\mu}_1(X, \tilde{U}_1)|X].
+$$
+
+## Assumptions
+
+1. Instrument independence: $(U_1, U_0, V)  \perp \!\!\! \perp Z | X$.
+1. Exclusion restriction: $\mu_D(Z, X)$ has a non-degenerate distribution given $X$.
+1. Scalar $V$ is continuously distributed.
+1. $\mathbb{E}[|Y(1)|]$ and $\mathbb{E}[|Y(0)|]$ are finite.
+1. $0 < \mathbb{P}[D = 1| X] < 1$.
+- Vytlacil (2002) showed that these assumptions are equivalent to the identifying assumptions for LATE.
+- In particular, the threshold crossing selection equation with scalar $V$ can be interpreted as the monotonicity assumption.
+
+## Propensity score
+
+- Under the first assumption, the propensity score can be written as:
+$$
+\begin{split}
+e(z, x) 
+&\equiv \mathbb{P}(D = 1 | z, x) \\
+&= \mathbb{P}[V \le \mu_D(z, x) | z, x]\\
+&= \mathbb{P}\{F_{V|X}(V|x) \le F_{V|X}[\mu_D(z, x)|x]|z, x\}\\
+&= \mathbb{P}\{U_D \le F_{V|X}[\mu_D(z, x)|x]|z, x\}, U_D|X \sim U[0, 1]\\
+&= F_{V|X}[\mu_D(z, x)|x].
+\end{split}
+$$
+- Then, under the third assumption, we have:
+$$
+D =1\{e(Z, X) \ge U_D\}, U_D|X \sim U[0, 1].
+$$
+
+## Marginal treatment effect
+
+- In this framework, define the __marginal treatment effect (MTE)__ as follows:
+$$
+\tau_{mte}(x, u_D) \equiv \mathbb{E}[Y(1) - Y(0)| X = x, U_D = u_D],
+$$
+as a function of $(x, u_D)$.
+- We can define the other estimands such as the average treatment effect and local average treatment effect as a function of the marginal treatment effects.
+
+## LATE as a function of MTEs
+
+- For example, we can write LATE as:
+$$
+\begin{split}
+\tau_{late}(x) 
+&= \mathbb{E}[Y(1) - Y(0)| X = x, G = co]\\
+&= \mathbb{E}[Y(1) - Y(0)| X = x, D(z) = 1, D(z') = 0]\\
+&= \mathbb{E}[Y(1) - Y(0)| X = x, U_D \le e(z, x), U_D \ge e(z, x)]\\
+&=\frac{1}{e(z, x) - e(z', x)} \int_{e(z', x)}^{e(z, x)} \tau_{mte}(x, u_D) du_D.
+\end{split}
+$$
+
+## Local IV estimand
+
+- We define the __local IV (LIV) estimand__ as:
+$$
+\tau_{liv}(x, e) \equiv \frac{\partial}{\partial e}\mathbb{E}[Y|X = x, e(Z, x) = e].
+$$
+- We can nonparametrically estimate LIV $\tau_{liv}(x, e)$ at every $e$ in the support of the conditional distribution of $e(Z, X)$ given $X = x$.
+
+## LIV identifies MTE
+
+$$
+\begin{split}
+\mathbb{E}[Y|e(Z) = e] 
+&= \mathbb{E}[Y(0)| e(z) = e]\\
+&+ \mathbb{E}\{D\cdot[Y(1) - Y(0)]| e(z) = e\} \\
+&= \mathbb{E}[Y(0)| e(z) = e]\\
+&+ \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot \mathbb{P}[D = 1|e(z) = e]\\
+&= \mathbb{E}[Y(0)| e(z) = e] + \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot e\\
+&= \mathbb{E}[Y(0)] + \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot e\\
+&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e\\
+&+ \mathbb{E}[U_1 - U_0| D = 1, e(z) = e] \cdot e\\
+&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e + \mathbb{E}[U_1 - U_0| U_D \le e] \cdot e\\
+&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e\\
+&+ \int_0^e \mathbb{E}[U_1 - U_0| U_d = u_D] d u_D.
+\end{split}
+$$
+
+## LIV identifies MTE
+
+- By taking the derivatives with respect to $e$, we have:
+$$
+\begin{split}
+\tau_{liv}(e) 
+&= \frac{\partial}{\partial e} \mathbb{E}[Y|e(Z) = e]  \\
+&= \mu_1 - \mu_0 + \mathbb{E}[U_1 - U_0| U_d = e] \\
+&\tau_{mte}(e).
+\end{split}
+$$
+
 
 # Simulation
 
