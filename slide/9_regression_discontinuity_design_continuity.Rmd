@@ -1,0 +1,192 @@
+---
+title: "Regression Discontinuity Design"
+subtitle: "Continuity-based approach"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(magrittr)
+library(foreach)
+library(ggplot2)
+library(kableExtra)
+```
+
+
+
+<style type="text/css">
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+
+</style>
+
+# Sharp Regression Discontinuity Design (RDD)
+
+## Elements of RDD
+
+- All units have a score, and a treatment is assigned to those units whose value of the score exceeds a known cutoff, and not assigned to those units whose calue of the score is below the cutoff.
+- The score is also referred to as running variable, forcing varialbe, or index.
+
+## Sharp RDD
+
+- The score is continuously distributed and has only one dimension.
+- There is only one cutoff.
+- Compliance with treatment assignment is perfect.
+
+## Score, cuttoff, and treatment
+
+- There are $n$ units, indexed by $i = 1, \cdots, n$.
+- Each unit has a score $X_i$.
+- $c$ is a known cutoff.
+- The treatment $T_i$ follows $T_i = 1\{X_i \ge c\}$.
+- Assume that the compliance is perfect, i.e., the assignment of treatment is equal to the receipt of the treatment.
+
+## Treatment assignment {.fullslide}
+
+```{r}
+knitr::include_graphics("../figuretable/9_fig_1.png")
+```
+
+## Potential and observed outcomes
+
+- Each unit has potential outcomes $Y_i(1)$ and $Y_i(0)$.
+- The observed outcome is $Y_i^{obs} = T_i \cdot Y_i(1) + (1 - D_i) \cdot Y_i(0)$.
+- Assume that $\{Y_i(0), Y_i(1), X_i\}_{i = 1}^n$ is a random sample from a super population.
+
+## Estimand
+
+- We are interested in the _shartp RD treatment effect_:
+$$
+\tau_{srd} \equiv \mathbb{E}[Y_i(1) - Y_i(0) | X_i = c].
+$$
+
+```{r, out.width = "40%"}
+knitr::include_graphics("../figuretable/9_fig_2.png")
+```
+
+## Continuity at the cuttoff
+
+- Assume that the regression functions $\mathbb{E}[Y_i(1) | X_i = x]$ and $\mathbb{E}[Y_i(0)| X_i = x]$ are continuous at $x = c$.
+- Then, we have:
+$$
+\mathbb{E}[Y_i(1) | X_i = c] = \lim_{x \downarrow c} \mathbb{E}[Y_i(1) | X_i = x] = \lim_{x \downarrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+$$
+$$
+\mathbb{E}[Y_i(0) | X_i = c] = \lim_{x \uparrow c} \mathbb{E}[Y_i(0) | X_i = x] = \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+$$
+and identify from data.
+
+# RD Plot
+
+## Islamic political representation and women's education
+
+- Does the Islamic parties' control of local governments have effects on the educational attainment of young women?
+- $i$: municipality.
+- $X_i$: Vote margin obtained by the Islamic party in the 1994 Turkish mayoral elactions, measured as the vote percentage obtained by the Islamic party minus the vote percentage obtained by its strongest secular party opponent, `iwm94`
+- $T_i$: Electoral victory of the Islamic party in 1994, equal to 1 if the Islamic party won the mayoral election and 0 otherwise, `i94`.
+- $Y_i$: Educational attainment of women, measured as the percentage of women aged 15 to 20 in 2000 who had completed high school by 2000 `hischshr1520f`.
+
+
+## Data
+
+```{r}
+df <-
+  haven::read_dta("../input/meyersson_1994/regdata0.dta")
+df <-
+  df %>%
+  dplyr::mutate(
+    y = 100 * hischshr1520f,
+    x = 100 * iwm94,
+    t = i94
+  )
+df %>%
+  dplyr::select(y, x, t) %>%
+  modelsummary::datasummary_skim()
+```
+
+## Raw scatterplot is not informative
+
+```{r}
+df %>% ggplot(aes(x = x, y = y)) + geom_point() + geom_vline(xintercept = 0) + theme_classic() 
+```
+
+## Binned scatterplot
+
+- Choose disjoint bins of the score.
+- Calculate the mean of the outcome for the observations falling within each bin.
+- Plot the average outcome in each bin against the mid piont of the bin.
+- Then, we can remove the noise and focus on the regression function.
+- Bins: $\mathcal{B}_{1-}, \cdots, \mathcal{B}_{K-}$ for $x < c$ and $\mathcal{B}_{1+}, \cdots, \mathcal{B}_{K+}$ for $x \ge c$.
+- Average in each bin:
+$$
+\overline{Y}_{k-}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k-}\}} \sum_{i: X_i \in \mathcal{B}_{k-}} Y_i^{obs}, \overline{Y}_{k+}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k+}\}} \sum_{i: X_i \in \mathcal{B}_{k+}} Y_i^{obs}.
+$$
+
+## Options for binned scatterplot
+
+- Evenly-spaced or quantile-spaced.
+- How many bins to select, based on what criterion.
+
+
+## Evenly-spaced and quantile-based bins
+
+- Evenly-spaced bins:
+  - Non-overlapping intervals that partition the entire suppor of the score, all of the same length within each treatment assignment status.
+  - The number of observations in each bin can be different.
+- Quantile-spaced bins:
+  - Non-overlapping intervals that partition the entire support of the score, all containing the same number of obsevations within each treatment assignment status.
+  - The length of each bin can be different.
+  
+## Implementation by `rdrobust::rdplot`
+
+- Binned scatter plot with evenly-spaced bins: `binselect = "es"`.
+```{r, out.width = "60%"}
+p <- rdrobust::rdplot(y = df$y, x = df$x, c = 0, nbins = c(20, 20), binselect = "es", y.lim = c(0, 25))
+p
+```
+
+
+## Implementation by `rdrobust::rdplot`
+
+- Binned scatter plot with quantile-spaced bins: `binselect = "qs"`.
+```{r, out.width = "60%"}
+p <- rdrobust::rdplot(y = df$y, x = df$x, c = 0, nbins = c(20, 20), binselect = "qs", y.lim = c(0, 25))
+p
+```
+
+
+## Choosing the number of bins to minimize the Integrated Mean Squared Error (IMSE)
+
+- As we increase the number of bins, we have smaller bias, because the bins are smaller and the local constant fit better.
+- However, then the variance within the bin increases, because this leads to a fewer observations per bin.
+- One way to find the number of bins is to estimate the IMSE of the local mean estimator to the underyling regression function, and find the number of bins that minmizes the IMSE.
+
+## Implementation by `rdrobus:rdplot`
+
+- Use `binselect = "espr"` or `binselect = "es"` omitting `nbins` option:
+```{r, out.width = "80%"}
+rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "espr", y.lim = c(0, 25))
+```
+
+## Implementation by `rdrobus:rdplot`
+
+- Use `binselect = "qspr"` or `binselect = "qs"` omitting `nbins` option:
+```{r, out.width = "80%"}
+rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25))
+```
+
+
+
+
+
+
