@@ -78,7 +78,7 @@ knitr::opts_chunk$set(echo = FALSE)
 
 - __Assumption: SUTVA (Stable unit treatment value assumption)__: 
   1. The potential outcomes for any unit do not vary with the treatments assigned to other units, and;
-  2. there are no different forms or versions of each treatment level, which lead to different potential outcomes.
+  2. There are no different forms or versions of each treatment level, which lead to different potential outcomes.
   
 
 ## Notations
@@ -183,7 +183,7 @@ $$
 
 - The average outcomes are 6 for treated and 7 for not treated.
 - The simple difference means that the treatment has the causal effect of -1, whereas the true average causal effect is 2.
-- No valid coclusion can be made without knowing the treatment assignment mechanism to correct the missing data problem.
+- No valid coclusion can be made without knowing the _treatment assignment mechanism_ to correct the missing data problem.
 
 # A Classification of Assignment Mechanisms 
 
@@ -341,15 +341,7 @@ G_t
 $$
 for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W}_g = G_t$.
 
-
-## Observational studies: Regular assignment mechanism with non-compliance
-
-- There is a situation where the _assignment_ to the treatment, such as the invitation to the job training program, is unconfounded, but the _receipt_ of the treatment, such as the participation in the job training, is confounded.
-- This regular assignment mechanism _with non-compliance_ needs a special consideration.
-
-
-
-## Observational studies: Regular assignment mechanisms (with compliance)
+## Observational studies: Regular assignment mechanisms with compliance
 
 - __Definition: Observational Study__:
   - An assignment mechanism corresponds to an observational study if the functional form of the assignment mechanism is known.
@@ -360,6 +352,11 @@ for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W
     - the assignment mechanism is probabilistic, and
     - the assignment mechanism is unconfounded.
 
+## Observational studies: Regular assignment mechanism with non-compliance
+
+- There is a situation where the _assignment_ to the treatment, such as the invitation to the job training program, is unconfounded, but the _receipt_ of the treatment, such as the participation in the job training, is confounded.
+- This regular assignment mechanism _with non-compliance_ needs a special consideration.
+
 ## Sampling-based and randomization-based approaches
 
 - It is common to view the sample analyzed as a random sample drawn randomly from a large super-population.
@@ -367,4 +364,11 @@ for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W
 - We often employ the randomization-based approach: we view the sample at hand as the full population of interest and define the estimands in terms of this finite population.
 - The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, we cannot infer the exact values of the estimands even if all units in the population are observed.
 - Be careful about which approach is used.
+
+## Readings
+
+- Chapter 1-4, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+- Section 1-3, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
+- Abadie, Alberto, Susan Athey, Guido W. Imbens, and Jeffrey M. Wooldridge. 2020. “Sampling‐based versus Design‐based Uncertainty in Regression Analysis.” Econometrica: Journal of the Econometric Society 88 (1): 265–96.
+
 
