@@ -3,6 +3,8 @@ title: "Programming in R and Reporting in RMarkdown"
 output: html_document
 ---
 
+- Submit both Rmd and HTML files in canvas.
+- Name the files as `0_studentid_firstname_familyname.rmd` and `0_studentid_firstname_familyname.html` with all lower case letters.
 - Replicate the following code in Rmarkdown file and generate an HTML report.
 
 1. Load packages

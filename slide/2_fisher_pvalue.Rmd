@@ -151,6 +151,8 @@ data.frame(statistics = abs(statistics_simulated)) %>%
   theme_classic()
 ```
 
+## Reference
 
-
+- Chapter 5, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+- Section 4.1, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
 
