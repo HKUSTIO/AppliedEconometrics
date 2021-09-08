@@ -126,3 +126,10 @@ $$
 $$
 - Therefore, the ideas are essentially the same.
 
+## Cash transfer's effect on the birth outcome
+
+```{r}
+
+```
+
+
