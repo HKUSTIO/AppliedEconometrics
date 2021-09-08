@@ -187,3 +187,105 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", x.label = "Norma
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, fuzzy = df$d, bwselect = "mserd", kernel = "triangular", all = TRUE, masspoints = "off")
 result %>% modelsummary::modelsummary()
 ```
+
+
+# Regression Kink Design
+
+## The Effect of unemployment insurance on unemployment duration
+
+- Job losers in Austria who have worked at least 52 weeks in the past 24 months are eligible for UI benefits.
+- The rate depends on their average daily earnings in the base year for their benefit claim.
+- The UI benefit is calculated as 55% of net daily earnings, subject to a maximum benefit level.
+- This creates a piecewise linear relationship between the base year earnings and UI benefits.
+
+## A kink in the relationship between the base year earnings and the average daily UI benefit
+
+
+```{r, echo = FALSE}
+knitr::include_graphics("../figuretable/10_fig_2.png")
+```
+
+## The effect of UI benefit on the unemployment duration
+
+- Suppose that the UI benefit affects the unemployment duration.
+- Furthermore, assume that the effect is continuous at the kink point.
+- In this case, if the derivative of the UI benefit with respect to the base year salary changes at the kink point, then the derivative of the unemployment duration with respect to the base year salary will also change at the kink point.
+- Moreover, if there is no other variable that changes the derivative of the unemployment duration at the kink point, then the latter kink should be caused by the former kink.
+
+## A kink in the relationship between the base year earnings and the 
+
+
+```{r, echo = FALSE}
+knitr::include_graphics("../figuretable/10_fig_3.png")
+```
+
+## Generalized non-separable model
+
+- Consider the following model:
+$$
+Y = y(B, V, U),
+$$
+where:
+- $Y$ is an outcome (e.g. unemployment duration).
+- $B$ is a continuous regressor of interest (e.g. UI benefit).
+- $V$ is another observed covariate (e.g. base year earnings).
+- $U$ is an unobserved heterogeneity.
+
+
+## Treatment-on-treated (TT)
+
+- For $B = b, V = v$, we define the _treatment-on-treated (TT)_ parameter as:
+$$
+TT_{b|v}(b, v) \equiv \int \frac{\partial y(b, v, u)}{\partial b} dF_{U|B = b, V = v}(u),
+$$
+where $F_{U|B = b, V = v}$ is the cumulative distribution function of $U$ conditional on $B = b$ and $V = v$.
+- The TT gives the average effect of a marginal increase in $b$ at some specific value of the pair $(b, v)$, .e.g the average of the derivative of the unemployment duration with respect to the UI benefit.
+
+## Sharp regression kink design (RKD)
+
+- $B$ is a known function of $V$: $B = b(V)$.
+- The cutoff is at $v = 0$.
+- In addition to some regularity conditions:
+- __Assumptions__:
+  - $y(\cdot, \cdot, \cdot)$ is continuous and partially differentiable w.r.t. the first and second arguments.
+  - $\partial y(\cdot, \cdot, \cdot)/\partial b$ is continuous in a neighborhood of the cutoff.
+  - $\partial y(\cdot, \cdot, \cdot)/\partial v$ is continuous in a neighborhood of the cutoff.
+  - $b(\cdot)$ is everywhere continuous and continuously differentiable in a neighborhood of the cutoff point, but $\lim_{v \downarrow 0} b'(v) \neq \lim_{v \uparrow 0} b'(v)$.
+  - $f_{V|U = u}(v)$ is positive for a non-trivial sub-population and $\partial f_{V|U = u}(v)/\partial v$ is continuous in a neighborhood of the cutoff.
+
+## Sharp RKD estimator of TT
+
+- Then, we can identify TT by:
+$$
+TT[b(0), 0] = \frac{\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}}{ \lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v)}.
+$$
+  
+## Derivation
+
+$$
+\begin{split}
+&\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}\\
+&= \lim_{v \downarrow 0} \frac{d}{dv} \int y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} d F_U(u)\\
+&= \lim_{v \downarrow 0} \int \frac{d}{dv} y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} d F_U(u)\\
+&= \lim_{v \downarrow 0} b'(v) \int \frac{\partial}{\partial b} y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} d F_U(u)\\
+&+ \int \Bigg[ \frac{\partial }{\partial v} y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} + y[b(v), v, u] \frac{\partial}{\partial v} \frac{f_{V|U = u}(v)}{f_V(v)}  \Bigg] d F_U(u).
+\end{split}
+$$
+
+## Derivation
+
+$$
+\begin{split}
+& \lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}\\
+&= \lim_{v \downarrow 0} b'(v) \int \frac{\partial}{\partial b} y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} d F_U(u) \\
+&- \lim_{v \uparrow 0} b'(v) \int \frac{\partial}{\partial b} y[b(v), v, u] \frac{f_{V|U = u}(v)}{f_V(v)} d F_U(u)\\
+&= \Bigg[\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v)\Bigg]\cdot \int \frac{\partial}{\partial b} y[b(0), 0, u] \frac{f_{V|U = u}(0)}{f_V(0)} d F_U(u)\\
+&= \Bigg[\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v)\Bigg] \cdot TT[b(0), 0].
+\end{split}
+$$
+
+
+## Estimation and inference of sharp RKD
+
+- The ideas are the same with the local polynomial estimation, the optimal bandwidth selection, bias correction, and the robust standard errors of the sharp RDD parameter.
+
