@@ -198,7 +198,7 @@ slide:not(.current) .plotly.html-widget{
 
 <ul>
 <li>The estimator is arranged to: \[
-\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0)],
+\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0) \Bigg],
 \] where \[
 D_i = W_i - \frac{N_t}{N}.
 \]</li>
@@ -222,9 +222,9 @@ D_i = W_i - \frac{N_t}{N}.
 <li>We can show that: \[
 \mathbb{V}(\hat{\tau}_{fs}) = \frac{S_c^2}{N_c} + \frac{S_t^2}{N_t} - \frac{S_{tc}^2}{N},
 \] where: \[
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N (Y_i(0) - \overline{Y}(0)), S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N (Y_i(1) - \overline{Y}(1)), 
+S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(0) - \overline{Y}(0)], S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - \overline{Y}(1)], 
 \] \[
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - Y_i(0) - (\overline{Y}(1) - \overline{Y}(0)].
+S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i(1) - Y_i(0) - [\overline{Y}(1) - \overline{Y}(0)]\}.
 \]</li>
 </ul>
 
@@ -249,7 +249,7 @@ s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{ob
 </ul>
 
 <ol>
-<li>It is conservative: \(\widehat{\mathbb{V}}_{Neyman}\) is at least as large as the \(\mathbb{V}(\hat{\tau}_{fs})\). It is unbiased when \(Y_i(1) - Y_i(0) - (\overline{Y}(1) - \overline{Y}(0)\) for all \(i\), i.e., the causal effect is constant.</li>
+<li>It is conservative: \(\widehat{\mathbb{V}}_{Neyman}\) is at least as large as the \(\mathbb{V}(\hat{\tau}_{fs})\). It is unbiased when \(Y_i(1) - Y_i(0) = \overline{Y}(1) - \overline{Y}(0)\) for all \(i\), i.e., when the causal effect is constant.</li>
 <li>It is an unbiased estimator for sampling variance of \(\hat{\tau}_{fs}\) as an estimator to the super-population average treatment effect.</li>
 </ol>
 
@@ -352,7 +352,14 @@ var_fs</pre>
 <pre class = 'prettyprint lang-r'>se_fs &lt;- sqrt(var_fs)
 se_fs</pre>
 
-<pre >## [1] 0.06509587</pre></article></slide>
+<pre >## [1] 0.06509587</pre>
+
+</article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
+
+<ul>
+<li>Chapter 6, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.</li>
+<li>Section 4.2, Athey, Susan, and Guido Imbens. 2016. &ldquo;The Econometrics of Randomized Experiments.&rdquo; arXiv [stat.ME]. arXiv. <a href='http://arxiv.org/abs/1607.00698' title=''>http://arxiv.org/abs/1607.00698</a>.</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>

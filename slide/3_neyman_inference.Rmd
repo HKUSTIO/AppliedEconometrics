@@ -37,7 +37,7 @@ $$
 
 - The estimator is arranged to:
 $$
-\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0)],
+\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0) \Bigg],
 $$
 where
 $$
@@ -60,10 +60,10 @@ $$
 $$
 where:
 $$
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N (Y_i(0) - \overline{Y}(0)), S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N (Y_i(1) - \overline{Y}(1)), 
+S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(0) - \overline{Y}(0)], S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - \overline{Y}(1)], 
 $$
 $$
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - Y_i(0) - (\overline{Y}(1) - \overline{Y}(0)].
+S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i(1) - Y_i(0) - [\overline{Y}(1) - \overline{Y}(0)]\}.
 $$
 
 ## Estimating the random assignment variance of $\hat{\tau}_{fs}$
@@ -84,7 +84,7 @@ $$
 \widehat{\mathbb{V}}_{Neyman} \equiv \frac{s_c^2}{N_c} + \frac{s_t^2}{N_t}.
 $$
 - The standard error estimate is good because:
-1. It is conservative: $\widehat{\mathbb{V}}_{Neyman}$ is at least as large as the $\mathbb{V}(\hat{\tau}_{fs})$. It is unbiased when $Y_i(1) - Y_i(0) - (\overline{Y}(1) - \overline{Y}(0)$ for all $i$, i.e., the causal effect is constant.
+1. It is conservative: $\widehat{\mathbb{V}}_{Neyman}$ is at least as large as the $\mathbb{V}(\hat{\tau}_{fs})$. It is unbiased when $Y_i(1) - Y_i(0) = \overline{Y}(1) - \overline{Y}(0)$ for all $i$, i.e., when the causal effect is constant.
 1. It is an unbiased estimator for sampling variance of $\hat{\tau}_{fs}$ as an estimator to the super-population average treatment effect.
 
 ## Super-population average treatment effect
@@ -177,4 +177,8 @@ se_fs <- sqrt(var_fs)
 se_fs
 ```
 
+## Reference
+
+- Chapter 6, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+- Section 4.2, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
 
