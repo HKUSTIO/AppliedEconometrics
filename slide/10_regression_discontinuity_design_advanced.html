@@ -1226,7 +1226,57 @@ order.regression
 
 </tbody>
 
-</table></article></slide>
+</table>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Geographic RDD</h2></hgroup><article  id="geographic-rdd">
+
+</article></slide><slide class=""><hgroup><h2>RDD with multiple scores</h2></hgroup><article  id="rdd-with-multiple-scores">
+
+<ul>
+<li>Geographic RDD is a special case of RDD with multiple scores.</li>
+<li>There are some substantive features in the geographic RDD:</li>
+<li>Compound treatments: multiple geographic borders often coincide.</li>
+<li>Definition of distance: locations and the distance to the borders.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Setting</h2></hgroup><article  id="setting">
+
+<ul>
+<li>The geographic location of unit \(i\) is \(S_i = (S_{1i}, S_{2i})\).</li>
+<li>\(\mathcal{B}\) is the collection of boundary points.</li>
+<li>\(b \in \mathcal{B}\) is a single point on the boundary.</li>
+<li>\(\mathcal{A}_t\) and \(\mathcal{A}_c\) are the sets that collect the locations that treatment is assignment and not: \(T(s) = 1\) if \(s \in \mathcal{A}_t\) and \(T(s) = 0\) if \(s \in \mathcal{A}_c\).</li>
+<li>Potential outcomes: \(Y_i(1)\) and \(Y_i(0)\).</li>
+<li>Observed outcomes: \(Y_i^{obs} = T_i \cdot Y_i(1) + (1 - T_i) \cdot Y_i(0)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Continuity assumption</h2></hgroup><article  id="continuity-assumption">
+
+<ul>
+<li><strong>Assumption</strong>:
+
+<ul>
+<li>The conditional regression functions are continuous in \(s\) at all points \(b\) in \(\mathcal{B}\): \[
+\lim_{s \to b} \mathbb{E}[Y_i(1)| S_i = s] = \mathbb{E}[Y_i(1)| S_i = b].
+\] \[
+\lim_{s \to b} \mathbb{E}[Y_i(0)| S_i = s] = \mathbb{E}[Y_i(0)| S_i = b].
+\]</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Geographic treatment effect curve</h2></hgroup><article  id="geographic-treatment-effect-curve">
+
+<ul>
+<li>If \(T(S_i) = 1\) if \(S_i \in \mathcal{A}_t\) and \(T(S_i) = 0\) if \(S_i \in \mathcal{A}_c\) for all units, then: \[
+\begin{split}
+\tau(b) 
+&amp;\equiv \mathbb{E}[Y_i(1) - Y_i(0) | S_i = b] \\
+&amp;= \lim_{s \in \mathcal{A}_t \to b} \mathbb{E}[Y_i^{obs} | S_i = s] - \lim_{s \in \mathcal{A}_c \to b} \mathbb{E}[Y_i^{obs} | S_i = s].
+\end{split}
+\]</li>
+<li>By integrating along the boundary points, we can identify the average treatment effect on the boundary.</li>
+<li>Estimation and inference are essentially the same with the sharp RDD parameters with a single score.</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>
