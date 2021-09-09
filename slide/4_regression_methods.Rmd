@@ -165,7 +165,7 @@ $$
 $$
 where:
 $$
-s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}^{Obs})^2, s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}^{Obs})^2.
+s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}^{obs})^2, s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}^{obs})^2.
 $$
 - Whereas $\widehat{\mathbb{V}}_{Neyman}$ for $\hat{\tau}_{fs}$ is justified as a conservative estimator for the variance of $\hat{\tau}_{fs}$ due to random assignment, $\widehat{\mathbb{V}}_{hetero}$ is justified as a consistent estimator to the variance of $\hat{\tau}_{ols}$ under random sampling.
 
@@ -227,7 +227,7 @@ $$
 $$
 - Including $X_i$ may reduce the sampling variance to the degree of correlated with the potential outcome.
 - The price paid for this is to give up the finite-sample unbiasedness.
-- The unkindness in the large sample is maintained.
+- The unbiasedness in the large sample is maintained.
   
 # Linear regression with covariates and interactions
 
@@ -285,7 +285,7 @@ $$
 $$
 - Including $X_i$ may reduce the sampling variance to the degree of correlated with the potential outcome.
 - The price paid for this is to give up the finite-sample unbiasedness.
-- The unkindness in the large sample is maintained.
+- The unbiasedness in the large sample is maintained.
 
 
 ## Can we test the presence of treatment effect heterogeneity?
@@ -434,8 +434,11 @@ data.frame(
 ```
 
 
+## Reference
 
 
+- Chapter 7, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+- Section 5, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
 
 
 

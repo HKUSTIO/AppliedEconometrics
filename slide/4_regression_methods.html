@@ -319,7 +319,7 @@ Y_i^{obs} \equiv \alpha + \tau \cdot W_i + \epsilon_i.
 <li>A simple algebra shows: \[
 \widehat{\mathbb{V}}_{hetero} = \frac{s_c^2}{N_c} + \frac{s_t^2}{N_t} = \widehat{\mathbb{V}}_{Neyman},
 \] where: \[
-s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}^{Obs})^2, s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}^{Obs})^2.
+s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}^{obs})^2, s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}^{obs})^2.
 \]</li>
 <li>Whereas \(\widehat{\mathbb{V}}_{Neyman}\) for \(\hat{\tau}_{fs}\) is justified as a conservative estimator for the variance of \(\hat{\tau}_{fs}\) due to random assignment, \(\widehat{\mathbb{V}}_{hetero}\) is justified as a consistent estimator to the variance of \(\hat{\tau}_{ols}\) under random sampling.</li>
 </ul>
@@ -391,7 +391,7 @@ V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \c
 \]</li>
 <li>Including \(X_i\) may reduce the sampling variance to the degree of correlated with the potential outcome.</li>
 <li>The price paid for this is to give up the finite-sample unbiasedness.</li>
-<li>The unkindness in the large sample is maintained.</li>
+<li>The unbiasedness in the large sample is maintained.</li>
 </ul>
 
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Linear regression with covariates and interactions</h2></hgroup><article  id="linear-regression-with-covariates-and-interactions">
@@ -460,7 +460,7 @@ V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \c
 \]</li>
 <li>Including \(X_i\) may reduce the sampling variance to the degree of correlated with the potential outcome.</li>
 <li>The price paid for this is to give up the finite-sample unbiasedness.</li>
-<li>The unkindness in the large sample is maintained.</li>
+<li>The unbiasedness in the large sample is maintained.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Can we test the presence of treatment effect heterogeneity?</h2></hgroup><article  id="can-we-test-the-presence-of-treatment-effect-heterogeneity">
@@ -1153,7 +1153,14 @@ Interactions
 
 </tbody>
 
-</table></article></slide>
+</table>
+
+</article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
+
+<ul>
+<li>Chapter 7, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.</li>
+<li>Section 5, Athey, Susan, and Guido Imbens. 2016. &ldquo;The Econometrics of Randomized Experiments.&rdquo; arXiv [stat.ME]. arXiv. <a href='http://arxiv.org/abs/1607.00698' title=''>http://arxiv.org/abs/1607.00698</a>.</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>
