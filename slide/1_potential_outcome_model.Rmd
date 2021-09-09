@@ -196,7 +196,7 @@ $$
     $$
     \sum_{\mathbf{W} \in \{0, 1\}^N} \mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 1,
     $$
-    for all $\mathbf{X}$, $\mathbf{U}(1)$, and $\mathbf{Y}(1)$.
+    for all $\mathbf{X}$, $\mathbf{Y}(0)$, and $\mathbf{Y}(1)$.
     
 ## Remarks on the assignment mechanism
 
@@ -344,7 +344,7 @@ for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W
 ## Observational studies: Regular assignment mechanisms with compliance
 
 - __Definition: Observational Study__:
-  - An assignment mechanism corresponds to an observational study if the functional form of the assignment mechanism is known.
+  - An assignment mechanism corresponds to an observational study if the functional form of the assignment mechanism is unknown.
   
 - __Definition: Regular Assignment Mechanism__:
   - An assignment mechanism is _regular_ if:

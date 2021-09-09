@@ -10,6 +10,7 @@ output: html_document
 1. Load packages
 
 ```{r}
+library(foreach)
 library(magrittr)
 library(modelsummary)
 library(ggplot2)
@@ -40,7 +41,7 @@ result <-
   df %>%
   lm(
     data = .,
-    formula = y ~ x
+    formula = y ~ -1 + x
   )
 result %>%
   modelsummary()
@@ -62,7 +63,7 @@ df %>%
   geom_point() +
   labs(
     x = "x",
-    y = "ressidual"
+    y = "residual"
   ) +
   theme_classic()
 ```
@@ -133,6 +134,42 @@ output$result %>%
 6. Loop over operations. Check out `purrr` packages work.
 
 ```{r}
+output <- list()
+for (i in 1:10) {
+  output_i <- simulate_and_estimate(N = 1000, seed = i)
+  output[[i]] <- output_i
+}
+
+output <-
+  foreach (i = 1:10) %do% {
+    output_i <- simulate_and_estimate(N = 1000, seed = i)
+    return(output_i)
+  }
+
+
+f <- 
+  function(i) {
+    output_i <- simulate_and_estimate(N = 1000, seed = i)
+    return(output_i)
+  }
+output_list <-
+  1:10 %>%
+  purrr::map(
+    .,
+    f
+  )
+
+output_list <-
+  1:10 %>%
+  purrr::map(
+    .,
+    function(x) {
+      x <- x + 2
+      x <- x * 2
+      return(x)
+    }
+  )
+
 output_list <-
   1:10 %>%
   purrr::map(
@@ -141,7 +178,7 @@ output_list <-
   )
 
 output_list %>%
-  purrr::map(., ~ .$result) %>%
+  purrr::map(~ .$result) %>%
   modelsummary()
 ```
 
