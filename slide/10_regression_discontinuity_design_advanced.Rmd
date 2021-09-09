@@ -289,3 +289,64 @@ $$
 
 - The ideas are the same with the local polynomial estimation, the optimal bandwidth selection, bias correction, and the robust standard errors of the sharp RDD parameter.
 
+
+## Set simulation parameters
+
+```{r}
+set.seed(1)
+N <- 1000
+compute_y <-
+  function(b, v, u) {
+    y <- 2 * b + 1 * v + u
+    return(y)
+  }
+compute_b <-
+  function(v) {
+    b <- 2 * v - 1 * v * (v > 0)
+    return(b)
+  }
+```
+
+## Simulate data
+
+```{r}
+df <-
+  tibble::tibble(
+    u = rnorm(N),
+    v = rnorm(N) + 0.1 * u
+  ) %>%
+  dplyr::mutate(
+    b = compute_b(v),
+    y = compute_y(b, v, u)
+  )
+```
+
+## Kink between v and b
+
+```{r}
+df %>% ggplot(aes(x = v, y = b)) + geom_point() + theme_classic()
+```
+
+## Kink between v and y
+
+```{r}
+df %>% ggplot(aes(x = v, y = y)) + geom_point() + theme_classic()
+```
+
+## Kink between v and y with a binned scatter plot
+
+```{r}
+rdrobust::rdplot(y = df$y, x = df$v, c = 0, binselect = "espr", x.label = "v", y.label = "y")
+```
+
+## `rdrobust::rdrobust` does not accept a sharp RKD with a continuous treatment
+- The following in the inference for $\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}$.
+- Dividing by $\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v) = 1 - 2 = -1$ gives roughly an estimate of 2.
+```{r}
+result <- rdrobust::rdrobust(y = df$y, x = df$v, c = 0, deriv = 1, kernel = "triangular", bwselect = "mserd", all = "true")
+result %>% modelsummary::modelsummary()
+```
+
+# Geographic RDD
+
+## 
