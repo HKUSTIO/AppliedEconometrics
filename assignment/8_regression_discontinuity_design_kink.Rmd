@@ -1,0 +1,24 @@
+---
+title: "Fuzzy Regression Discontinuity Design"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1. Replicate simulation of regression methods in the section of fuzzy RDD of `10_regression_discontinuity_design_advanced.html`.
+
+1. Critically read Amarante, Verónica, Marco Manacorda, Edward Miguel, and Andrea Vigorito. 2016. “Do Cash Transfers Improve Birth Outcomes? Evidence from Matched Vital Statistics, Program, and Social Security Data.” American Economic Journal: Economic Policy 8 (2): 1–43.
+  a. List up the causal claims made in the paper as many as possible.
+  a. For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
+  a. For each of the causal inferences, explain the assumptions needed to validate the methods.
+  a. Describe how each of the assumptions are justified (or not justified) in the paper.
+  
