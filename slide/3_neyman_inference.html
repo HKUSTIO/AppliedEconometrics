@@ -288,7 +288,7 @@ s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{ob
 <pre class = 'prettyprint lang-r'>set.seed(1)
 N &lt;- 1000
 R &lt;- 1000
-e &lt;- 0.5
+N_t &lt;- 500
 outcome &lt;-
   data.frame(
     y0 = rnorm(N, mean = 0, sd = 1),
@@ -306,23 +306,23 @@ head(outcome)</pre>
 
 </article></slide><slide class=""><hgroup><h2>Assign treatment and observe outcomes</h2></hgroup><article  id="assign-treatment-and-observe-outcomes">
 
-<pre class = 'prettyprint lang-r'>assignment_realized &lt;- (runif(N) &lt; e)
+<pre class = 'prettyprint lang-r'>assignment_realized &lt;- 1:N %in% sample(N, N_t)
 head(assignment_realized)</pre>
 
-<pre >## [1]  TRUE FALSE  TRUE  TRUE FALSE  TRUE</pre>
+<pre >## [1] FALSE FALSE FALSE  TRUE FALSE FALSE</pre>
 
 <pre class = 'prettyprint lang-r'>outcome_realized &lt;- 
   outcome$y0 * (1 - assignment_realized) + outcome$y1 * assignment_realized
 head(outcome_realized)</pre>
 
-<pre >## [1]  1.3349651  0.1836433 -0.6707776  0.4107316  0.3295078 -1.4626489</pre>
+<pre >## [1] -0.6264538  0.1836433 -0.8356286  0.4107316  0.3295078 -0.8204684</pre>
 
 <pre class = 'prettyprint lang-r'>statistics_realized &lt;- 
   mean(outcome_realized[assignment_realized]) - 
   mean(outcome_realized[!assignment_realized])
 statistics_realized</pre>
 
-<pre >## [1] 0.1967453</pre>
+<pre >## [1] 0.1494457</pre>
 
 </article></slide><slide class=""><hgroup><h2>Construct Neyman’s estimator</h2></hgroup><article  id="construct-neymans-estimator">
 
@@ -333,26 +333,26 @@ n_c &lt;- length(outcome_realized[!assignment_realized])
 tau_fs &lt;- mean_t - mean_c
 tau_fs</pre>
 
-<pre >## [1] 0.1967453</pre>
+<pre >## [1] 0.1494457</pre>
 
 </article></slide><slide class=""><hgroup><h2>Evaluate the standard error</h2></hgroup><article  id="evaluate-the-standard-error">
 
-<pre class = 'prettyprint lang-r'>var_c &lt;- 
+<pre class = 'prettyprint lang-r'>var_t &lt;- 
+  sum((outcome_realized[assignment_realized] - mean_t)^2) /
+  (n_t - 1)
+var_c &lt;- 
   sum((outcome_realized[!assignment_realized] - mean_c)^2) /
   (n_c - 1)
-var_t &lt;- 
-  sum((outcome_realized[!assignment_realized] - mean_c)^2) /
-  (n_t - 1)
 var_fs &lt;-
   var_c / n_c + var_t / n_t
 var_fs</pre>
 
-<pre >## [1] 0.004237472</pre>
+<pre >## [1] 0.004020102</pre>
 
 <pre class = 'prettyprint lang-r'>se_fs &lt;- sqrt(var_fs)
 se_fs</pre>
 
-<pre >## [1] 0.06509587</pre>
+<pre >## [1] 0.06340427</pre>
 
 </article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
 

@@ -124,7 +124,7 @@ $$
 set.seed(1)
 N <- 1000
 R <- 1000
-e <- 0.5
+N_t <- 500
 outcome <-
   data.frame(
     y0 = rnorm(N, mean = 0, sd = 1),
@@ -136,7 +136,7 @@ head(outcome)
 ## Assign treatment and observe outcomes
 
 ```{r}
-assignment_realized <- (runif(N) < e)
+assignment_realized <- 1:N %in% sample(N, N_t)
 head(assignment_realized)
 outcome_realized <- 
   outcome$y0 * (1 - assignment_realized) + outcome$y1 * assignment_realized
@@ -164,12 +164,12 @@ tau_fs
 ## Evaluate the standard error
 
 ```{r}
+var_t <- 
+  sum((outcome_realized[assignment_realized] - mean_t)^2) /
+  (n_t - 1)
 var_c <- 
   sum((outcome_realized[!assignment_realized] - mean_c)^2) /
   (n_c - 1)
-var_t <- 
-  sum((outcome_realized[!assignment_realized] - mean_c)^2) /
-  (n_t - 1)
 var_fs <-
   var_c / n_c + var_t / n_t
 var_fs
