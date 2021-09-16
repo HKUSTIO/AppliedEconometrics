@@ -415,7 +415,7 @@ head(outcome_observed)</pre>
     )
 weight</pre>
 
-<pre >## # A tibble: 100 × 3
+<pre >## # A tibble: 100 x 3
 ##        g     e       q
 ##    &lt;int&gt; &lt;dbl&gt;   &lt;dbl&gt;
 ##  1     1     1 0.00919
@@ -428,7 +428,7 @@ weight</pre>
 ##  8     8     0 0.0104 
 ##  9     9     1 0.00949
 ## 10    10     0 0.00909
-## # … with 90 more rows</pre>
+## # ... with 90 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Calculate \(\hat{\tau}_C\)</h2></hgroup><article  id="calculate-hattau_c">
 
@@ -445,7 +445,7 @@ weight</pre>
   )
 tau_c_hat</pre>
 
-<pre >## # A tibble: 1 × 1
+<pre >## # A tibble: 1 x 1
 ##     tau
 ##   &lt;dbl&gt;
 ## 1 0.802</pre>
@@ -472,7 +472,7 @@ tau_c_hat</pre>
   
 tau_c_hat_se</pre>
 
-<pre >## # A tibble: 1 × 1
+<pre >## # A tibble: 1 x 1
 ##       se
 ##    &lt;dbl&gt;
 ## 1 0.0922</pre>
@@ -669,7 +669,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
-−63.477
+-63.477
 
 </td>
 
@@ -709,11 +709,6 @@ F
 
 <pre class = 'prettyprint lang-r'>tau_fs_hat_regression %&gt;%
   modelsummary(vcov = ~ g, fmt = 6)</pre>
-
-<pre >## Warning in get_vcov(model, vcov = vcov, conf_level = conf_level, ...): The
-## `lmtest::coeftest` function does not seem to produce a valid result when applied
-## to a model of class lm. Only the standard errors have been adjusted, but p-
-## values and confidence intervals might not be correct.</pre>
 
 <table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
 
@@ -887,7 +882,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
-−15254.385
+-15254.385
 
 </td>
 

@@ -320,7 +320,7 @@ tau_fs_hat_regression <-
 
 ## Summary of $\hat{\tau}_{fs}$
 
-```{r}
+```{r, warning = FALSE}
 tau_fs_hat_regression %>%
   modelsummary(vcov = ~ g, fmt = 6)
 ```

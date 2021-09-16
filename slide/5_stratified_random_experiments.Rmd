@@ -103,6 +103,7 @@ N <- 1000
 R <- 1000
 q <- c(0.6, 0.4)
 e <- c(0.3, 0.7)
+N_t <- N * q * e
 tau_fs <- c(0.2, 0.3)
 ```
 
@@ -128,7 +129,7 @@ head(outcome)
 outcome <-
   outcome %>%
   dplyr::group_by(g) %>%
-  dplyr::mutate(w = (runif(length(g)) < e[unique(g)])) %>%
+  dplyr::mutate(w = (1:length(g) %in% sample(length(g), N_t[g]))) %>%
   dplyr::ungroup()
 head(outcome)
 ```
@@ -200,7 +201,7 @@ statistics_simulated <-
       outcome_observed %>%
       dplyr::left_join(weight, by = "g") %>%
       dplyr::group_by(g) %>%
-      dplyr::mutate(w = (runif(length(g)) < unique(e))) %>%
+      dplyr::mutate(w = (1:length(g) %in% sample(length(g), N_t[g]))) %>%
       dplyr::summarise(
         tau = mean(y * w) - mean(y * (1 - w)),
         ) %>%

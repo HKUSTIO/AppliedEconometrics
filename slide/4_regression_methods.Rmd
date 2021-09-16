@@ -19,9 +19,9 @@ library(kableExtra)
 
 ## Incorporating covariates
 
-- A researcher may wish to carry out if covariates are recorded for each unit.
+- A researcher may wish to incorporate covariates into the analysis if covariates are recorded for each unit.
 - If one has covariates observed prior to the randomization, one should modify the design of the experiment and carry out a stratified randomized experiment.
-- Moreover, if one has a conducted a completely randomized experiment where the randomization did not take the covariates into accoutn, one can just ignore the covariates and focus on the difference in means to estimate the average treatment effect. 
+- Moreover, if one has a conducted a completely randomized experiment where the randomization did not take the covariates into account, one can just ignore the covariates and focus on the difference in means to estimate the average treatment effect. 
 
 ## The role of ex-post covariate adjustment
 
@@ -56,10 +56,10 @@ $$
 \mu_c(x) \equiv \mathbb{E}[Y_i(0)|X_i = x], \mu_t \equiv \mathbb{E}[Y_i(1) | X_i = x],
 $$
 $$
-\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^t \equiv \mathbb{E}[Y_i(0)|X_i = x],
+\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^t \equiv \mathbb{V}[Y_i(0)|X_i = x],
 $$
 $$
-\tau(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x].
+\tau(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{V}[Y_i(1) - Y_i(0)| X_i = x].
 $$
 - Marginally:
 $$
@@ -112,7 +112,7 @@ $$
 
 - A simple algebra shows that:
 $$
-\hat{\tau}_{ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{c} \equiv \hat{\tau}_{fs}
+\hat{\tau}_{ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} \equiv \hat{\tau}_{fs}
 $$
 - Thus, the ols estimator is equivalent to Neyman's estimator for the finite-sample average treatment effect.
 - In the previous lecture, we showed that $\hat{\tau}_{fs}$ is unbiased for $\tau_{sp}$ with random assignment and random sampling.
@@ -149,7 +149,7 @@ $$
 
 - The standard robust sampling variance estimator of $\hat{\tau}_{ols}$ allowing for heteroskedasticity due to $W_i$:
 $$
-\widehat{\mathbb{V}}_{hetero} \equiv \frac{\sum_{i = 1}^N \hat{\epsilon}_i \cdot (W_i - \overline{W})^2}{[\sum_{i = 1}^N (W_i - \overline{W})^2]^2},
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{\sum_{i = 1}^N \hat{\epsilon}_i^2 \cdot (W_i - \overline{W})^2}{[\sum_{i = 1}^N (W_i - \overline{W})^2]^2},
 $$
 where:
 $$
@@ -215,7 +215,7 @@ $$
   $$ 
   where:
   $$
-  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^*)]}{p^2 \cdot (1 - p)^2}.
+  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^*)^2]}{p^2 \cdot (1 - p)^2}.
   $$
   
 ## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
@@ -273,7 +273,7 @@ $$
   where:
   $$
   \scriptsize
-  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^* - W_i \cdot (X_i - \mu_X) \gamma^*)]}{p^2 \cdot (1 - p)^2}.
+  V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \cdot W_i - X_i \cdot \beta^* - W_i \cdot (X_i - \mu_X) \gamma^*)^2]}{p^2 \cdot (1 - p)^2}.
   $$
   
 ## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
@@ -290,7 +290,7 @@ $$
 
 ## Can we test the presence of treatment effect heterogeneity?
 
-- Based on the ols estimator $\hat{\tau}_{ols}$ and its sampling variance estimator, we can test the null of $\tau_{sp}$.
+- Based on the ols estimator $\hat{\tau}_{ols}$ and its sampling variance estimator, we can test the null of $\tau_{sp} = 0$.
 - Can we further test the following null hypothesis?: $Y_i(1) - Y_i(0) = \tau$ for some $\tau$.
 
 
@@ -313,7 +313,7 @@ where $\widehat{V}_\gamma$ is the sampling variance estimator for $\hat{\gamma}_
 set.seed(1)
 N <- 1000
 R <- 1000
-e <- 0.5
+N_t <- 500
 tau_sp <- 1
 covariates <- rnorm(N, 0, 1)
 head(covariates)
@@ -361,7 +361,7 @@ outcomes %>%
 ## Assign treatment and get observations
 
 ```{r}
-assignment_realized <- (runif(N) < e)
+assignment_realized <- 1:N %in% sample(N, N_t)
 head(assignment_realized)
 data_realized <- 
   data.frame(
@@ -395,7 +395,7 @@ result_ols <-
 
 ## Estimation results
 
-```{r}
+```{r, warning = FALSE}
 result_ols %>%
   modelsummary(vcov = "HC2") 
 ```
