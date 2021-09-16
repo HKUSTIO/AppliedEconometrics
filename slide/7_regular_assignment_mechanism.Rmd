@@ -49,8 +49,8 @@ or:
 $$
 W_i \perp \!\!\! \perp Y_i(1), Y_i(0) | X_i.
 $$
-- This assumption is __not testable__, because it compares the distribution of missing outcomes $Y_i(1 - w)$ with the distribution of observed outcomes $Y_i(W_i)$.
-- Therefore, we need to rely on the background knowledge to justify the assumption: e.g. caseworkers assign job training programs according to a known index of observed characteristics.
+- This assumption is __not testable__, because it compares the distribution of missing outcomes $Y_i(1 - W_i)$ with the distribution of observed outcomes $Y_i(W_i)$.
+- Therefore, we need to rely on the background knowledge to justify the assumption: for example, caseworkers assign job training programs according to a known index of observed characteristics.
 
 ## Balancing covariate distributions
 
@@ -125,7 +125,7 @@ $$
 - Suppose not. Then, there is a balancing score $b(x)$ and values $x, x'$ such that $b(x) = b(x')$ but $e(x) \neq e(x')$.
 - Then, we have:
 $$
-\mathbb{P}(W_i = 1| X_i = x) = e(x) \neq e(x') \mathbb{P}(W_i = 1| X_i = x'). 
+\mathbb{P}(W_i = 1| X_i = x) = e(x) \neq e(x') = \mathbb{P}(W_i = 1| X_i = x'). 
 $$
 - Then, $W_i$ and $X_i$ are not independent on $b(x) = b(x')$.
 
@@ -194,7 +194,7 @@ $$
 Y_i^{obs} - X_i \hat{\beta}_{c, ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{c, ols},
 $$
 $$
-X_i \hat{\beta}_{t, ols} - Y_i^{obs})] = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{t, ols}.
+X_i \hat{\beta}_{t, ols} - Y_i^{obs} = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{t, ols}.
 $$
 
 
@@ -281,7 +281,7 @@ and $X_i^p$ is considered to be the proxiy to the potential outcome, such as the
 
 ## Estimating effects of pseudo-treatments
 
-- Suppose that the assignment was such that thee was 1 treatment group and 2 control groups.
+- Suppose that the assignment was such that there was 1 treatment group and 2 control groups.
 $$
 W_i =
 \begin{cases}
@@ -306,7 +306,7 @@ $$
 W_i \perp \!\!\! \perp (Y_i(1), Y_i(0)) | X_i^r,
 $$
 for a partition of the covariates $X_i = (X_i^p, X_i^r)$.
-- Then, the estimated treatment effect should be robust to the inclusion of $X_i^r$.
+- Then, the estimated treatment effect should be robust to the inclusion of $X_i^p$.
 
 # Simulation
 
@@ -439,7 +439,24 @@ propensity_score %>%
 
 ## Weighting estimator
 
-```{r}
+```{r, eval = FALSE}
+outcome_observed <-
+  outcome_observed %>%
+  dplyr::mutate(e = predict(propensity_score, type = "response"))
+outcome_observed %>%
+  ggplot(
+    aes(
+      x = x,
+      y = e
+    )
+  ) +
+  geom_line() +
+  theme_classic()
+```
+
+## Weighting estimator
+
+```{r, echo = FALSE}
 outcome_observed <-
   outcome_observed %>%
   dplyr::mutate(e = predict(propensity_score, type = "response"))
