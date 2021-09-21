@@ -130,6 +130,7 @@ slide:not(.current) .plotly.html-widget{
 <ul>
 <li>The direct monitoring of the attendance of teachers and high-powered financial incentives lowers the teacher absence by 21 percentage points.</li>
 <li>The effects are 15 percentage points for teachers with above median test scores and 24 percentages points for teachers with below median test scores.</li>
+<li>The effect was found everywhere in the distribution of attendance frequency.</li>
 <li>The effects are not entirely driven by the direct monitoring. Some of the effects are due to the high-powered financial incentives.</li>
 <li>The teachers did not reduce the effort in the other aspects to improve the attendance rate: they attended the classroom, used the blackboard, and addressed students.</li>
 <li>The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers did not change the children attendance rate.</li>
@@ -138,8 +139,92 @@ slide:not(.current) .plotly.html-widget{
 </article></slide><slide class=""><hgroup><h2>Causal claims</h2></hgroup><article  id="causal-claims-1">
 
 <ul>
-<li>The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation and increased the graduation rate to the government schools by 10 percentage points.</li>
-<li>The more days the teachers open the shcool, the more the children test scores improved.</li>
+<li>The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation.</li>
+<li>It also increased the graduation rate to the government schools by 10 percentage points.</li>
+<li>The more days the teachers open the school, the more the children test scores improved.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Experiment design</h2></hgroup><article  id="experiment-design">
+
+<ul>
+<li>Treatment assignment mechanism: Clustered randomized experiment.</li>
+<li>Observational unit \(i\): teachers or children (\(\times\) visits, days).</li>
+<li>Cluster \(g\): Nonformal education centers (NFEs).</li>
+<li>Treatment \(W_i\): The direct monitoring of the attendance of teachers and high-powered financial incentives.</li>
+<li>Dimensions:
+
+<ul>
+<li>The number of teachers = the number of schools (?): 57 treated and 56 not treated.</li>
+<li>The period: From September 2003 to February 2006.</li>
+<li>The number of random visits: 1,337.</li>
+<li>The pretest in August 2003, the mid-test in April 2004, the post-test in September 2004.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Evaluation</h2></hgroup><article  id="evaluation">
+
+<ul>
+<li>The direct monitoring of the attendance of teachers and high-powered financial incentives lowers the teacher absence by 21 percentage points.
+
+<ul>
+<li>Difference in means.</li>
+<li>The standard error is clustered at the school level.</li>
+<li>Justified by the randomization.</li>
+</ul></li>
+<li>The effects are 15 percentage points for teachers with above median test scores and 24 percentages points for teachers with below median test scores.
+
+<ul>
+<li>Difference in means in each strata.</li>
+<li>The randomization is not performed at the strate level.</li>
+<li>The covariate is discrete and fully interacted with the treatment status: no misspecification.</li>
+</ul></li>
+<li>The effect was found everywhere in the distribution of attendance frequency.
+
+<ul>
+<li>To be rigorous, need to evaluate the quantile treatment effects.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Evaluation</h2></hgroup><article  id="evaluation-1">
+
+<ul>
+<li>The effects are not entirely driven by the direct monitoring. Some of the effects are due to the high-powered financial incentives.
+
+<ul>
+<li>Regression discontinuity at the beginning of a month: For teachers not in monery at the end of a month, the financial incentive discontinuously increases at the beginning of next month.</li>
+<li>The other conditions, such as the non-pecuniary punishment, should not discontinuously change at the begining of a month.</li>
+</ul></li>
+<li>The teachers did not reduce the effort in the other aspects to improve the attendance rate: they attended the classroom, used the blackboard, and addressed students.
+
+<ul>
+<li>Difference in means conditional on opening the school.</li>
+</ul></li>
+<li>The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers did not change the children attendance rate.
+
+<ul>
+<li>Difference in means conditional on opening the school.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Evaluation</h2></hgroup><article  id="evaluation-2">
+
+<ul>
+<li>The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation.
+
+<ul>
+<li>Regression method where pretest results are lineary controled.</li>
+</ul></li>
+<li>It also increased the graduation rate to the government schools by 10 percentage points.
+
+<ul>
+<li>Difference in means.</li>
+</ul></li>
+<li>The more days the teachers open the school, the more the children test scores improved.
+
+<ul>
+<li>OLS regression with the school opening days based on random checks and phorographs as explanatory variables.</li>
+<li>IV regression with the school opening days based on random checks as explanatory variables and the treatment status as the instrumental variables.</li>
+</ul></li>
 </ul></article></slide>
 
 

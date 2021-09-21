@@ -24,11 +24,61 @@ knitr::opts_chunk$set(echo = FALSE)
 
 - The direct monitoring of the attendance of teachers and high-powered financial incentives lowers the teacher absence by 21 percentage points.
 - The effects are 15 percentage points for teachers with above median test scores and 24 percentages points for teachers with below median test scores.
+- The effect was found everywhere in the distribution of attendance frequency.
 - The effects are not entirely driven by the direct monitoring. Some of the effects are due to the high-powered financial incentives.
 - The teachers did not reduce the effort in the other aspects to improve the attendance rate: they attended the classroom, used the blackboard, and addressed students.
 - The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers did not change the children attendance rate.
 
 ## Causal claims
 
-- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation and increased the graduation rate to the government schools by 10 percentage points.
-- The more days the teachers open the shcool, the more the children test scores improved.
+- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation.
+- It also increased the graduation rate to the government schools by 10 percentage points.
+- The more days the teachers open the school, the more the children test scores improved.
+
+## Experiment design
+
+- Treatment assignment mechanism: Clustered randomized experiment.
+- Observational unit $i$: teachers or children ($\times$ visits, days).
+- Cluster $g$: Nonformal education centers (NFEs).
+- Treatment $W_i$: The direct monitoring of the attendance of teachers and high-powered financial incentives.
+- Dimensions:
+  - The number of teachers = the number of schools (?): 57 treated and 56 not treated.
+  - The period: From September 2003 to February 2006.
+  - The number of random visits: 1,337.
+  - The pretest in August 2003, the mid-test in April 2004, the post-test in September 2004.
+  
+## Evaluation
+
+- The direct monitoring of the attendance of teachers and high-powered financial incentives lowers the teacher absence by 21 percentage points.
+  - Difference in means.
+  - The standard error is clustered at the school level.
+  - Justified by the randomization.
+- The effects are 15 percentage points for teachers with above median test scores and 24 percentages points for teachers with below median test scores.
+  - Difference in means in each strata.
+  - The randomization is not performed at the strate level.
+  - The covariate is discrete and fully interacted with the treatment status: no misspecification.
+- The effect was found everywhere in the distribution of attendance frequency.
+  - To be rigorous, need to evaluate the quantile treatment effects.
+  
+## Evaluation
+
+- The effects are not entirely driven by the direct monitoring. Some of the effects are due to the high-powered financial incentives.
+  - Regression discontinuity at the beginning of a month: For teachers not in monery at the end of a month, the financial incentive discontinuously increases at the beginning of next month.
+  - The other conditions, such as the non-pecuniary punishment, should not discontinuously change at the begining of a month.
+- The teachers did not reduce the effort in the other aspects to improve the attendance rate: they attended the classroom, used the blackboard, and addressed students.
+  - Difference in means conditional on opening the school.
+- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers did not change the children attendance rate.
+  - Difference in means conditional on opening the school.
+  
+## Evaluation
+
+- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation.
+  - Regression method where pretest results are lineary controled.
+- It also increased the graduation rate to the government schools by 10 percentage points.
+  - Difference in means.
+- The more days the teachers open the school, the more the children test scores improved.
+  - OLS regression with the school opening days based on random checks and phorographs as explanatory variables.
+  - IV regression with the school opening days based on random checks as explanatory variables and the treatment status as the instrumental variables.
+  
+  
+  
