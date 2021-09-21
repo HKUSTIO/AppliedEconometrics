@@ -1,0 +1,34 @@
+---
+title: "Incentives Work: Getting Teachers to Come to School"
+subtitle: "Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. <br> The American Economic Review 102 (4): 1241–78."
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Motivations and questions
+
+- Motivations:
+  - Teacher absenteeism is common in India: 24\% were absetnt during school hours (Kremer et al. 2005).
+  - Improving teachers' attendance rate is necessary to improve the learning outcome.
+- Question: 
+  - Can we improve both teacher attendance and school quality by the direct monitoring of the attendance of teachers and high-powered financial incentives based on their attendance? 
+- This paper:
+  - Perform a clustered randomized experiment at the nonformal education centers (NFEs) level in the villages of Udaipur, Rajasthan.
+
+## Causal claims
+
+- The direct monitoring of the attendance of teachers and high-powered financial incentives lowers the teacher absence by 21 percentage points.
+- The effects are 15 percentage points for teachers with above median test scores and 24 percentages points for teachers with below median test scores.
+- The effects are not entirely driven by the direct monitoring. Some of the effects are due to the high-powered financial incentives.
+- The teachers did not reduce the effort in the other aspects to improve the attendance rate: they attended the classroom, used the blackboard, and addressed students.
+- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers did not change the children attendance rate.
+
+## Causal claims
+
+- The direct monitoring of the attendance of teachers and high-powered financial incentives to the teachers improved the children test scores on average by 0.17 standard deviation and increased the graduation rate to the government schools by 10 percentage points.
+- The more days the teachers open the shcool, the more the children test scores improved.
