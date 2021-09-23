@@ -325,7 +325,7 @@ N_{1c} \equiv \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}), N_{1t} \equiv \sum_{i = 
 \] \[
 \overline{Y}_{1c}^{obs} \equiv \frac{1}{N_{1c}} \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}) \cdot Y_i^{obs}.
 \] \[
-\overline{Y}_{1t}^{obs} \equiv \frac{1}{N_{0t}} \sum_{i = 1}^N Z_i \cdot W_i^{obs} \cdot Y_i^{obs}.
+\overline{Y}_{1t}^{obs} \equiv \frac{1}{N_{1t}} \sum_{i = 1}^N Z_i \cdot W_i^{obs} \cdot Y_i^{obs}.
 \]</li>
 </ul>
 
@@ -570,7 +570,8 @@ Y_i^{obs} = Y_i(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i +
 <li>We can rewrite the structural equation as: \[
 \begin{split}
 Y_i^{obs} 
-&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot W_i^{obs} + \epsilon_i + \cdot W_i^{obs} \cdot \nu_i\\
+&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot W_i^{obs}\\
+&amp;+ \epsilon_i +  W_i^{obs} \cdot \nu_i\\
 &amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \eta_i \\
 &amp;= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,\\
 &amp;= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,
@@ -727,11 +728,18 @@ ITT_Y = ITT_{Y, co} \cdot \pi_{co}.
 <li>Moreover: \[
 \begin{split}
 ITT_W 
-&amp;= \mathbb{E}[W_i(1) - W_i(0)| G_i = nt] \cdot \pi_{nt} + \mathbb{E}[W_i(1) - W_i(0)| G_i = at] \cdot \pi_{at}\\
-&amp;+ \mathbb{E}[W_i(1) - W_i(0)| G_i = co] \cdot \pi_{co} + \mathbb{E}[W_i(1) - W_i(0)| G_i = df] \cdot \pi_{df}\\
+&amp;= \mathbb{E}[W_i(1) - W_i(0)| G_i = nt] \cdot \pi_{nt}\\
+&amp;+ \mathbb{E}[W_i(1) - W_i(0)| G_i = at] \cdot \pi_{at}\\
+&amp;+ \mathbb{E}[W_i(1) - W_i(0)| G_i = co] \cdot \pi_{co}\\
+&amp;+ \mathbb{E}[W_i(1) - W_i(0)| G_i = df] \cdot \pi_{df}\\
 &amp;=\pi_{co}.
 \end{split}
 \]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Identification of \(ITT_{Y, co}\)</h2></hgroup><article  id="identification-of-itt_y-co-1">
+
+<ul>
 <li>Therefore, \(ITT_{Y, co}\) is identified as: \[
 ITT_{Y, co} = \frac{ITT_Y}{ITT_W}.
 \]</li>
@@ -829,7 +837,7 @@ D =1\{e(Z, X) \ge U_D\}, U_D|X \sim U[0, 1].
 \tau_{late}(x) 
 &amp;= \mathbb{E}[Y(1) - Y(0)| X = x, G = co]\\
 &amp;= \mathbb{E}[Y(1) - Y(0)| X = x, D(z) = 1, D(z&#39;) = 0]\\
-&amp;= \mathbb{E}[Y(1) - Y(0)| X = x, U_D \le e(z, x), U_D \ge e(z, x)]\\
+&amp;= \mathbb{E}[Y(1) - Y(0)| X = x, U_D \le e(z, x), U_D \ge e(z&#39;, x)]\\
 &amp;=\frac{1}{e(z, x) - e(z&#39;, x)} \int_{e(z&#39;, x)}^{e(z, x)} \tau_{mte}(x, u_D) du_D.
 \end{split}
 \]</li>
@@ -871,7 +879,7 @@ D =1\{e(Z, X) \ge U_D\}, U_D|X \sim U[0, 1].
 \tau_{liv}(e) 
 &amp;= \frac{\partial}{\partial e} \mathbb{E}[Y|e(Z) = e]  \\
 &amp;= \mu_1 - \mu_0 + \mathbb{E}[U_1 - U_0| U_d = e] \\
-&amp;\tau_{mte}(e).
+&amp;= \tau_{mte}(e).
 \end{split}
 \]</li>
 </ul>
