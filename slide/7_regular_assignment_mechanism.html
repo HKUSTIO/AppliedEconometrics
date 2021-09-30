@@ -272,9 +272,9 @@ W_i \perp \!\!\! \perp Y_i(0), Y_i(1) | b(X_i).
 \begin{split}
 &amp;\mathbb{P}[W_i = 1 | Y_i(0), Y_i(1), b(X_i)]\\
 &amp;= \mathbb{E}[W_i | Y_i(0), Y_i(1), b(X_i)]\\
-&amp;= \mathbb{E}[[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
-&amp;= \mathbb{E}[[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
-&amp;= \mathbb{E}[[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
+&amp;= \mathbb{E}[\mathbb{E}[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
+&amp;= \mathbb{E}[\mathbb{E}[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
+&amp;= \mathbb{E}[\mathbb{E}[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
 &amp;= \mathbb{E}[W_i | b(X_i)] \\
 &amp;= \mathbb{P}[W_i = 1 | b(X_i)].
 \end{split}
@@ -362,7 +362,7 @@ W_i \perp \!\!\! \perp Y_i(0), Y_i(1) | b(X_i).
 <li>It is common in Economics to assume: \[
 Y_i^{obs} = \tau \cdot W_i + W_i \cdot X_i \beta_t + (1 - W_i) \cdot X_i \beta_c + \epsilon_i,
 \] and estiamte the super-population or finite-sample averaget treatment effect by: \[
-\hat{\tau}_{ols} = \frac{1}{N} \sum_{i = 1}^N[W_i \cdot (Y_i^{obs} - X_i \hat{\beta}_{c, ols}) + (1 - W_i) (X_i \hat{\beta}_{t, ols} - Y_i^{obs})].
+\hat{\tau}_{ols} = \frac{1}{N} \sum_{i = 1}^N[W_i \cdot (Y_i^{obs} - X_i \hat{\beta}_{c, ols}) + (1 - W_i) \cdot (X_i \hat{\beta}_{t, ols} - Y_i^{obs})].
 \]</li>
 <li>The estimator is inaccurate when the covariates are unbalanced, because: \[
 Y_i^{obs} - X_i \hat{\beta}_{c, ols} = \overline{Y}_t^{obs} - \overline{Y}_c^{obs} - (\overline{X}_t - \overline{X}_c) \hat{\beta}_{c, ols},
@@ -1655,14 +1655,14 @@ matched_observed</pre>
 
 <pre class = 'prettyprint lang-r'>matched_observed %&gt;%
   dplyr::group_by(subclass) %&gt;%
-  dplyr::summarise(y = sum(y * w) - sum(y * (1 - 1))) %&gt;%
+  dplyr::summarise(y = sum(y * w) - sum(y * (1 - w))) %&gt;%
   dplyr::ungroup() %&gt;%
   dplyr::summarise(y = mean(y))</pre>
 
 <pre >## # A tibble: 1 x 1
 ##       y
 ##   &lt;dbl&gt;
-## 1  1.12</pre></article></slide>
+## 1  1.15</pre></article></slide>
 
 
   <slide class="backdrop"></slide>

@@ -103,9 +103,9 @@ $$
 \begin{split}
 &\mathbb{P}[W_i = 1 | Y_i(0), Y_i(1), b(X_i)]\\
 &= \mathbb{E}[W_i | Y_i(0), Y_i(1), b(X_i)]\\
-&= \mathbb{E}[[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
-&= \mathbb{E}[[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
-&= \mathbb{E}[[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
+&= \mathbb{E}[\mathbb{E}[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
+&= \mathbb{E}[\mathbb{E}[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
+&= \mathbb{E}[\mathbb{E}[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
 &= \mathbb{E}[W_i | b(X_i)] \\
 &= \mathbb{P}[W_i = 1 | b(X_i)].
 \end{split}
@@ -187,7 +187,7 @@ Y_i^{obs} = \tau \cdot W_i + W_i \cdot X_i \beta_t + (1 - W_i) \cdot X_i \beta_c
 $$
 and estiamte the super-population or finite-sample averaget treatment effect by:
 $$
-\hat{\tau}_{ols} = \frac{1}{N} \sum_{i = 1}^N[W_i \cdot (Y_i^{obs} - X_i \hat{\beta}_{c, ols}) + (1 - W_i) (X_i \hat{\beta}_{t, ols} - Y_i^{obs})].
+\hat{\tau}_{ols} = \frac{1}{N} \sum_{i = 1}^N[W_i \cdot (Y_i^{obs} - X_i \hat{\beta}_{c, ols}) + (1 - W_i) \cdot (X_i \hat{\beta}_{t, ols} - Y_i^{obs})].
 $$
 - The estimator is inaccurate when the covariates are unbalanced, because:
 $$
@@ -528,7 +528,7 @@ matched_observed
 ```{r}
 matched_observed %>%
   dplyr::group_by(subclass) %>%
-  dplyr::summarise(y = sum(y * w) - sum(y * (1 - 1))) %>%
+  dplyr::summarise(y = sum(y * w) - sum(y * (1 - w))) %>%
   dplyr::ungroup() %>%
   dplyr::summarise(y = mean(y))
 ```
