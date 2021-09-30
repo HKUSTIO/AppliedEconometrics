@@ -21,10 +21,5 @@ list_students <-
   readr::read_csv(file = "../grading/list_students.csv")
 ```
 
-```{r}
-set.seed(1)
-list_students %>%
-  dplyr::sample_n(nrow(.))
-```
 
 
