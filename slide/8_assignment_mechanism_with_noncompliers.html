@@ -260,7 +260,7 @@ Y_i^{obs} = Y_i(Z_i, W_i).
 Y_i[Z_i, W_i(Z_i)] = Y_i[1, W_i(1)], Y_i[0, W_i(0)].
 \]</li>
 <li>However, we never observe: \[
-Y_i[Z_i, W_i(1 - Z_i)] = Y_i[1, W_i(0)], Y_i[1, W_i(0)].
+Y_i[Z_i, W_i(1 - Z_i)] = Y_i[1, W_i(0)], Y_i[0, W_i(1)].
 \]</li>
 </ul>
 
@@ -300,10 +300,10 @@ N_{1c} \equiv \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}), N_{1t} \equiv \sum_{i = 
 
 <ul>
 <li><p>The average outcomes by treatment assignment status: \[
-\overline{Y}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot Y_i^{obs}, \overline{Y}_1^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N Z_i \cdot Y_i^{obs}.
+\overline{Y}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot Y_i^{obs}, \overline{Y}_1^{obs} \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot Y_i^{obs}.
 \]</p></li>
 <li><p>The average treatment receipt by treatment assignment status: \[
-\overline{W}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}, \overline{W}_1^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
+\overline{W}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}, \overline{W}_1^{obs} \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
 \]</p></li>
 </ul>
 
@@ -438,11 +438,14 @@ ITT_Y = ITT_{Y, co} \cdot ITT_W + ITT_{Y, nc} \cdot (1 - ITT_W).
 
 <ul>
 <li>The random assignment of \(Z_i\) implies for \(g \in G\): \[
-\mathbb{P}[W_i^{obs} = 1 | Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1), G_i = g] = \mathbb{P}(W_i^{obs} = 1).
+\begin{split}
+&amp;\mathbb{P}[W_i^{obs} = 1 | Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1), G_i = g]\\
+&amp;= \mathbb{P}(W_i^{obs} = 1 | G_i = g).
+\end{split}
 \]</li>
 </ul></li>
 <li>For \(g = nc\), \(W_i^{obs}\) is always \(0\). Therefore, the equation trivially holds</li>
-<li>For \(g = c\), \(W_i^{obs} = Z_i\). Therefore, the random assignment of \(Z_i\) implies the unconfoundedness of \(W_i^{obs}\) for compliers.</li>
+<li>For \(g = co\), \(W_i^{obs} = Z_i\). Therefore, the random assignment of \(Z_i\) implies the unconfoundedness of \(W_i^{obs}\) for compliers.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Exclusion restriction for noncompliers</h2></hgroup><article  id="exclusion-restriction-for-noncompliers">
@@ -470,11 +473,11 @@ Y_i(0, 0) = Y_i(1, 0).
 
 <ul>
 <li>For all compliers, for \(w = 0, 1\): \[
-Y_i(0, w) = Y_i(1, w).
+Y_i(0, w) = Y_i(1, w) \equiv Y_i^*(w).
 \]</li>
 </ul></li>
 <li>If this assumption holds: \[
-ITT_{Y, co} = \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i[1, w] - Y_i[0, w]\},
+ITT_{Y, co} = \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i^*(1) - Y_i^*(0)\},
 \] which is purely the effect of changing the treatment receipt status.</li>
 </ul>
 
@@ -531,7 +534,7 @@ Y_i(w) = \alpha + \tau_{late} \cdot w + \epsilon_i + w \cdot \nu_i.
 <li>Then, for observations, we have: \[
 Y_i^{obs} = Y_i(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i + \cdot W_i^{obs} \cdot \nu_i.
 \]</li>
-<li>The OSL estimator does not consistently estimate \(\tau_{late}\), because \(\epsilon_i + \cdot W_i^{obs} \cdot \nu_i\) is potentially correlated with \(W_i^{obs}\).</li>
+<li>The OLS estimator does not consistently estimate \(\tau_{late}\), because \(\epsilon_i + \cdot W_i^{obs} \cdot \nu_i\) is potentially correlated with \(W_i^{obs}\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Conditionam mean zero</h2></hgroup><article  id="conditionam-mean-zero">
@@ -570,7 +573,7 @@ Y_i^{obs} = Y_i(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i +
 <li>We can rewrite the structural equation as: \[
 \begin{split}
 Y_i^{obs} 
-&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot W_i^{obs}\\
+&amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot W_i^{obs}\\
 &amp;+ \epsilon_i +  W_i^{obs} \cdot \nu_i\\
 &amp;= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \eta_i \\
 &amp;= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,\\
@@ -579,7 +582,7 @@ Y_i^{obs}
 \] where: \[
 \pi_0 \equiv \mathbb{E}[W_i^{obs}|Z_i = 0] = 0,
 \] \[
-\pi_1 \equiv \mathbb{E}[W_i^{obs}|Z_i = 1] - \mathbb{E}[W_i^{obs}|Z_i = 0] \mathbb{E}[W_i^{obs}|Z_i = 1] = \pi_{co}.
+\pi_1 \equiv \mathbb{E}[W_i^{obs}|Z_i = 1] - \mathbb{E}[W_i^{obs}|Z_i = 0] = \mathbb{E}[W_i^{obs}|Z_i = 1] = \pi_{co}.
 \] under the one-sided noncompliers.</li>
 </ul>
 
@@ -675,7 +678,7 @@ Y_i(0, 0) = Y_i(1, 0).
 
 <ul>
 <li>For all alwaystakers: \[
-Y_i(0, 1) - Y_i(1, 1).
+Y_i(0, 1) = Y_i(1, 1).
 \]</li>
 </ul></li>
 </ul>
@@ -684,16 +687,16 @@ Y_i(0, 1) - Y_i(1, 1).
 
 <p>\[
 \begin{split}
-ITT_{Y, nt} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
-&amp;=\frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
+ITT_{Y, nt} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+&amp;=\frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
 &amp;=0.
 \end{split}
 \]</p>
 
 <p>\[
 \begin{split}
-ITT_{Y, at} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
-&amp;=\frac{1}{N_{nt}} \sum_{i: G_i - nt}\{Y_i(1, 1) - Y_i(0, 1) \}\\
+ITT_{Y, at} &amp; = \frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+&amp;=\frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i(1, 1) - Y_i(0, 1) \}\\
 &amp;=0.
 \end{split}
 \] - Therefore, \(ITT_Y\) is a mixture of compliers and defiers.</p>
@@ -910,7 +913,7 @@ tau &lt;- c(1, 2)</pre>
   )
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 x 3
+<pre >## # A tibble: 2,000 × 3
 ##    g        y_0    y_1
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;
 ##  1 nc    -0.626  2.13 
@@ -923,7 +926,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912
 ##  9 nc     0.576 -0.247
 ## 10 nc    -0.305  2.00 
-## # ... with 1,990 more rows</pre>
+## # … with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Check the estimand</h2></hgroup><article  id="check-the-estimand">
 
@@ -931,7 +934,7 @@ df_latent</pre>
   dplyr::filter(g == &quot;co&quot;) %&gt;%
   dplyr::summarise(mean(y_1) - mean(y_0))</pre>
 
-<pre >## # A tibble: 1 x 1
+<pre >## # A tibble: 1 × 1
 ##   `mean(y_1) - mean(y_0)`
 ##                     &lt;dbl&gt;
 ## 1                    2.00</pre>
@@ -943,7 +946,7 @@ df_latent</pre>
   dplyr::mutate(z = (runif(length(g)) &lt; e))
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 x 4
+<pre >## # A tibble: 2,000 × 4
 ##    g        y_0    y_1 z    
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt;
 ##  1 nc    -0.626  2.13  TRUE 
@@ -956,7 +959,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912 TRUE 
 ##  9 nc     0.576 -0.247 TRUE 
 ## 10 nc    -0.305  2.00  FALSE
-## # ... with 1,990 more rows</pre>
+## # … with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Treatment receipt status</h2></hgroup><article  id="treatment-receipt-status">
 
@@ -971,7 +974,7 @@ df_latent</pre>
   )
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 x 5
+<pre >## # A tibble: 2,000 × 5
 ##    g        y_0    y_1 z     w    
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt; &lt;lgl&gt;
 ##  1 nc    -0.626  2.13  TRUE  FALSE
@@ -984,7 +987,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912 TRUE  FALSE
 ##  9 nc     0.576 -0.247 TRUE  FALSE
 ## 10 nc    -0.305  2.00  FALSE FALSE
-## # ... with 1,990 more rows</pre>
+## # … with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Generate observed outcome and assignment</h2></hgroup><article  id="generate-observed-outcome-and-assignment">
 
@@ -994,7 +997,7 @@ df_latent</pre>
   dplyr::select(y, z, w)
 head(df_observed)</pre>
 
-<pre >## # A tibble: 6 x 3
+<pre >## # A tibble: 6 × 3
 ##        y z     w    
 ##    &lt;dbl&gt; &lt;lgl&gt; &lt;lgl&gt;
 ## 1 -0.626 TRUE  FALSE
@@ -1196,7 +1199,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
--767.371
+−767.371
 
 </td>
 
@@ -1416,7 +1419,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
--3325.828
+−3325.828
 
 </td>
 
