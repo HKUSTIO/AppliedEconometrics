@@ -688,7 +688,8 @@ Y_i(0, 1) = Y_i(1, 1).
 <p>\[
 \begin{split}
 ITT_{Y, nt} &amp; = \frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
-&amp;=\frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
+&amp;=\frac{1}{N_{nt}} \sum_{i: G_i = 
+nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
 &amp;=0.
 \end{split}
 \]</p>
@@ -913,7 +914,7 @@ tau &lt;- c(1, 2)</pre>
   )
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 × 3
+<pre >## # A tibble: 2,000 x 3
 ##    g        y_0    y_1
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;
 ##  1 nc    -0.626  2.13 
@@ -926,7 +927,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912
 ##  9 nc     0.576 -0.247
 ## 10 nc    -0.305  2.00 
-## # … with 1,990 more rows</pre>
+## # ... with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Check the estimand</h2></hgroup><article  id="check-the-estimand">
 
@@ -934,7 +935,7 @@ df_latent</pre>
   dplyr::filter(g == &quot;co&quot;) %&gt;%
   dplyr::summarise(mean(y_1) - mean(y_0))</pre>
 
-<pre >## # A tibble: 1 × 1
+<pre >## # A tibble: 1 x 1
 ##   `mean(y_1) - mean(y_0)`
 ##                     &lt;dbl&gt;
 ## 1                    2.00</pre>
@@ -946,7 +947,7 @@ df_latent</pre>
   dplyr::mutate(z = (runif(length(g)) &lt; e))
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 × 4
+<pre >## # A tibble: 2,000 x 4
 ##    g        y_0    y_1 z    
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt;
 ##  1 nc    -0.626  2.13  TRUE 
@@ -959,7 +960,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912 TRUE 
 ##  9 nc     0.576 -0.247 TRUE 
 ## 10 nc    -0.305  2.00  FALSE
-## # … with 1,990 more rows</pre>
+## # ... with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Treatment receipt status</h2></hgroup><article  id="treatment-receipt-status">
 
@@ -974,7 +975,7 @@ df_latent</pre>
   )
 df_latent</pre>
 
-<pre >## # A tibble: 2,000 × 5
+<pre >## # A tibble: 2,000 x 5
 ##    g        y_0    y_1 z     w    
 ##    &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt; &lt;lgl&gt;
 ##  1 nc    -0.626  2.13  TRUE  FALSE
@@ -987,7 +988,7 @@ df_latent</pre>
 ##  8 nc     0.738 -0.912 TRUE  FALSE
 ##  9 nc     0.576 -0.247 TRUE  FALSE
 ## 10 nc    -0.305  2.00  FALSE FALSE
-## # … with 1,990 more rows</pre>
+## # ... with 1,990 more rows</pre>
 
 </article></slide><slide class=""><hgroup><h2>Generate observed outcome and assignment</h2></hgroup><article  id="generate-observed-outcome-and-assignment">
 
@@ -997,7 +998,7 @@ df_latent</pre>
   dplyr::select(y, z, w)
 head(df_observed)</pre>
 
-<pre >## # A tibble: 6 × 3
+<pre >## # A tibble: 6 x 3
 ##        y z     w    
 ##    &lt;dbl&gt; &lt;lgl&gt; &lt;lgl&gt;
 ## 1 -0.626 TRUE  FALSE
@@ -1199,7 +1200,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
-−767.371
+-767.371
 
 </td>
 
@@ -1419,7 +1420,7 @@ Log.Lik.
 
 <td style="text-align:center;">
 
-−3325.828
+-3325.828
 
 </td>
 
