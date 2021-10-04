@@ -221,7 +221,7 @@ slide:not(.current) .plotly.html-widget{
 <li>For each covariate value \(X = x\); \[
 \mu_c(x) \equiv \mathbb{E}[Y_i(0)|X_i = x], \mu_t \equiv \mathbb{E}[Y_i(1) | X_i = x],
 \] \[
-\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^t \equiv \mathbb{V}[Y_i(0)|X_i = x],
+\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)|X_i = x],
 \] \[
 \tau(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{V}[Y_i(1) - Y_i(0)| X_i = x].
 \]</li>
@@ -387,7 +387,7 @@ V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \c
 <ul>
 <li>The estimator of the sampling variance of \(\hat{\tau}_{ols}\) is: \[
 \scriptsize
-\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - \text{dim}(X_i))} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot (Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{Ols})^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - \text{dim}(X_i) - 2)} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot (Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{Ols})^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
 \]</li>
 <li>Including \(X_i\) may reduce the sampling variance to the degree of correlated with the potential outcome.</li>
 <li>The price paid for this is to give up the finite-sample unbiasedness.</li>
@@ -456,7 +456,7 @@ V \equiv \frac{\mathbb{E}[(W_i - p)^2 \cdot (Y_i^{obs} - \alpha^* - \tau_{sp} \c
 <ul>
 <li>The estimator of the sampling variance of \(\hat{\tau}_{ols}\) is: \[
 \tiny
-\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - \text{dim}(X_i))} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot [ Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{ols} - W_i \cdot (X_i - \overline{X})\hat{\gamma}_{ols} ]^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
+\widehat{\mathbb{V}}_{hetero} \equiv \frac{1}{N\cdot(N - 2 \cdot \text{dim}(X_i)) - 2} \frac{\sum_{i = 1}^N (W_i - \overline{W})^2 \cdot [ Y_i^{obs} - \hat{\alpha}_{ols} - \hat{\tau}_{ols} \cdot W_i - X_i \hat{\beta}_{ols} - W_i \cdot (X_i - \overline{X})\hat{\gamma}_{ols} ]^2}{[\overline{W} \cdot (1 - \overline{W})]^2}.
 \]</li>
 <li>Including \(X_i\) may reduce the sampling variance to the degree of correlated with the potential outcome.</li>
 <li>The price paid for this is to give up the finite-sample unbiasedness.</li>
