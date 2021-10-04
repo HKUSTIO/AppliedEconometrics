@@ -172,7 +172,7 @@ statistics_observed <-
   outcome_observed %>%
   dplyr::group_by(g) %>%
   dplyr::summarise(
-    tau = mean(y * w) - mean(y * (1 - w)),
+    tau = sum(y * w) / sum(w) - sum(y * (1 - w) / sum(1 - w)),
     ) %>%
   dplyr::ungroup()
 statistics_observed  
