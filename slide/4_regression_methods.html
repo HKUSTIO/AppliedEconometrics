@@ -1058,12 +1058,13 @@ HC2
     .,
     ~ data.frame(
       data_realized,
-      residual = .$residuals
+      residual = .$residuals,
+      df = .$df.residual
       ) %&gt;%
       dplyr::mutate(w_bar = mean(w)) %&gt;%
       dplyr::summarise(
         v = sum((w - w_bar)^2 * residual^2 / (w_bar * (1 - w_bar))^2) 
-        / (length(w) * (length(w) - 2))
+        / (length(w) * mean(df))
       ) %&gt;%
       dplyr::ungroup() %&gt;%
       sqrt()
@@ -1129,7 +1130,7 @@ Covariates
 
 <td style="text-align:right;">
 
-0.0652844
+0.0653172
 
 </td>
 
@@ -1145,7 +1146,7 @@ Interactions
 
 <td style="text-align:right;">
 
-0.0652671
+0.0653326
 
 </td>
 

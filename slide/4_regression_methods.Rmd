@@ -409,12 +409,13 @@ se_hetero <-
     .,
     ~ data.frame(
       data_realized,
-      residual = .$residuals
+      residual = .$residuals,
+      df = .$df.residual
       ) %>%
       dplyr::mutate(w_bar = mean(w)) %>%
       dplyr::summarise(
         v = sum((w - w_bar)^2 * residual^2 / (w_bar * (1 - w_bar))^2) 
-        / (length(w) * (length(w) - 2))
+        / (length(w) * mean(df))
       ) %>%
       dplyr::ungroup() %>%
       sqrt()
