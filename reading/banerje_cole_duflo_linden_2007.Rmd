@@ -1,0 +1,61 @@
+---
+title: "Remedying Education: Evidence from Two Randomized Experiments in India"
+subtitle: "Abhijit V., Shawn Cole, Esther Duflo, and Leigh Linden. 2007. <br> The Quarterly Journal of Economics 122 (3): 1235–64"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.align = "center")
+```
+
+## Motivation and questions
+
+- Efforts to get children into school must be accompanied by significant improvements in the quality of schools that serve these children.
+- How to improve school quality in a cost-effective way?
+- Inputs specifically targeted to helping weaker students lean may be effective.
+- Is a remedial education program effective?
+- Is a computer-assisted adaptive learning program effective?
+
+## Expriment design
+
+```{r, echo = FALSE, out.width = "80%"}
+knitr::include_graphics("../figuretable/reading_banerjee_fig_1.png")
+```
+
+## Outcomes
+
+- The annual pretest given during the first few weeks of the school year.
+- The annual postttests given at the end of the term.
+
+## Causal claims
+
+- The Balsakhi program increased the posttest-pretest score difference by 1.4 standard deviation in the first year and by 2.8 standard deviation in the second year.
+- The regression method at the student-year level is used:
+$$
+y_{igjPOST} - y_{igjPRE} = \lambda + \delta D_{jg} + \theta y_{igjPRE} + \epsilon_{igjPOST}, 
+$$
+for child $i$ in grade $g$ and school $j$.
+- Standard errors are clustered at the school-grade level. Shouldn't it be at the school level?
+
+## Causal claims
+
+- The CAL program increased the posttest-pretest score difference by 0.21-0.23 standard deviation.
+- The interaction term of the Balsakhi and CAL programs was not statistically significant.
+
+## Causal claims
+
+- The effects are larger for the bottom third children.
+- Divide students into the bottom, middle, and top third.
+- For the Balsakhi program, only a subset of children in a treated school receives the program.
+- Use the assignment to school as the instrument for the receipt of treatment by a child.
+- Run a linear IV?
+- Is exclusion restriction for non-complier satisfied if the treatment assignment affects the children who were not sent to the Barsakhi program?
+- Standard errors are clustered at the school-grade level. Shouldn't it be at the school level?
+
+## Causal claims
+
+- The exposure to the Barsakhi program for two years had a larger effect than individual-year's effect in Mumbai.
+- After the program ended, the effect became insignificant except for the bottom third, whreas remained significant for the bottom third.
+
