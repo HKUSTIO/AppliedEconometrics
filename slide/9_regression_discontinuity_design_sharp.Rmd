@@ -598,6 +598,47 @@ result <- rdrobust::rdrobust(y = df$lpop1994, x = df$x, c = 0, kernel = "triangu
 result %>% modelsummary::modelsummary()
 ```
 
+## Permutation test of covariate continuity
+
+- Under the "sharp" null hypothesis that the distribution of covariates are continuous at the threshold, permuting observations around the threshold should keep the distribution of covariates approximately identical.
+- The permutation test:
+  1. Order observations by the score $X_i$.
+  2. Pick up $q$ nearest observations in the left and in the right of the cutoff, respectively.
+  3. Let $W_{q}^-, \cdots, W_{1}^-$ and $W_{q + 1}^+, \cdots, W_{2q}^+$ the corresponding covariates.
+  4. Let $\widehat{F}^-(w)$ and $\widehat{F}^+(w)$ be their empirical distributions.
+  5. Define a test statistics:
+  $$
+  \widehat{T} \equiv \frac{1}{2q} \sum_{j = 1}^{2q}[\widehat{F}^-(W_j^-) - \widehat{F}^+(W_{q + j}^+)]^2.
+  $$
+  
+## Permutation test of covariate continuity
+
+- The permutation test
+  6. Generate random permutations of $1, \cdots, 2q$ to $\pi^b(1), \cdots, \pi^b(2q)$ for $b = 1, \cdots, B$.
+  7. Let $W_{\pi^b(q)}^-, \cdots, W_{\pi^b(1)}^-$ and $W_{\pi^b(1)}^+, \cdots, W_{\pi^b(q)}^+$ the corresponding permuted covariates for $b = 1, \cdots, B$.
+  8. Let $\widehat{F}^{-b}(w)$ and $\widehat{F}^{+b}(w)$ be the corresponding empirical distributions for $b = 1, \cdots, B$.
+  9. Let $\widehat{T}^b$ be the corresponding test statistics for $b = 1, \cdots, B$.
+  10. Calculate the p-value by couting the number of permutations such that $\widehat{T}^b \ge \widehat{T}$.
+  
+  
+## Permutation test of covariate continuity
+
+```{r, eval = FALSE}
+df_sub <- df %>% dplyr::filter(!is.na(x), !is.na(lpop1994), !is.na(vshr_islam1994)) 
+result_permtest <- RATest::RDperm(W = c("lpop1994", "vshr_islam1994"), z = "x", data = df_sub)
+summary(result_permtest)
+```
+
+## 
+
+```{r, echo = FALSE}
+df_sub <- df %>% dplyr::filter(!is.na(x), !is.na(lpop1994), !is.na(vshr_islam1994)) 
+result_permtest <- RATest::RDperm(W = c("lpop1994", "vshr_islam1994"), z = "x", data = df_sub)
+summary(result_permtest)
+```
+
+
+
 ## Histogram of the score
 
 - If units do not have teh ability to precisely manipulate the value of the score that they receive, the number of treated observations just above the cutoff should be approximately similar to the number of control observations below it.
@@ -627,13 +668,25 @@ n
 ```{r}
 binom.test(n$n[2], sum(n$n), 1/2)
 ```
+
 ## Density test with `rddensity::rddensity`
 
-- We can also test the continuity of the density function at the cutoff.
+- We can also test the continuity of the density function of running variable at the cutoff.
 ```{r}
 result <- rddensity::rddensity(df$x, c = 0)
-result$test
+result$test$p_jk
 ```
+
+## Density test
+
+- When there is a manipulation, the continuity of score density is neither necessary or sufficient for identification.
+- A student can participate in the summer school if the test score is above a cutoff.
+- First, suppose half of students are benefited and half are harmed by the summer school neare the cutoff: the average treatment effect is zero.
+  - A teacher gives slgihtly higher score to students who can be benefited by the summer school and slightly lower to students who can be harmed: the estimated average treatment effect is positive and the density of test score is continuous at the cutofff=.
+- Second, suppose that a teacher randomly gives bonus points to students whose scores are slightly below the cutoff.
+  - In this case, we can identify the average treatment effect, but the density of test score is discontinuous at the cutoff.
+
+
 ## Plcebo cutoffs
 
 - Check whether the estimable regrtession functions for control and treatment units are continuous at points other than the cutoff.
