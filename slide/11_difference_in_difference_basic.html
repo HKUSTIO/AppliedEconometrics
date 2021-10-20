@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Difference in Difference</title>
+  <title>Difference in Differences</title>
 
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="chrome=1">
@@ -19,7 +19,7 @@
     var SLIDE_CONFIG = {
       // Slide settings
       settings: {
-                title: 'Difference in Difference',
+                title: 'Difference in Differences',
                         subtitle: 'Basic Topics',
                 useBuilds: true,
         usePrettify: true,
@@ -124,6 +124,215 @@ pre {
 }
 
 </style>
+
+<slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>2 x 2 design Difference in Differences (DID)</h2></hgroup><article  id="x-2-design-difference-in-differences-did">
+
+</article></slide><slide class=""><hgroup><h2>Repeated cross-section</h2></hgroup><article  id="repeated-cross-section">
+
+<ul>
+<li>Data are repeated cross sections.</li>
+<li>\((Y_i, T_i, G_i)\), \(i = 1, \cdots, N\).</li>
+<li>Period: \(T_i \in \{0, 1\}\).</li>
+<li>Group: \(G_i \in \{0, 1\}\).</li>
+<li>Treatment: \(D_i = T_i \cdot G_i\).</li>
+<li>Potential outcomes: \(Y_i(0), Y_i(1)\).</li>
+<li>Observed outcome: \(Y_i = D_i \cdot Y_i(1) + (1 - D_i) \cdot Y_i(0)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Repeated cros-section 2 x 2 DID parameter</h2></hgroup><article  id="repeated-cros-section-2-x-2-did-parameter">
+
+<p>\[
+\begin{split}
+\tau_{DID} 
+&amp;= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)] \\
+&amp;- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)].
+\end{split}
+\]</p>
+
+<ul>
+<li>We can estimate this parameter as an OLS estimator \(\hat{\tau}_{DID}\) of: \[
+Y_i = \alpha + \beta G_i + \gamma T_i + \tau \cdot G_i \cdot T_i + \epsilon_i.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>In terms of potential outcomes:</h2></hgroup><article  id="in-terms-of-potential-outcomes">
+
+<p>\[
+\begin{split}
+\tau_{DID} 
+&amp;= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)]\\
+&amp;- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)]\\
+&amp;= [\mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&amp;- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)]\\
+&amp;+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)]\\
+&amp;= \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)\\
+&amp;+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&amp;- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)],
+\end{split}
+\] - \(\tau_{DID}\) is the average treatment effect on \(G_i = 1, T_i = 1\) plus the difference in the trends between two groups.</p>
+
+</article></slide><slide class=""><hgroup><h2>Parallel trend assumption</h2></hgroup><article  id="parallel-trend-assumption">
+
+<ul>
+<li>Assume parallel trends between two groups: \[
+\begin{split}
+&amp;\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&amp;= [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)].
+\end{split}
+\]</li>
+<li>Then, the DID parameter is the average treatment effet on treated: \[
+\tau_{DID} = \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1).
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Panel data</h2></hgroup><article  id="panel-data">
+
+<ul>
+<li>Data are panel data.</li>
+<li>\((Y_{it}, G_{it})\), \(i = 1, \cdots, N\).</li>
+<li>Period: \(t \in \{0, 1\}\).</li>
+<li>Group: \(G_i \in \{0, 1\}\).</li>
+<li>Treatment: \(D_i = t \cdot G_i\).</li>
+<li>Potential outcomes: \(Y_{it}(0), Y_{it}(1)\).</li>
+<li>Observed outcome: \(Y_{it} = D_i \cdot Y_{it}(1) + (1 - D_i) \cdot Y_{it}(0)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Panel 2x2 DID parameter</h2></hgroup><article  id="panel-2x2-did-parameter">
+
+<p>\[
+\begin{split}
+\tau_{DID} 
+&amp;= \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 1) - \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 0).
+\end{split}
+\] - We can estimate this parameter as a two-way fixed-effect estimator \(\hat{\tau}_{DID}\) of: \[
+Y_{it} = \mu_i + \lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
+\]</p>
+
+</article></slide><slide class=""><hgroup><h2>In terms of potential outcomes:</h2></hgroup><article  id="in-terms-of-potential-outcomes-1">
+
+<p>\[
+\begin{split}
+\tau_{DID} 
+&amp;= \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 1) - \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 0)\\
+&amp;= \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0)\\
+&amp;+ \mathbb{E}(Y_{i1}(0) - Y_{i1}(0)|G_i = 1)\\
+&amp;= \mathbb{E}(Y_{i1}(1) - Y_{i1}(0)| G_i = 1)\\
+&amp;+ \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0).
+\end{split}
+\]</p>
+
+</article></slide><slide class=""><hgroup><h2>Parallel trend assumption</h2></hgroup><article  id="parallel-trend-assumption-1">
+
+<ul>
+<li><p>The parallel trend assumption in the panel case is: \[
+\mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1) = \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0).
+\]</p></li>
+<li><p>This holds when: \[
+Y_{it}(1) - Y_{it}(0) \perp\!\!\!\!\perp G_i.
+\]</p></li>
+<li><p>Under this assumption, the DID parameter is the average treatment effect on treated: \[
+\tau_{DID} = \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1).
+\]</p></li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Semiparametric DID</h2></hgroup><article  id="semiparametric-did">
+
+</article></slide><slide class=""><hgroup><h2>Parallel trend assumption conditional on covariates</h2></hgroup><article  id="parallel-trend-assumption-conditional-on-covariates">
+
+<ul>
+<li>Suppose that the parallel trend assumption holds only conditional on covariate \(X_{i}\): \[
+\mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1, X_i) = \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0, X_i).
+\]</li>
+<li>How do we exploit this assumption?</li>
+<li>One way is to assume the following parametric model: \[
+Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
+\]</li>
+<li>Can we exploit this assumption without assuming any parametric model?</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Outcome regression (OR) approach</h2></hgroup><article  id="outcome-regression-or-approach">
+
+<ul>
+<li>Heckman et al. (1997).</li>
+<li>Estimate the outcome for untreated: \[
+\mu_{0t}(X_i) \equiv \mathbb{E}(Y_{it}| G_i = 0, X_i)
+\] by a kernel estimator or local polynomical estimator to get \(\hat{\mu}_{0t}(X_i)\).</li>
+<li>Then, construct DID estimator: \[
+\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} + \hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i)].
+\]</li>
+<li>This approach relies on the correct estimation of regression function \(\mu_{0t}(\cdot)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Inverse probability weight (IPW) approach</h2></hgroup><article  id="inverse-probability-weight-ipw-approach">
+
+<ul>
+<li>Abadie (2005).</li>
+<li>Let \(p(X_i) = \mathbb{P}(G_i = 1| X_i)\) is the propensity score.</li>
+<li>We have: \[
+\begin{split}
+&amp;\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\\
+&amp;= \frac{1}{p(X_i)} \mathbb{E}[G_i \cdot (Y_{i1} - Y_{i0})| X_i] - \frac{1}{1 - p(X_i)} \mathbb{E}[(1 - G_i) \cdot (Y_{i1} - Y_{i0})| X_i]\\
+&amp;= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg].
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Inverse probability weight (IPW) approach</h2></hgroup><article  id="inverse-probability-weight-ipw-approach-1">
+
+<ul>
+<li>The average treatment effect on treated under the conditional paralel trend assumption is: \[
+\begin{split}
+&amp;= \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1] \\
+&amp;= \int \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1, X_i] d\mathbb{P}(X_i|G_i = 1)\\
+&amp;= \int \{\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\}  d\mathbb{P}(X_i|G_i = 1)\\
+&amp;= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg] d\mathbb{P}(X_i|G_i = 1)\\
+&amp;= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg | X_i   \Bigg] d\mathbb{P}(X_i)
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Inverse probability weight (IPW) approach</h2></hgroup><article  id="inverse-probability-weight-ipw-approach-2">
+
+<p>\[
+\begin{split}
+&amp;= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg]\\
+&amp;= \frac{1}{\mathbb{P}(G_i = 1)} \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{1 - p(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg].
+\end{split}
+\]</p>
+
+</article></slide><slide class=""><hgroup><h2>Inverse probability weight (IPW) approach</h2></hgroup><article  id="inverse-probability-weight-ipw-approach-3">
+
+<ul>
+<li>We first estimate the propensity score \(p(\cdot)\) by a kernel or local polynomial estimator to obtain \(\hat{p}(\cdot)\).</li>
+<li>Then, we can estimate the average treatment effect on treated as: \[
+\hat{\tau}^{IPW} = \frac{1}{\overline{G}} \frac{1}{N} \sum_{i = 1}^N \Bigg[\frac{G_i - \hat{p}(X_i)}{1 - \hat{p}(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg]
+\]</li>
+<li>This relies on the correct estimation of propensity score \(p(\cdot)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Doubly-robust (DR) approach</h2></hgroup><article  id="doubly-robust-dr-approach">
+
+<ul>
+<li>Anna and Zhao (2020) combines both approaches.</li>
+<li>It considers the sample analogue of: \[
+\begin{split}
+\mathbb{E}[(w_1(G_i) - w_0(G_i, X_i)) \cdot (\Delta Y_i - \Delta \mu_0(X_i))],
+\end{split}
+\] where: \[
+w_1(G_i) = \frac{G_i}{\mathbb{E}(G_i)}, w_0(G_i, X_i) = \frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \cdot \mathbb{E}\Bigg[\frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \Bigg]^{-1},
+\] \[
+\Delta Y_i = Y_{i1} - Y_{i0}, \Delta \mu_0(X_i) = \mathbb{E}[\Delta Y_i| G_i = 0, X_i].
+\]</li>
+<li>This is efficient if either the regression function or propensity score is correctly estimated.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
+
+<ul>
+<li>Abadie, Alberto. 2005. &ldquo;Semiparametric Difference-in-Differences Estimators.&rdquo; The Review of Economic Studies 72 (1): 1–19.</li>
+<li>Sant’Anna, Pedro H. C., and Jun Zhao. 2020. &ldquo;Doubly Robust Difference-in-Differences Estimators.&rdquo; Journal of Econometrics 219 (1): 101–22.</li>
+<li>Heckman, James J., Hidehiko Ichimura, and Petra E. Todd. 1997. &ldquo;Matching As An Econometric Evaluation Estimator: Evidence from Evaluating a Job Training Programme.&rdquo; The Review of Economic Studies 64 (4): 605–54.</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>

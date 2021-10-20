@@ -1,10 +1,11 @@
 ---
-title: "Difference in Difference"
+title: "Difference in Differences"
 subtitle: "Basic Topics"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
   ioslides_presentation:
     widescreen: true
+bibliography: reference.bib
 ---
 
 ```{r setup, include=FALSE}
@@ -29,3 +30,223 @@ pre {
 }
 
 </style>
+
+# 2 x 2 design Difference in Differences (DID)
+
+## Repeated cross-section
+
+- Data are repeated cross sections.
+- $(Y_i, T_i, G_i)$, $i = 1, \cdots, N$.
+- Period: $T_i \in \{0, 1\}$.
+- Group: $G_i \in \{0, 1\}$.
+- Treatment: $D_i = T_i \cdot G_i$.
+- Potential outcomes: $Y_i(0), Y_i(1)$.
+- Observed outcome: $Y_i = D_i \cdot Y_i(1) + (1 - D_i) \cdot Y_i(0)$.
+
+## Repeated cros-section 2 x 2 DID parameter
+
+
+$$
+\begin{split}
+\tau_{DID} 
+&= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)] \\
+&- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)].
+\end{split}
+$$
+
+- We can estimate this parameter as an OLS estimator $\hat{\tau}_{DID}$ of:
+$$
+Y_i = \alpha + \beta G_i + \gamma T_i + \tau \cdot G_i \cdot T_i + \epsilon_i.
+$$
+
+## In terms of potential outcomes:
+
+$$
+\begin{split}
+\tau_{DID} 
+&= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)]\\
+&- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)]\\
+&= [\mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)]\\
+&+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)]\\
+&= \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)\\
+&+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)],
+\end{split}
+$$
+- $\tau_{DID}$ is the average treatment effect on $G_i = 1, T_i = 1$ plus the difference in the trends between two groups.
+
+## Parallel trend assumption
+
+- Assume parallel trends between two groups:
+$$
+\begin{split}
+&\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
+&= [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)].
+\end{split}
+$$
+- Then, the DID parameter is the average treatment effet on treated:
+$$
+\tau_{DID} = \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1).
+$$
+
+## Panel data
+
+- Data are panel data.
+- $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
+- Period: $t \in \{0, 1\}$.
+- Group: $G_i \in \{0, 1\}$.
+- Treatment: $D_i = t \cdot G_i$.
+- Potential outcomes: $Y_{it}(0), Y_{it}(1)$.
+- Observed outcome: $Y_{it} = D_i \cdot Y_{it}(1) + (1 - D_i) \cdot Y_{it}(0)$.
+
+## Panel 2x2 DID parameter
+
+$$
+\begin{split}
+\tau_{DID} 
+&= \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 1) - \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 0).
+\end{split}
+$$
+- We can estimate this parameter as a two-way fixed-effect estimator $\hat{\tau}_{DID}$ of:
+$$
+Y_{it} = \mu_i + \lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
+$$
+
+## In terms of potential outcomes:
+
+$$
+\begin{split}
+\tau_{DID} 
+&= \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 1) - \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 0)\\
+&= \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0)\\
+&+ \mathbb{E}(Y_{i1}(0) - Y_{i1}(0)|G_i = 1)\\
+&= \mathbb{E}(Y_{i1}(1) - Y_{i1}(0)| G_i = 1)\\
+&+ \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0).
+\end{split}
+$$
+
+## Parallel trend assumption
+
+- The parallel trend assumption in the panel case is:
+$$
+\mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1) = \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0).
+$$
+
+- This holds when:
+$$
+Y_{it}(1) - Y_{it}(0) \perp\!\!\!\!\perp G_i.
+$$
+- Under this assumption, the DID parameter is the average treatment effect on treated:
+$$
+\tau_{DID} = \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1).
+$$
+
+# Semiparametric DID
+
+## Parallel trend assumption conditional on covariates
+
+- Suppose that the parallel trend assumption holds only conditional on covariate $X_{i}$:
+$$
+\mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1, X_i) = \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0, X_i).
+$$
+- How do we exploit this assumption?
+- One way is to assume the following parametric model:
+$$
+Y_{it} = \mu_i + X_i'\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
+$$
+- Can we exploit this assumption without assuming any parametric model?
+
+## Outcome regression (OR) approach
+
+- Heckman et al. (1997).
+- Estimate the outcome for untreated:
+$$
+\mu_{0t}(X_i) \equiv \mathbb{E}(Y_{it}| G_i = 0, X_i)
+$$
+by a kernel estimator or local polynomical estimator to get $\hat{\mu}_{0t}(X_i)$.
+- Then, construct DID estimator:
+$$
+\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} + \hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i)].
+$$
+- This approach relies on the correct estimation of regression function $\mu_{0t}(\cdot)$.
+
+## Inverse probability weight (IPW) approach
+
+- Abadie (2005).
+- Let $p(X_i) = \mathbb{P}(G_i = 1| X_i)$ is the propensity score.
+- We have:
+$$
+\begin{split}
+&\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\\
+&= \frac{1}{p(X_i)} \mathbb{E}[G_i \cdot (Y_{i1} - Y_{i0})| X_i] - \frac{1}{1 - p(X_i)} \mathbb{E}[(1 - G_i) \cdot (Y_{i1} - Y_{i0})| X_i]\\
+&= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg].
+\end{split}
+$$
+
+
+## Inverse probability weight (IPW) approach
+
+- The average treatment effect on treated under the conditional paralel trend assumption is:
+$$
+\begin{split}
+&= \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1] \\
+&= \int \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1, X_i] d\mathbb{P}(X_i|G_i = 1)\\
+&= \int \{\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\}  d\mathbb{P}(X_i|G_i = 1)\\
+&= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg] d\mathbb{P}(X_i|G_i = 1)\\
+&= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg | X_i   \Bigg] d\mathbb{P}(X_i)
+\end{split}
+$$
+
+## Inverse probability weight (IPW) approach
+$$
+\begin{split}
+&= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg]\\
+&= \frac{1}{\mathbb{P}(G_i = 1)} \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{1 - p(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg].
+\end{split}
+$$
+
+
+## Inverse probability weight (IPW) approach
+
+- We first estimate the propensity score $p(\cdot)$ by a kernel or local polynomial estimator to obtain $\hat{p}(\cdot)$.
+- Then, we can estimate the average treatment effect on treated as:
+$$
+\hat{\tau}^{IPW} = \frac{1}{\overline{G}} \frac{1}{N} \sum_{i = 1}^N \Bigg[\frac{G_i - \hat{p}(X_i)}{1 - \hat{p}(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg]
+$$
+- This relies on the correct estimation of propensity score $p(\cdot)$.
+
+
+
+
+## Doubly-robust (DR) approach
+
+- Anna and Zhao (2020) combines both approaches.
+- It considers the sample analogue of:
+$$
+\begin{split}
+\mathbb{E}[(w_1(G_i) - w_0(G_i, X_i)) \cdot (\Delta Y_i - \Delta \mu_0(X_i))],
+\end{split}
+$$
+where:
+$$
+w_1(G_i) = \frac{G_i}{\mathbb{E}(G_i)}, w_0(G_i, X_i) = \frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \cdot \mathbb{E}\Bigg[\frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \Bigg]^{-1},
+$$
+$$
+\Delta Y_i = Y_{i1} - Y_{i0}, \Delta \mu_0(X_i) = \mathbb{E}[\Delta Y_i| G_i = 0, X_i].
+$$
+- This is efficient if either the regression function or propensity score is correctly estimated.
+
+
+
+## Reference
+
+- Abadie, Alberto. 2005. “Semiparametric Difference-in-Differences Estimators.” The Review of Economic Studies 72 (1): 1–19.
+- Sant’Anna, Pedro H. C., and Jun Zhao. 2020. “Doubly Robust Difference-in-Differences Estimators.” Journal of Econometrics 219 (1): 101–22.
+- Heckman, James J., Hidehiko Ichimura, and Petra E. Todd. 1997. “Matching As An Econometric Evaluation Estimator: Evidence from Evaluating a Job Training Programme.” The Review of Economic Studies 64 (4): 605–54.
+
+
+
+
+
+
