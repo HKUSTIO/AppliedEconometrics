@@ -155,6 +155,7 @@ $$
 
 ## Cash transfer's effect on the birth outcome
 
+- Amarante et al. (2016).
 - Uruguay's Plan de Atencion Nacional a la Emergencia Social (PANES).
 - A monthly cash transfer of UY$1,360 if the income score of the mother is below a certain threshold.
 - How does this affect the birth outcome such as the event of low birth weight?
@@ -193,6 +194,7 @@ result %>% modelsummary::modelsummary()
 
 ## The Effect of unemployment insurance on unemployment duration
 
+- Cart et al. (2015).
 - Job losers in Austria who have worked at least 52 weeks in the past 24 months are eligible for UI benefits.
 - The rate depends on their average daily earnings in the base year for their benefit claim.
 - The UI benefit is calculated as 55% of net daily earnings, subject to a maximum benefit level.
@@ -212,7 +214,7 @@ knitr::include_graphics("../figuretable/10_fig_2.png")
 - In this case, if the derivative of the UI benefit with respect to the base year salary changes at the kink point, then the derivative of the unemployment duration with respect to the base year salary will also change at the kink point.
 - Moreover, if there is no other variable that changes the derivative of the unemployment duration at the kink point, then the latter kink should be caused by the former kink.
 
-## A kink in the relationship between the base year earnings and the 
+## A kink in the relationship between the base year earnings and the unemployment duration
 
 
 ```{r, echo = FALSE}
@@ -351,6 +353,7 @@ result %>% modelsummary::modelsummary()
 
 ## RDD with multiple scores
 
+- Keele and Titunik (2015).
 - Geographic RDD is a special case of RDD with multiple scores.
 - There are some substantive features in the geographic RDD:
 - Compound treatments: multiple geographic borders often coincide.
@@ -391,7 +394,7 @@ $$
 - Estimation and inference are essentially the same with the sharp RDD parameters with a single score.
 
 
-## Set simulatino parameters
+## Set simulation parameters
 
 ```{r}
 set.seed(1)
@@ -508,6 +511,9 @@ result <-
   )
 ```
 
+## Reference
 
-
-
+- Amarante, Verónica, Marco Manacorda, Edward Miguel, and Andrea Vigorito. 2016. “Do Cash Transfers Improve Birth Outcomes? Evidence from Matched Vital Statistics, Program, and Social Security Data.” American Economic Journal: Economic Policy 8 (2): 1–43.
+- Card, David, David S. Lee, Zhuan Pei, and Andrea Weber. 2015. “Inference on Causal Effects in a Generalized Regression Kink Design.” Econometrica: Journal of the Econometric Society 83 (6): 2453–83.
+- Cattaneo, Matias D., Nicolas Idrobo, and Rocio Titiunik. 2021. “A Practical Introduction to Regression Discontinuity Designs: Volume II.”.
+- Keele, Luke J., and Rocío Titiunik. 2015. “Geographic Boundaries as Regression Discontinuities.” Political Analysis: An Annual Publication of the Methodology Section of the American Political Science Association 23 (1): 127–55.

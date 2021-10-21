@@ -90,7 +90,7 @@ and identify from data.
 
 ## Islamic political representation and women's education
 
-- Does the Islamic parties' control of local governments have effects on the educational attainment of young women?
+- Meyersson *2014): Does the Islamic parties' control of local governments have effects on the educational attainment of young women?
 - $i$: municipality.
 - $X_i$: Vote margin obtained by the Islamic party in the 1994 Turkish mayoral elactions, measured as the vote percentage obtained by the Islamic party minus the vote percentage obtained by its strongest secular party opponent, `iwm94`
 - $T_i$: Electoral victory of the Islamic party in 1994, equal to 1 if the Islamic party won the mayoral election and 0 otherwise, `i94`.
