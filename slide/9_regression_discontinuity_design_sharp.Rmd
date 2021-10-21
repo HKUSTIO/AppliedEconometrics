@@ -264,7 +264,7 @@ MSE(\hat{\tau}_{srd}) \equiv Bias^2(\hat{\tau}_{srd}) + Variance(\hat{\tau}_{srd
 $$
 - We can show that the bias and variance have the form:
 $$
-Bias^2(\hat{\tau}_{srd}) = h^{2(p + 1)}\mathcal{B}, Variance(\hat{\tau}_{srd}) = \frac{1}{nh} \mathcal{V},
+Bias^2(\hat{\tau}_{srd}) = h^{2(p + 1)}\mathcal{B}^2, Variance(\hat{\tau}_{srd}) = \frac{1}{nh} \mathcal{V},
 $$
 where $\mathcal{B}$ and $\mathcal{V}$ are leading bias and variance not including $n$ and $h$.
 - We estimate $MSE(\hat{\tau}_{srd})$ by estimating $\mathcal{B}$ and $\mathcal{V}$.
@@ -570,7 +570,7 @@ result %>% modelsummary::modelsummary()
 
 # Validation and Falsification Tests
 
-## 
+## Various exerceises
 
 - The continuity assumptions that gurantee the validity of the RD design are about unobservable features and as such are inherently untestable.
 - Nevertheless, the RD designs offers an array of empirical methods that can provide useful side evidence about the plausibility of its assumptions.
@@ -604,7 +604,7 @@ result %>% modelsummary::modelsummary()
 
 ## Permutation test of covariate continuity
 
-- Under the "sharp" null hypothesis that the distribution of covariates are continuous at the threshold, permuting observations around the threshold should keep the distribution of covariates approximately identical.
+- Canay and Kamat (2017): Under the "sharp" null hypothesis that the distribution of covariates are continuous at the threshold, permuting observations around the threshold should keep the distribution of covariates approximately identical.
 - The permutation test:
   1. Order observations by the score $X_i$.
   2. Pick up $q$ nearest observations in the left and in the right of the cutoff, respectively.
@@ -645,7 +645,7 @@ summary(result_permtest)
 
 ## Histogram of the score
 
-- If units do not have teh ability to precisely manipulate the value of the score that they receive, the number of treated observations just above the cutoff should be approximately similar to the number of control observations below it.
+- If units do not have the ability to precisely manipulate the value of the score that they receive, the number of treated observations just above the cutoff should be approximately similar to the number of control observations below it.
 
 ```{r, echo = FALSE, out.width = "65%"}
 knitr::include_graphics("../figuretable/9_fig_6.png")
@@ -675,7 +675,7 @@ binom.test(n$n[2], sum(n$n), 1/2)
 
 ## Density test with `rddensity::rddensity`
 
-- We can also test the continuity of the density function of running variable at the cutoff.
+- McCray (2008): We can also test the continuity of the density function of score at the cutoff.
 ```{r}
 result <- rddensity::rddensity(df$x, c = 0)
 result$test$p_jk
@@ -715,3 +715,17 @@ result %>% modelsummary::modelsummary()
 ## Sensitivity to the bandwidth choice
 
 - We should also try multiple bandwidth and check the robustness of the results.
+
+
+## Reference
+
+- Calonico, Sebastian, Matias D. Cattaneo, Max H. Farrell, and Rocío Titiunik. 2019. “Regression Discontinuity Designs Using Covariates.” The Review of Economics and Statistics 101 (3): 442–51.
+- Calonico, Sebastian, Matias D. Cattaneo, and Rocio Titiunik. 2014. “Robust Nonparametric Confidence Intervals for Regression-Discontinuity Designs.” Econometrica: Journal of the Econometric Society 82 (6): 2295–2326.
+- Canay, Ivan A., and Vishal Kamat. 2017. “Approximate Permutation Tests and Induced Order Statistics in the Regression Discontinuity Design.” The Review of Economic Studies 85 (3): 1577–1608.
+- Cattaneo, Matias D., Nicolás Idrobo, and Rocío Titiunik. 2020. A Practical Introduction to Regression Discontinuity Designs: Foundations. Cambridge University Press.
+
+
+## Reference 
+
+- McCrary, Justin. 2008. “Manipulation of the Running Variable in the Regression Discontinuity Design: A Density Test.” Journal of Econometrics 142 (2): 698–714.
+- Meyersson, Erik. 2014. “Islamic Rule and the Empowerment of the Poor and Pious.” Econometrica: Journal of the Econometric Society 82 (1): 229–69.
