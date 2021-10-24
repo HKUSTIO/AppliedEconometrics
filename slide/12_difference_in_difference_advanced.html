@@ -125,6 +125,288 @@ pre {
 
 </style>
 
+<slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Multi-period Difference in Difference</h2></hgroup><article  id="multi-period-difference-in-difference">
+
+</article></slide><slide class=""><hgroup><h2>Taxonomy</h2></hgroup><article  id="taxonomy">
+
+<ul>
+<li>Data is observed for \(T\) periods.</li>
+<li>Throughout, treatment is assumed to be irreversible.
+
+<ul>
+<li>If not? Consider the intention-to-treat effect of assigning a treatment.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Taxonomy</h2></hgroup><article  id="taxonomy-1">
+
+<ul>
+<li>\(2 \times T\):
+
+<ul>
+<li>There are one control (never-treated) and one treatment timing (eventually treated) groups.</li>
+<li>Treatment is assigned at the same timing within the treatment timing group.</li>
+</ul>
+
+<ol>
+<li>Treatment effect is homogeneous across calendar and elapsed time from treatment: This reduces to \(2 \times 2\) design.</li>
+<li>Treatment effect is heterogeneous across calendar or elapsed time from treatment: This reduces to \(2 \times 2\) design if we focus on each post-treatment period.</li>
+</ol></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Taxonomy</h2></hgroup><article  id="taxonomy-2">
+
+<ul>
+<li>\(G \times T\) design:
+
+<ul>
+<li>There are one control (never-treated) and \(G - 1\) treatment timing (eventually treated) groups.</li>
+<li>Treatment is assigned at the same timing within the treatment timing group.</li>
+<li>Treatment is assigned at different timings across treatment timing groups.</li>
+<li>Treatment effect is in general heterogeneous across timing of treatment, calender and elasped time.</li>
+<li>Nevertheless, it reduces to \(2 \times 2\) design if we focus on each post-treatment period of each timing group.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Multiple \(2 \times 2\) DID parameters and its aggregation</h2></hgroup><article  id="multiple-2-times-2-did-parameters-and-its-aggregation">
+
+<ul>
+<li>Regardless of setting, we can estimate the \(2 \times 2\) DID parameters by focusing on subsamples.</li>
+<li>A remaining question is how to aggregate these parameters.</li>
+<li>The literature has used a two-way fixed estimator in the multi-period DID setting, such as: \[
+y_{it} = \mu_i + \lambda_t + D_{it} \beta + \epsilon_{it}.
+\]</li>
+<li>The two-way fixed effect estimator aggregates underlying \(2 \times 2\) DID parameters with specific weights.</li>
+<li>Goodman-Bacon (2021) showed that some of the weights could be negative when there were multiple treatment timing groups and treatment effects were heterogeneous over time.</li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>\(2 \times T\) DID</h2></hgroup><article  id="times-t-did">
+
+</article></slide><slide class=""><hgroup><h2>Setting</h2></hgroup><article  id="setting">
+
+<ul>
+<li>\((Y_{it}, G_{it})\), \(i = 1, \cdots, N\).</li>
+<li>Period: \(t \in \{1, T\}\).</li>
+<li>Group: \(G_i \in \{0, 1\}\).</li>
+<li>Treatment: \(D_{it} = G_i \cdot 1\{t \ge q\}\), that is, teated in period \(q\).</li>
+<li>Potential outcomes: \(Y_{it}(0), Y_{it}(1)\).</li>
+<li>Observed outcome: \(Y_{it} = D_{it} \cdot Y_{it}(1) + (1 - D_{it}) \cdot Y_{it}(0)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Estimand</h2></hgroup><article  id="estimand">
+
+<ul>
+<li>The individual treatment effect: \[
+Y_{it}(1) - Y_{it}(0)$.
+\]</li>
+<li>The average treatment effect on treated: \[
+\tau_t = \mathbb{E}[Y_{it}(1) - Y_{it}(0)|G_i = 1], t = q, q+ 1, \cdots, T.
+\]</li>
+<li>In general, \(\tau_t\) differs by \(t\).</li>
+<li>With randomization approach, the estimand is: \[
+\tau_t = \frac{1}{N_1} \sum_{i: G_i = 1} [Y_{it}(1) - Y_{it}(0)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>No anticipation assumption</h2></hgroup><article  id="no-anticipation-assumption">
+
+<ul>
+<li><strong>Assumption: No anticipation</strong>:
+
+<ul>
+<li>For \(t &lt; q\): \[
+\mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i = 1].
+\]</li>
+</ul></li>
+<li>The average treatment effect on treated is zero prior to the treatment.</li>
+<li>This can be relaxed to \(t &lt; q - 1\).</li>
+<li>Then, the control is constructed by discarding \(q - 1\) data.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Common trend assumption</h2></hgroup><article  id="common-trend-assumption">
+
+<ul>
+<li><strong>Assumption: Common trend</strong>:
+
+<ul>
+<li>For \(t = 1, \cdots, T\): \[
+\mathbb{E}[Y_{it}(0) - Y_{i0}(0)| G_i] = \mathbb{E}[Y_{it}(0) - Y_{i0}(0)] \equiv \theta_t.
+\]</li>
+</ul></li>
+<li>The average trend in the control state, in every period relative to the initial period, does not depend on treatment status.</li>
+<li>This is equivalent to assume for \(t = 2, \cdots, T\): \[
+\mathbb{E}[Y_{it}(0) - Y_{i, t - 1}(0)| G_i] = \mathbb{E}[Y_{it}(0) - Y_{i, t - 1}(0)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observed outcome</h2></hgroup><article  id="observed-outcome">
+
+<ul>
+<li>The obsereved outcome is: \[
+Y_{it} = Y_{i1}(0) + [Y_{it}(0) - Y_{i1}(0)] + G_i \cdot [Y_{it}(1) - Y_{it}(0)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Conditional expectation</h2></hgroup><article  id="conditional-expectation">
+
+<ul>
+<li>Under the aforementioned assumptions, the conditional expectation on \(G_i\) is: \[
+\begin{split}
+&amp;\mathbb{E}[Y_{it}| G_i] \\
+&amp;= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i] + G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
+&amp;= \lambda + \xi \cdot G_i + \theta_t + G_i \cdot \tau_t\\
+&amp;= \lambda + \xi \cdot G_i + \sum_{\tau = 1}^T \theta_t f_{\tau, t} + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t},
+\end{split}
+\] where \(f_{\tau, t} = 1\{\tau = t\}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Pooled OLS estimator</h2></hgroup><article  id="pooled-ols-estimator">
+
+<ul>
+<li>Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function: \[
+Y_{it} = \lambda + \xi \cdot G_i + \sum_{\tau = 1}^T \theta_t f_{\tau, t} + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t} + \epsilon_{it}.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Two-way fixed effect estimator</h2></hgroup><article  id="two-way-fixed-effect-estimator">
+
+<ul>
+<li>The pooled OLS estimator \(\hat{\tau}^{OLS}_t\) is equivalent to the two-way fixed effect estimator \(\hat{\tau}_t^{TWFE}\) of the following regression function: \[
+Y_{it} = \mu_i + \lambda_t + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t} + \epsilon_{it}.
+\]</li>
+<li>This uses Theorem 3.1 of Wooldridge (2021).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Separate DID estimator</h2></hgroup><article  id="separate-did-estimator">
+
+<ul>
+<li>We can also construct the equivalent estimator of \(\tau_t\) by separately estimating \(\tau_t\) for each post-treatment period: \[
+\Delta Y_{it} = Y_{it} - \frac{1}{q - 1} \sum_{t = 1}^{q - 1} Y_{it} = Y_{it} - \overline{Y}_{i}^{PRE},
+\] \[
+\hat{\tau}_t^{DID} = \frac{1}{N_1} \sum_{i = 1}^N G_i \cdot \Delta Y_{it} - \frac{1}{N_0} \sum_{i = 1}^N (1 - G_i) \cdot \Delta Y_{it}.
+\]</li>
+<li>\(\hat{\tau}_t^{OLS}\), \(\hat{\tau}_t^{TWFE}\), and \(\hat{\tau}_t^{DID}\) are equivalent.</li>
+<li>They just differ in the estimation procedure.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Inference</h2></hgroup><article  id="inference">
+
+<ol>
+<li>Cluster the standard error at \(i\) when the number of clusters \(N\) is large.</li>
+<li>Use block bootstrap, in which data are resampled at the \(i\) level if the number of clusters \(n\) is not large.</li>
+<li>If testing the sharp null hypothesis of \(\tau_t = 0\), then a randomization test reassigning treatment status can be used, even if the number of treated unit is 1.</li>
+</ol>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>\(G \times T\) DID</h2></hgroup><article  id="g-times-t-did">
+
+</article></slide><slide class=""><hgroup><h2>Setting</h2></hgroup><article  id="setting-1">
+
+<ul>
+<li>\((Y_{it}, G_{it})\), \(i = 1, \cdots, N\).</li>
+<li>Period: \(t \in \{1, T\}\).</li>
+<li>Group: \(G_i \in \{q, \cdots, T, \infty\}\).</li>
+<li>Treatment: \(D_{it} = G_i \cdot 1\{t \ge G_i\}\), that is, units in group \(G_i\) is treated in period \(G_i\).</li>
+<li>Potential outcomes: \(Y_{it}(r)\) the potential outcome in period \(t\) if it received treatment in period \(r\).</li>
+<li>Observed outcome: \(Y_{it} = D_{it} \cdot Y_{it}(G_i) + (1 - D_{it}) \cdot Y_{it}(\infty)\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Potential outcome when untreated and never-treated</h2></hgroup><article  id="potential-outcome-when-untreated-and-never-treated">
+
+<ul>
+<li>Potential outcome when untreated and never-treated is conceptually different, but are the same under the no-anticipation assumption.</li>
+<li>To simplify the notation, we use \(Y_{it}(\infty)\) as the control.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Estimand</h2></hgroup><article  id="estimand-1">
+
+<ul>
+<li>The individual treatment effect: \[
+Y_{it}(r) - Y_{it}(\infty), r = q, \cdots, T.
+\]</li>
+<li>The average treatment effect on treated in period \(r\): \[
+\tau_t(r) = \mathbb{E}[Y_{it}(r) - Y_{it}(\infty) | G_i = r].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>No-anticipation assumption</h2></hgroup><article  id="no-anticipation-assumption-1">
+
+<ul>
+<li><strong>Assumption: No anticipation</strong>
+
+<ul>
+<li>For treatment timing groups \(r = q, q + 1, \cdots, T\): \[
+\mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i] = 0,
+\] for \(t &lt; r\).</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Common trend assumption</h2></hgroup><article  id="common-trend-assumption-1">
+
+<ul>
+<li><strong>Assumption: Common trend</strong>
+
+<ul>
+<li>For \(t = 2, \cdots, T\): \[
+\mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty) | G_i] = \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)] = \theta_t.
+\]</li>
+</ul></li>
+<li>This is equivalent to: \[
+\mathbb{E}[Y_{it}(\infty) - Y_{i, t - 1}(\infty) | G_i] = \mathbb{E}[Y_{it}(\infty) - Y_{i, t - 1}(\infty)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observed outcome</h2></hgroup><article  id="observed-outcome-1">
+
+<ul>
+<li>Let \(g_{i, r} = 1\{G_i = r\}\).</li>
+<li>The observed outcome is: \[
+Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot [Y_{it}(r) - Y_{it}(\infty)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Conditional expectation</h2></hgroup><article  id="conditional-expectation-1">
+
+<ul>
+<li>Under the aforementioned assumptions, the conditional expectation on the treatment timing group is: \[
+\begin{split}
+&amp;\mathbb{E}[Y_{it} | G_i]\\
+&amp;= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i]\\
+&amp;+ \sum_{r = q}^{T} g_{i, r} \cdot \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i]\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{\tau = 2}^T f_{\tau, t} \theta_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r).
+\end{split}
+\]</li>
+<li>\(\tau_t(r)\) is identified for \(t \ge r\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Pooled OLS estimator</h2></hgroup><article  id="pooled-ols-estimator-1">
+
+<ul>
+<li>Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function: \[
+Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{\tau = 2}^T f_{\tau, t} \theta_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r) + \epsilon_{it}.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Two-way fixed effect estimator</h2></hgroup><article  id="two-way-fixed-effect-estimator-1">
+
+<ul>
+<li>The pooled OLS estimator \(\hat{\tau}^{OLS}_t\) is equivalent to the two-way fixed effect estimator \(\hat{\tau}_t^{TWFE}\) of the following regression function: \[
+Y_{it} = \mu_i + \lambda_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r) + \epsilon_{it}.
+\]</li>
+<li>This uses Theorem 3.1 of Wooldridge (2021).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Separate DID estimator</h2></hgroup><article  id="separate-did-estimator-1">
+
+<ul>
+<li>We can also construct the equivalent estimator of \(\tau_t(r)\) by separately estimating \(\tau_t(r)\) for each post-treatment period of each treatment timing group: \[
+\Delta Y_{it}(r) = Y_{it} - \frac{1}{r - 1} \sum_{t = 1}^{r - 1} Y_{it} = Y_{it} - \overline{Y}_{i}^{PRE},
+\] \[
+\hat{\tau}_t^{DID}(r) = \frac{1}{N_r} \sum_{i = 1}^N g_{i, r} \cdot \Delta Y_{it}(r) - \frac{1}{N_0} \sum_{i = 1}^N g_{i, \infty} \cdot \Delta Y_{it}(r).
+\]</li>
+<li>\(\hat{\tau}_t^{OLS}(r)\), \(\hat{\tau}_t^{TWFE}(r)\), and \(\hat{\tau}_t^{DID}(r)\) are equivalent.</li>
+<li>They just differ in the estimation procedure.</li>
+</ul></article></slide>
+
 
   <slide class="backdrop"></slide>
 

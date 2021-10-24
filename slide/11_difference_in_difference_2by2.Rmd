@@ -96,9 +96,9 @@ $$
 - $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
 - Period: $t \in \{0, 1\}$.
 - Group: $G_i \in \{0, 1\}$.
-- Treatment: $D_i = t \cdot G_i$.
+- Treatment: $D_{it} = t \cdot G_i$.
 - Potential outcomes: $Y_{it}(0), Y_{it}(1)$.
-- Observed outcome: $Y_{it} = D_i \cdot Y_{it}(1) + (1 - D_i) \cdot Y_{it}(0)$.
+- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}(1) + (1 - D_{it}) \cdot Y_{it}(0)$.
 
 ## Panel 2x2 DID parameter
 
