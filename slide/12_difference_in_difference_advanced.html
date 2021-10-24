@@ -255,16 +255,16 @@ Y_{it} = Y_{i1}(0) + [Y_{it}(0) - Y_{i1}(0)] + G_i \cdot [Y_{it}(1) - Y_{it}(0)]
 &amp;\mathbb{E}[Y_{it}| G_i] \\
 &amp;= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i] + G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
 &amp;= \lambda + \xi \cdot G_i + \theta_t + G_i \cdot \tau_t\\
-&amp;= \lambda + \xi \cdot G_i + \sum_{\tau = 1}^T \theta_t f_{\tau, t} + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t},
+&amp;= \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_t f_{s, t} + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t},
 \end{split}
-\] where \(f_{\tau, t} = 1\{\tau = t\}\).</li>
+\] where \(f_{s, t} = 1\{s = t\}\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Pooled OLS estimator</h2></hgroup><article  id="pooled-ols-estimator">
 
 <ul>
 <li>Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function: \[
-Y_{it} = \lambda + \xi \cdot G_i + \sum_{\tau = 1}^T \theta_t f_{\tau, t} + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t} + \epsilon_{it}.
+Y_{it} = \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_t f_{s, t} + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t} + \epsilon_{it}.
 \]</li>
 </ul>
 
@@ -272,7 +272,7 @@ Y_{it} = \lambda + \xi \cdot G_i + \sum_{\tau = 1}^T \theta_t f_{\tau, t} + \sum
 
 <ul>
 <li>The pooled OLS estimator \(\hat{\tau}^{OLS}_t\) is equivalent to the two-way fixed effect estimator \(\hat{\tau}_t^{TWFE}\) of the following regression function: \[
-Y_{it} = \mu_i + \lambda_t + \sum_{\tau = q}^{T} \tau_t G_i \cdot f_{\tau, t} + \epsilon_{it}.
+Y_{it} = \mu_i + \lambda_t + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t} + \epsilon_{it}.
 \]</li>
 <li>This uses Theorem 3.1 of Wooldridge (2021).</li>
 </ul>
@@ -372,7 +372,7 @@ Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} g
 &amp;\mathbb{E}[Y_{it} | G_i]\\
 &amp;= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i]\\
 &amp;+ \sum_{r = q}^{T} g_{i, r} \cdot \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i]\\
-&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{\tau = 2}^T f_{\tau, t} \theta_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r).
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r).
 \end{split}
 \]</li>
 <li>\(\tau_t(r)\) is identified for \(t \ge r\).</li>
@@ -382,7 +382,7 @@ Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} g
 
 <ul>
 <li>Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function: \[
-Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{\tau = 2}^T f_{\tau, t} \theta_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r) + \epsilon_{it}.
+Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r) + \epsilon_{it}.
 \]</li>
 </ul>
 
@@ -390,7 +390,7 @@ Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{\tau = 2}^T f_{\t
 
 <ul>
 <li>The pooled OLS estimator \(\hat{\tau}^{OLS}_t\) is equivalent to the two-way fixed effect estimator \(\hat{\tau}_t^{TWFE}\) of the following regression function: \[
-Y_{it} = \mu_i + \lambda_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau_t(r) + \epsilon_{it}.
+Y_{it} = \mu_i + \lambda_t + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r) + \epsilon_{it}.
 \]</li>
 <li>This uses Theorem 3.1 of Wooldridge (2021).</li>
 </ul>
@@ -405,6 +405,57 @@ Y_{it} = \mu_i + \lambda_t + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot \tau
 \]</li>
 <li>\(\hat{\tau}_t^{OLS}(r)\), \(\hat{\tau}_t^{TWFE}(r)\), and \(\hat{\tau}_t^{DID}(r)\) are equivalent.</li>
 <li>They just differ in the estimation procedure.</li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Aggregation</h2></hgroup><article  id="aggregation">
+
+</article></slide><slide class=""><hgroup><h2>Aggregated estimand</h2></hgroup><article  id="aggregated-estimand">
+
+<ul>
+<li>The simple average treatment effect on treated: \[
+\overline{\tau} \equiv \frac{1}{(T - q + 1)(T - q + 2)/2} \sum_{r = q}^T \sum_{t = r}^T \tau_t(r).
+\]</li>
+<li>The simple average treatment effect on treatment timing group: \[
+\overline{\tau}_r \equiv \frac{1}{T - r + 1} \sum_{t = r}^T \tau_t(r).
+\]</li>
+<li>Because they are linear in \(\tau_t(r)\), constructing the estimators and their standard errors from the pooled OLS estimators \(\hat{\tau}_t(r)^{OLS}\) is straightforward.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Aggregate estimand</h2></hgroup><article  id="aggregate-estimand">
+
+<ul>
+<li>One can also directly impose restriction on the regression function.</li>
+<li>Impose homogeneity within treatment timng group, \(\tau_t(r) = \tau(r)\): \[
+\begin{split}
+&amp;\mathbb{E}[Y_{it} | G_i]\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(r)\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T g_{i, r} \cdot 1\{t \ge r\} \cdot \tau(r).
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Aggregated estimand</h2></hgroup><article  id="aggregated-estimand-1">
+
+<ul>
+<li>Impose homogeneity within calendar date, \(\tau_t(r) = \tau_t\): \[
+\begin{split}
+&amp;\mathbb{E}[Y_{it} | G_i]\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{s = 2}^T 1\{t \ge G_i\} \cdot f_{s, t} \cdot \tau_s
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Aggreated estimand</h2></hgroup><article  id="aggreated-estimand">
+
+<ul>
+<li>Impose homogeneity within elasped time (treatment intensity), \(\tau_t(r) = \tau(t - r + 1)\): \[
+\begin{split}
+&amp;\mathbb{E}[Y_{it} | G_i]\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(t - r + 1)\\
+&amp;= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{s = 0}^{T - q + 1} 1\{t - G_i = s\} \cdot \tau(s).
+\end{split}
+\]</li>
 </ul></article></slide>
 
 
