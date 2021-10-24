@@ -139,7 +139,7 @@ $$
 &\mathbb{E}[Y_{it}| G_i] \\
 &= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i] + G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
 &= \lambda + \xi \cdot G_i + \theta_t + G_i \cdot \tau_t\\
-&= \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_t f_{s, t} + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t},
+&= \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_s f_{s, t} + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \tau_s,
 \end{split}
 $$
 where $f_{s, t} = 1\{s = t\}$.
@@ -148,14 +148,14 @@ where $f_{s, t} = 1\{s = t\}$.
 
 - Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function:
 $$
-Y_{it} = \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_t f_{s, t} + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t} + \epsilon_{it}.
+Y_{it} = \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_s f_{s, t} + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \tau_s + \epsilon_{it}.
 $$
 
 ## Two-way fixed effect estimator
 
 - The pooled OLS estimator $\hat{\tau}^{OLS}_t$ is equivalent to the two-way fixed effect estimator $\hat{\tau}_t^{TWFE}$ of the following regression function:
 $$
-Y_{it} = \mu_i + \lambda_t + \sum_{s = q}^{T} \tau_t G_i \cdot f_{s, t} + \epsilon_{it}.
+Y_{it} = \mu_i + \lambda_t + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \tau_s + \epsilon_{it}.
 $$
 - This uses Theorem 3.1 of Wooldridge (2021).
 
@@ -178,6 +178,49 @@ $$
 2. Use block bootstrap, in which data are resampled at the $i$ level if the number of clusters $n$ is not large.
 3. If testing the sharp null hypothesis of $\tau_t = 0$, then a randomization test reassigning treatment status can be used, even if the number of treated unit is 1.
 
+## Incorporating covariates
+
+- __Assumption: Linear in parameters__
+  - For covariates $x$, which many include any functions of underlying control variables,
+  $$
+  \mathbb{E}[Y_{i1}(0)|G_i, x] = \eta + \lambda \cdot G_i + \Delta x' \kappa + G_i \cdot \Delta x' \zeta,
+  $$
+  $$
+  \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i, x] = \theta_t + \Delta x' \pi_t, t = 2, \cdots, T,
+  $$
+  $$
+  \tau_t(x) = \tau_t + \Delta x' \rho_t, t = q, \cdots, T,
+  $$
+  where
+  $$
+  \Delta x \equiv x - \mathbb{E}[x| G_i] = x - \mu_1.
+  $$
+- By centering $x$W around $\mu_1$, forcing the intercept of $\tau_t(x)$  to be the estimand $\tau_t$. 
+
+
+## Conditional assumptions
+
+- __Assumption: Conditional no anticipation__
+  $$
+  \mathbb{E}[Y_{it}(1) - Y_{it}(0)|G_i = 1, x] = 0, t < q. 
+  $$
+- __Assumption: Conditional common trends__
+  $$
+  \mathbb{E}[Y_{it}(0) - Y_{i1}(0)|G_i, x] = \mathbb{E}[Y_{it}(0) - Y_{i1}(0)|x] \equiv \theta_t(x), t = 2, \cdots, T. 
+  $$
+
+## Regression function
+
+- Under the aforementioned assumptions, the conditional expectation on $G_i$ is:
+$$
+\begin{split}
+&\mathbb{E}[Y_{it}| G_i, x] \\
+&= \eta + \lambda \cdot G_i + \Delta x' \kappa + G_i \cdot \Delta x' \zeta + \sum_{s = 1}^T f_{s, t} \cdot [\theta_s + \Delta x' \pi_s]\\
+&+ \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot [\tau_s + \Delta x' \rho_s],
+\end{split}
+$$
+- This can be estiamted by replacing $\mu_1$ with the sample average.
+- If we drop linearity, we need to use the semiparametric DID methods.
 
 # $G \times T$ DID
 
@@ -247,7 +290,7 @@ $$
 &\mathbb{E}[Y_{it} | G_i]\\
 &= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i]\\
 &+ \sum_{r = q}^{T} g_{i, r} \cdot \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i]\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r).
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r).
 \end{split}
 $$
 - $\tau_t(r)$ is identified for $t \ge r$.
@@ -257,7 +300,7 @@ $$
 
 - Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function:
 $$
-Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r) + \epsilon_{it}.
+Y_{it} = \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r) + \epsilon_{it}.
 $$
 
 ## Two-way fixed effect estimator
@@ -281,6 +324,45 @@ $$
 - $\hat{\tau}_t^{OLS}(r)$, $\hat{\tau}_t^{TWFE}(r)$, and $\hat{\tau}_t^{DID}(r)$ are equivalent.
 - They just differ in the estimation procedure.
 
+## Incorporating covariates
+
+- __Assumption: Linear in parameters__
+  $$
+  \mathbb{E}[Y_{i1}(\infty)|G_i, x] = \eta + \sum_{r = q}^T g_{i, r} \cdot \lambda_r + x' \kappa + \sum_{r = q}^T g_{i, r} \cdot x' \xi_r,
+  $$
+  $$
+  \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)|x] = \theta_t + x' \pi_t, t = 2, \cdots, T,
+  $$
+  $$
+  \tau_t(r, x) = \tau_t(r) + \Delta x(r)' \rho_t(r), r = q, \cdots, T, t = r, \cdots, T,
+  $$
+  where:
+  $$
+  \Delta x(r) \equiv x - \mathbb{E}[x|G_i = r] = x - \mu(r), r = q, \cdots, T.
+  $$
+- Centering $x$ around $\mu(r)$ forces the intercept of $\tau_t(r, x)$ to be the estimand $\tau_t(r)$.
+
+## Conditional assumptions
+
+- __Assumption: Conditional no anticipation__
+  $$
+  \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i = r, x] = 0, t < r, r = q, \cdots, T.
+  $$
+- __Assumption: Conditional common trends__
+  $$
+  \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i, x] = \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| x] = \theta_t(x), t = 2, \cdots, T.
+  $$
+
+## Regression funciton
+
+- Therefore, the parameters can be estimated by the pooled OLS estimator of the following regression function:
+$$
+\begin{split}
+Y_{it} &= \eta + \sum_{r = q}^T g_{i, r} \cdot \lambda_r + x' \kappa + \sum_{r = q}^T g_{i, r} \cdot x' \xi_r\\
+&+ \sum_{s = 2}^T f_{s, t} [\theta_s + x' \pi_s] + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot [\tau_s(r) + \Delta x(r)' \rho_s(r)] + \epsilon_{it}.
+\end{split}
+$$
+
 
 # Aggregation
 
@@ -303,8 +385,8 @@ $$
 $$
 \begin{split}
 &\mathbb{E}[Y_{it} | G_i]\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(r)\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T g_{i, r} \cdot 1\{t \ge r\} \cdot \tau(r).
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(r)\\
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^T g_{i, r} \cdot 1\{t \ge r\} \cdot \tau(r).
 \end{split}
 $$
 
@@ -314,8 +396,8 @@ $$
 $$
 \begin{split}
 &\mathbb{E}[Y_{it} | G_i]\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{s = 2}^T 1\{t \ge G_i\} \cdot f_{s, t} \cdot \tau_s
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s\\
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{s = 2}^T 1\{t \ge G_i\} \cdot f_{s, t} \cdot \tau_s
 \end{split}
 $$
 
@@ -326,20 +408,40 @@ $$
 $$
 \begin{split}
 &\mathbb{E}[Y_{it} | G_i]\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(t - r + 1)\\
-&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_t + \sum_{s = 0}^{T - q + 1} 1\{t - G_i = s\} \cdot \tau(s).
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^T \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau(t - r + 1)\\
+&= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{s = 0}^{T - q + 1} 1\{t - G_i = s\} \cdot \tau(s).
 \end{split}
 $$
+# Testing pre-trend
+
+## $2 \times T$ DID
+
+- We can estimate the following expanded regression function:
+$$
+Y_{it} = \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_s f_{s, t} + \sum_{s = 2}^{q - 1} G_i \cdot f_{s, t} \cdot \omega_s + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \delta_s,
+$$
+- Then, test the null hypothesis:
+$$
+H_0: \omega_s = 0, s = 2, \cdots, q - 1.
+$$
+- This null hypothesis can be violated either because No anticipation or Common trend assumption is violated.
+- Note that the estimates of $\delta_s$ are NOT interpreted as the average treatment effect on treated, because this equation does not impose No anticipation and Common trend assumption.
+
+## $G \times T$ DID
 
 
-
-
-
-
-
-
-
-
+- We can estimate the following expanded regression function:
+$$
+\begin{split}
+Y_{it} &= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s\\
+&+ \sum_{r = q}^{T} \sum_{s = 2}^{r - 1} g_{i, r} \cdot f_{s, t} \cdot \omega_s(r) + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \delta_s(r) + \epsilon_{it}.
+\end{split}
+$$
+- Then, test the null hypothesis:
+$$
+H_0: \omega_s(r) = 0, s = 2, \cdots, q - 1, r = q, \cdots, T.
+$$
+- This null hypothesis can be violated either because No anticipation or Common trend assumption is violated.
 
 
 
