@@ -402,7 +402,7 @@ $$
 $$
 
 
-## Aggreated estimand
+## Aggregated estimand
 
 - Impose homogeneity within elasped time (treatment intensity), $\tau_t(r) = \tau(t - r + 1)$:
 $$
@@ -412,6 +412,7 @@ $$
 &= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{s = 0}^{T - q + 1} 1\{t - G_i = s\} \cdot \tau(s).
 \end{split}
 $$
+
 # Testing pre-trend
 
 ## $2 \times T$ DID
