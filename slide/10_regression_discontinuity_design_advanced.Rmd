@@ -128,10 +128,14 @@ $$
 $$
 \begin{split}
 &\mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c\}\\
-&= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c, D_i(1) > D_i(0)\} \mathbb{P}[D_i(1) > D_i(0)| X_i = c]\\
+&= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c, D_i(1) > D_i(0)\}\\
+&\times \mathbb{P}[D_i(1) > D_i(0)| X_i = c]\\
 &= \mathbb{E}[Y_i(1) - Y_i(0)| X_i = c, D_i(1) > D_i(0)] \mathbb{E}[D_i(1) - D_i(0)| X_i = c].
 \end{split}
 $$
+
+## LATE
+
 - Therefore, under the first stage assumption, we have:
 $$
 \begin{split}
@@ -342,7 +346,7 @@ rdrobust::rdplot(y = df$y, x = df$v, c = 0, binselect = "espr", x.label = "v", y
 ```
 
 ## `rdrobust::rdrobust` does not accept a sharp RKD with a continuous treatment
-- The following in the inference for $\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}$.
+- The following is the inference for $\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}$.
 - Dividing by $\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v) = 1 - 2 = -1$ gives roughly an estimate of 2.
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$v, c = 0, deriv = 1, kernel = "triangular", bwselect = "mserd", all = "true")

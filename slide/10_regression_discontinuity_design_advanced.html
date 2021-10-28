@@ -267,10 +267,16 @@ D_i^{obs} = T_i \cdot D_i(1) + (1 - T_i) \cdot D_i(0).
 <li>Under the local monotonicity assumption, we can show: \[
 \begin{split}
 &amp;\mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c\}\\
-&amp;= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c, D_i(1) &gt; D_i(0)\} \mathbb{P}[D_i(1) &gt; D_i(0)| X_i = c]\\
+&amp;= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i(1) - Y_i(0)]| X_i = c, D_i(1) &gt; D_i(0)\}\\
+&amp;\times \mathbb{P}[D_i(1) &gt; D_i(0)| X_i = c]\\
 &amp;= \mathbb{E}[Y_i(1) - Y_i(0)| X_i = c, D_i(1) &gt; D_i(0)] \mathbb{E}[D_i(1) - D_i(0)| X_i = c].
 \end{split}
 \]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>LATE</h2></hgroup><article  id="late-1">
+
+<ul>
 <li>Therefore, under the first stage assumption, we have: \[
 \begin{split}
 \tau_{frd} 
@@ -963,7 +969,7 @@ compute_b &lt;-
 </article></slide><slide class=""><hgroup><h2><code>rdrobust::rdrobust</code> does not accept a sharp RKD with a continuous treatment</h2></hgroup><article  id="rdrobustrdrobust-does-not-accept-a-sharp-rkd-with-a-continuous-treatment">
 
 <ul>
-<li>The following in the inference for \(\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}\).</li>
+<li>The following is the inference for \(\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}\).</li>
 <li>Dividing by \(\lim_{v \downarrow 0} b&#39;(v) - \lim_{v \uparrow 0} b&#39;(v) = 1 - 2 = -1\) gives roughly an estimate of 2.</li>
 </ul>
 
@@ -1281,7 +1287,7 @@ order.regression
 <li>Estimation and inference are essentially the same with the sharp RDD parameters with a single score.</li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Set simulatino parameters</h2></hgroup><article  id="set-simulatino-parameters">
+</article></slide><slide class=""><hgroup><h2>Set simulation parameters</h2></hgroup><article  id="set-simulation-parameters-1">
 
 <pre class = 'prettyprint lang-r'>set.seed(1)
 N &lt;- 10000
