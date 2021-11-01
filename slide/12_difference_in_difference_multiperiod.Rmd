@@ -445,6 +445,57 @@ $$
 - This null hypothesis can be violated either because No anticipation or Common trend assumption is violated.
 
 
+# Simulation
+
+## Set parameters
+
+```{r}
+set.seed(1)
+N_g <- 1000
+T <- 3
+G <- T
+N <- G * N_g
+tau <- 
+  tidyr::expand_grid(
+    t = 1:T,
+    g = 1:G
+  ) %>%
+  dplyr::mutate(
+    tau = 1:length(t)
+  )
+df <-
+  tidyr::expand_grid(
+    t = 1:T,
+    g = 1:G,
+    i = 1:N
+  ) %>%
+  dplyr::left_join(
+    tau,
+    by = c("g", "t")
+  ) %>%
+  dplyr::mutate(
+    y_0 = rnorm(length(t)),
+    y_1 = tau + rnorm(length(t))
+  ) %>%
+  dplyr::mutate(
+    d = (g > 1) * (t >= g),
+    y = y_1 * d + y_0 * (1 - d)
+  )
+```
+
+## Pooled OLS
+
+```{r}
+model_ols <-
+  lm(
+    data = df,
+    formula = y ~ as.factor(g) + as.factor(t) + (g == 2):(t == 2) + (g == 2):(t == 3) + (g == 3):(t == 3)
+  )
+modelsummary::modelsummary(model_ols)
+```
+
+
+
 
 
 
