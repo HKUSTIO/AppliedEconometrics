@@ -1,0 +1,24 @@
+---
+title: "Difference in Differences: Multi-period Design"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1. Replicate simulation of `12_difference_in_difference_multiperiod.html`.
+
+1. Critically read Dobkin, Carlos, Amy Finkelstein, Raymond Kluender, and Matthew J. Notowidigdo. 2018. “The Economic Consequences of Hospital Admissions.” The American Economic Review 102 (2): 308–52.
+  a. List up the causal claims made in the paper as many as possible.
+  a. For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
+  a. For each of the causal inferences, explain the assumptions needed to validate the methods.
+  a. Describe how each of the assumptions are justified (or not justified) in the paper.
+  
