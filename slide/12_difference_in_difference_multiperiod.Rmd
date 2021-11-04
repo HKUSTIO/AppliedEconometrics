@@ -1,5 +1,5 @@
 ---
-title: "Difference in Difference"
+title: "Difference in Differences"
 subtitle: "Multi-period Design"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
