@@ -85,7 +85,7 @@ $$
 &= [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)].
 \end{split}
 $$
-- Then, the DID parameter is the average treatment effet on treated:
+- Then, the DID parameter is the average treatment effect on treated:
 $$
 \tau_{DID} = \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1).
 $$
@@ -167,7 +167,7 @@ $$
 by a kernel estimator or local polynomical estimator to get $\hat{\mu}_{0t}(X_i)$.
 - Then, construct DID estimator:
 $$
-\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} + \hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i)].
+\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} - \hat{\mu}_{01}(X_i) + \hat{\mu}_{00}(X_i)].
 $$
 - This approach relies on the correct estimation of regression function $\mu_{0t}(\cdot)$.
 
@@ -254,10 +254,10 @@ p(X_i) = \frac{exp(g(X_i))}{1 + \exp(g(X_i))}
 $$
 with:
 $$
-f(X_i) = - X_i + X_i^2,
+f(X_i) = X_i,
 $$
 $$
-g(X_i) = X_i - X_i^2.
+g(X_i) = X_i.
 $$
 
 ## Set parameters
