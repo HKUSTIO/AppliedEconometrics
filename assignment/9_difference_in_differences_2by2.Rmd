@@ -16,7 +16,9 @@ Write the solution in Rmd with html output. Submit both the Rmd and html files.
 
 1. Replicate simulation of `11_difference_in_difference_2by2.html`.
 
-1. Critically read Card, David, and Alan B. Krueger. 1994. “Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania.” The American Economic Review 84 (4): 772–93.
+1. Critically read one of :
+- Card, David, and Alan B. Krueger. 1994. “Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania.” The American Economic Review 84 (4): 772–93.
+- Meer, Jonathan, and Jeremy West. 2016. “Effects of the Minimum Wage on Employment Dynamics.” The Journal of Human Resources 51 (2): 500–522.
   a. List up the causal claims made in the paper as many as possible.
   a. For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
   a. For each of the causal inferences, explain the assumptions needed to validate the methods.
