@@ -318,8 +318,9 @@ Y_{it} = Y_{i1}(0) + [Y_{it}(0) - Y_{i1}(0)] + G_i \cdot [Y_{it}(1) - Y_{it}(0)]
 <li>Under the aforementioned assumptions, the conditional expectation on \(G_i\) is: \[
 \begin{split}
 &amp;\mathbb{E}[Y_{it}| G_i] \\
-&amp;= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i] + G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
-&amp;= \lambda + \xi \cdot G_i + \theta_t + G_i \cdot \tau_t\\
+&amp;= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i]\\
+&amp;+ 1\{t \ge q\} \cdot G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
+&amp;= \lambda + \xi \cdot G_i + \theta_t + 1\{t \ge q\} \cdot G_i \cdot \tau_t\\
 &amp;= \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_s f_{s, t} + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \tau_s,
 \end{split}
 \] where \(f_{s, t} = 1\{s = t\}\).</li>

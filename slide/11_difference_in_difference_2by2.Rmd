@@ -167,7 +167,7 @@ $$
 by a kernel estimator or local polynomical estimator to get $\hat{\mu}_{0t}(X_i)$.
 - Then, construct DID estimator:
 $$
-\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} + \hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i)].
+\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} - \hat{\mu}_{01}(X_i) + \hat{\mu}_{00}(X_i)].
 $$
 - This approach relies on the correct estimation of regression function $\mu_{0t}(\cdot)$.
 
