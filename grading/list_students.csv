@@ -1,18 +1,18 @@
-﻿Student,ID
-"CHU, Zhuang",80880
-"ENTEZARI, Fatemeh",93998
-"HSU, Ke-cheng",21389
-"HUA, Sudong",114998
-"HUANG, Jinyuqi",110581
-"LAM, Pak Hung",80031
-"LU, Lingfei",40824
-"PENG, Fangyuan",53576
-"QI, Zhenghua",83570
-"WANG, Qichao",94055
-"XIANG, Chen",93987
-"YANG, Zilan",80180
-"YAO, Jingbo",94034
-"ZHANG, Kaixi",110625
-"ZHANG, Yi",69603
-"ZHOU, Yu",83173
-"Student, Test",116092
+﻿Student,ID,Paper
+"CHU, Zhuang",80880,"Dell, Melissa. 2010. “The Persistent Effects of Peru’s Mining ‘Mita.’” Econometrica: Journal of the Econometric Society 78 (6): 1863–1903."
+"ENTEZARI, Fatemeh",93998,"Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. “Incentives Work: Getting Teachers to Come to School.” The American Economic Review 102 (4): 1241–78."
+"HSU, Ke-cheng",21389,
+"HUA, Sudong",114998,"Imbens, Guido W., Donald B. Rubin, and Bruce I. Sacerdote. 2001. “Estimating the Effect of Unearned Income on Labor Earnings, Savings, and Consumption: Evidence from a Survey of Lottery Players.” The American Economic Review 91 (4): 778–94."
+"HUANG, Jinyuqi",110581,"Angrist, Joshua D. 1990. “Lifetime Earnings and the Vietnam Era Draft Lottery: Evidence from Social Security Administrative Records.” The American Economic Review 80 (3): 313–36."
+"LAM, Pak Hung",80031,"Miguel, Edward, and Michael Kremer. 2004. “Worms: Identifying Impacts on Education and Health in the Presence of Treatment Externalities.” Econometrica: Journal of the Econometric Society 72 (1): 159–217."
+"LU, Lingfei",40824,"Meyersson, Erik. 2014. “Islamic Rule and the Empowerment of the Poor and Pious.” Econometrica: Journal of the Econometric Society 82 (1): 229–69."
+"PENG, Fangyuan",53576,"Amarante, Verónica, Marco Manacorda, Edward Miguel, and Andrea Vigorito. 2016. “Do Cash Transfers Improve Birth Outcomes? Evidence from Matched Vital Statistics, Program, and Social Security Data.” American Economic Journal: Economic Policy 8 (2): 1–43."
+"QI, Zhenghua",83570,"Cavallo, Eduardo, Sebastian Galiani, Ilan Noy, and Juan Pantano. 2013. “Catastrophic Natural Disasters and Economic Growth.” The Review of Economics and Statistics 95 (5): 1549–61."
+"WANG, Qichao",94055,"Autor, David H., David Dorn, and Gordon H. Hanson. 2013. “The China Syndrome: Local Labor Market Effects of Import Competition in the United States.” The American Economic Review 103 (6): 2121–68."
+"XIANG, Chen",93987,"Nielsen, Helena Skyt, Torben Sørensen, and Christopher Taber. 2010. “Estimating the Effect of Student Aid on College Enrollment: Evidence from a Government Grant Policy Reform.” American Economic Journal: Economic Policy 2 (2): 185–215."
+"YANG, Zilan",80180,
+"YAO, Jingbo",94034,"Banerjee, Abhijit V., Shawn Cole, Esther Duflo, and Leigh Linden. 2007. “Remedying Education: Evidence from Two Randomized Experiments in India.” The Quarterly Journal of Economics 122 (3): 1235–64."
+"ZHANG, Kaixi",110625,"Meer, Jonathan, and Jeremy West. 2016. “Effects of the Minimum Wage on Employment Dynamics.” The Journal of Human Resources 51 (2): 500–522."
+"ZHANG, Yi",69603,"Card, David, and Alan B. Krueger. 1994. “Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania.” The American Economic Review 84 (4): 772–93."
+"ZHOU, Yu",83173,
+"Student, Test",116092,

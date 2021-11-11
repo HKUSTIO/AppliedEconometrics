@@ -280,7 +280,7 @@ $$
 - Let $g_{i, r} = 1\{G_i = r\}$.
 - The observed outcome is:
 $$
-Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} g_{i, r} \cdot f_{r, t} \cdot [Y_{it}(r) - Y_{it}(\infty)].
+Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot [Y_{is}(r) - Y_{is}(\infty)].
 $$
 
 ## Conditional expectation
@@ -290,7 +290,7 @@ $$
 \begin{split}
 &\mathbb{E}[Y_{it} | G_i]\\
 &= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i]\\
-&+ \sum_{r = q}^{T} g_{i, r} \cdot \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i]\\
+&+ \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} f_{s, t} \cdot \mathbb{E}[Y_{is}(r) - Y_{is}(\infty)| G_i]\\
 &= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r).
 \end{split}
 $$
@@ -452,10 +452,10 @@ $$
 
 - $t = 1, 2, 3$.
 - $r = 1 (= \infty), 2, 3$.
-- Each group has 1,000 units.
-- $Y_{it}(1) = Y_{it}(0) + \tau_t(r) + \epsilon_{it}(1), \epsilon_{it}(1) \sim N(0, 1)$.
-- Common trend holds in the finite sample: $Y_{it}(0) = 0$.
-- Common trend holds in the limit: $Y_{it}(0) = \epsilon_{it}(0), \epsilon_{it}(0) \sim N(0, 1)$.
+- Each group has 100 units.
+- $Y_{it}(r) = Y_{it}(\infty) + \tau_t(r) + \epsilon_{it}(r), \epsilon_{it}(r) \sim N(0, 1)$.
+- Common trend holds in the finite sample: $Y_{it}(\infty) = 0$.
+- Common trend holds in the limit: $Y_{it}(\infty) = \epsilon_{it}(\infty), \epsilon_{it}(\infty) \sim N(0, 1)$.
 
 
 ## Heterogenous treatment effect
@@ -469,7 +469,7 @@ $$
 
 ## Set parameters
 
-- Common treand holds in the finite sample
+- Common trend holds in the finite sample
 
 ```{r}
 set.seed(1)
