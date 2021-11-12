@@ -1,0 +1,135 @@
+---
+title: "Synthetic Control Method"
+author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
+output: 
+  ioslides_presentation:
+    widescreen: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(magrittr)
+library(foreach)
+library(ggplot2)
+library(kableExtra)
+```
+
+
+
+<style type="text/css">
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+blockquote {
+  background: #f9f9f9;
+  border-left: 5px solid #ccc;
+  margin: 1.5em 10px;
+  padding: 0.5em 1.5em;
+}
+</style>
+
+# Synthetic Control Method
+
+## Setting
+
+- Imagine $2 \times T$ design of DID.
+- There are $i = 1, \cdots, N + 1$ units.
+- Only the first unit $i = 1$ is treated in period $q$: 
+  - $G_i = 1\{i = 1\}$.
+  - $D_{it} = G_i \cdot 1\{t \ge q\}$.
+- Units of $i = 2, \cdots, N + 1$ are a set of potential comparisons. 
+- For each $i$, we observe the outcome of interest for $t = 1, \cdots T$:
+  - $Y_{it} = D_{it}Y_{it}(1)+(1 - D_{it})Y_{it}(0)$.
+- For each $i$, we also observe a set of $K$ predictors of the outcomes:
+  - $X_{1i}, \cdots , X_{Ki}$.
+  - This may include the pre-intervention values of $Y_{it}$ for $t < q$.
+  
+## Estimand
+
+- The effect of intervention of interest for the affected unit in period $t > q$:
+$$
+\tau_{1t} = Y_{1t}(1) - Y_{1t}(0).
+$$
+- How do we estimate $Y_{1t}(0)$?
+- This is by nature a _case study_.
+- How do we formalize a case study?
+
+## Card (1990)'s case study
+
+- Intervention: The massive arrival of Cuban expatriates to Miam during the 1980 Mariel boatlift.
+- $i = 1$: Miami.
+- $i = 2, \cdots, N + 1$: Atlanta, Los Angeles, Houston, and Tampa-St. Petersburg.
+- $Y_{it}$: Native unemployment.
+
+<blockquote>
+These four cities were selected both because they had relatively large populations of blacks and Hispanics and because they exhibited a pattern of economic growth similar to that in Miami over the late 1970s and early 1980s. (p.249)
+</blockquote>
+
+- How to formalize this selection?
+
+## Constructing a synthetic control
+
+- Find a weight $w_i, i = 2, \cdots, N + 1$.
+- Construct a __synthetic control estimator__ of $Y_{1t}(0)$ for $t \ge q$ by:
+$$
+\hat{Y}_{1t}(0) = \sum_{i = 2}^{N + 1} w_i Y_{it}.
+$$
+- Construct a __synthetic control estimator__ of $\tau_{1t}$ for $t \ge q$ by:
+$$
+\hat{\tau}_{1t} = Y_{1t} - \hat{Y}_{1t}(0).
+$$
+
+
+## Restricting the weights
+
+- The weights are restricted to be __non-negative and sum up to 1__.
+- This ensures that $\hat{Y}_{1t}(0)$ is an interpolation of $Y_{it}$ for $i = 2, \cdots, N + 1$.
+- A negative value or a value greater than 1 means an extrapolation of the observation. 
+- We will need to rescale the data to correct the differences in the size between units (e.g., per capita income).
+
+## Manual weighting
+
+
+- Simple average with $w_i = 1/N$:
+$$
+\hat{Y}_{1t}(0) = \frac{1}{N} \sum_{i = 2}^{N + 1}Y_{it}.
+$$
+
+- Population-weighted average with $w_i = w_i^{pop}$:
+$$
+\hat{Y}_{1t}(0) = \sum_{i = 2}^{N + 1} w_i^{pop} Y_{it}.
+$$
+
+
+## Abadie, Diamond, and Hainmuller (2010)'s proposal
+
+- Choose the weight by minimizing a distance between predictors:
+$$
+\min_{w} \Bigg( \sum_{k = 1}^K v_k\Big(X_{k1} - \sum_{i = 2}^{N + 1} w_i X_{ik} \Big)^2 \Bigg)^{\frac{1}{2}}
+$$
+subject to:
+$$
+w_i \ge 0, \sum_{i = 2}^{N + 1} w_i = 1,
+$$
+with positive constants $v_k$ for $k = 1, \cdots, K$ as tuning parameters.
+
+
+## Training, validation, and test samples
+
+1. Divide the pre-intervention periods into:
+    - Initial _training_ period ($t = 1, \cdots, t_0$);
+    - Subsequent _validation_ periods ($t = t_0 + 1, \cdots, q - 1$).
+    - For each $v$, define $w_i(v)$ as the minimizer given $v$.
+    - Compute:
+    $$
+    \sum_{t = t_0 + 1}^{q - 1} \Big(Y_{1t} - \sum_{i = 2}^{N + 1} w_i(v) Y_{it} \Big)^2.
+    $$
+    - Pick $v$ that minimize this and denote by $v^*$.
+2. Use $w^* = w(v^*)$ as the weight.
+
