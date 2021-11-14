@@ -11,6 +11,50 @@ output:
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+<style type="text/css">
+div.footnotes {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 10px;
+  width: 80%;
+  font-size: 10px;
+}
+body, td {
+   font-size: 14px;
+}
+code.r{
+  font-size: 11px;
+}
+pre {
+  font-size: 11px
+}
+blockquote {
+  background: #f9f9f9;
+  border-left: 5px solid #ccc;
+  margin: 1.5em 10px;
+  padding: 0.5em 1.5em;
+}
+</style>
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script>
+$(document).ready(function() {
+  $('slide:not(.backdrop):not(.title-slide)').append('<div class=\"footnotes\">');
+
+  $('footnote').each(function(index) {
+    var text  = $(this).html();
+    var fnNum = (index+1).toString();
+    $(this).html(fnNum.sup());
+
+    var footnote   = fnNum + '. ' + text + '<br/>';
+    var oldContent = $(this).parents('slide').children('div.footnotes').html();
+    var newContent = oldContent + footnote;
+    $(this).parents('slide').children('div.footnotes').html(newContent);
+  });
+});
+</script>
+
 # Causality: The Basic Framework
 
 ## Unit and action
@@ -24,7 +68,7 @@ knitr::opts_chunk$set(echo = FALSE)
 - The potential outcome is the outcome that could happen when an action was applied to a unit.
 - For example, the potential outcome for me when I take Aspirin, denoted by $Y(Aspirin)$, takes a value of either headache or no headache. 
 - The potential outcome for me when I do not take Aspirin, denoted by $Y(No Aspirin)$, also takes a value of either headache or no headache.
-- Supose that the true potential outcomes are like:
+- Suppose that the true potential outcomes are like: <footnote>Table X of Imbens and Rubin (2015) </footnote>
 
 
 | Unit | Potential outcomes | |
@@ -365,7 +409,7 @@ for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W
 - The uncertainty is coming from the fact that for each individual we can only see one of the two relevant outcomes: therefore, we cannot infer the exact values of the estimands even if all units in the population are observed.
 - Be careful about which approach is used.
 
-## Readings
+## Reference
 
 - Chapter 1-4, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
 - Section 1-3, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
