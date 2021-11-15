@@ -299,7 +299,7 @@ $$
 $$
 \hat{\delta}_i^{sc} = \frac{1}{T_1} \sum_{t = T_0 + 1} Y_{it}.
 $$
-- $\hat{w}_i$ is constructed according to the SCM as $\hat{w}^{sc}.
+- $\hat{w}_i$ is constructed according to the SCM as $\hat{w}^{sc}$.
 
 
 ## DID estimator of the average treatment effect on treated
