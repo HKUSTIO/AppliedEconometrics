@@ -198,7 +198,7 @@ result %>% modelsummary::modelsummary()
 
 ## The Effect of unemployment insurance on unemployment duration
 
-- Cart et al. (2015).
+- Card et al. (2015).
 - Job losers in Austria who have worked at least 52 weeks in the past 24 months are eligible for UI benefits.
 - The rate depends on their average daily earnings in the base year for their benefit claim.
 - The UI benefit is calculated as 55% of net daily earnings, subject to a maximum benefit level.

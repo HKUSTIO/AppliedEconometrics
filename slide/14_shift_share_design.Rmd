@@ -32,3 +32,137 @@ blockquote {
 }
 </style>
 
+# Share-view of Shift-Share Design
+
+## A canonical example
+
+- Use a different cross-sectional exposure to the aggregate shock.
+- Card (2009).
+- Use 1980, 1990, and 2000 US Census data.
+- $y_{lj}$: the residual log wage gap between immigrant and native men in skill group $j$ in city $l$.
+- $x_{lj}$: the ratio of immigrant to native hours in skill group $j$ in city $l$.
+- $X_l$: a vector of city-level controls.
+- Estimate $\beta$ in:
+$$
+y_{lj} = \beta_0 + \beta \ln x_{lj} + \beta_2 X_l + \epsilon_{lj}.
+$$
+- However, $x_{lj}$ and $\epsilon_{lj}$ can be correlated due to a labor demand shock specitic to the skill group and the city.
+
+## A cannonical example
+
+- Consider aggregate shocks,  $g_{kj}$, the number of people arriving in the United States from 1990 to 2000 from country group $k$ and skill group $j$.
+- Consider immigrant shares:
+$$
+z_{lk, 1980} = \frac{N_{lk, 1980}}{N_{k, 1980}} \cdot \frac{1}{P_{l, 2000}},
+$$
+where:
+- $N_{lk, 1980}$: the number of immigrants from country $k$ in the United States in 1980 in city $l$.
+- $N_{k, 1980}$: the number of immigrants from country $k$ in the United States in 1980.
+- $P_{l, 2000}$: population of city $l$ in 2000.
+
+## A canonical example
+
+- Construct a _Bartik instrument_ (Bartik 1991):
+$$
+B_{lj} = \sum_{k = 1}^K z_{lk, 1980} \cdot g_{kj}.
+$$
+- Consider a first stage of:
+$$
+\ln x_{lj} = \gamma_0 + \gamma_1 B_{lj} + \gamma_2 X_l + \eta_{lj}.
+$$
+- Then, consider a two-stage least-squares (TSLS) estimator of $\beta$.
+
+## Share-shift design
+
+- What are identifying assumptions forf this estimator? 
+- Share-vew: assume the shares $z_{kl}$ are exogenous (Goldsmith-Pinkham et al. 2020).
+- Shock-view: assume the shocks $g_{kj}$ are exogenous (Borusyak et al 2021).
+- They differ in the assumptions and valid inference.
+
+## Setting
+
+- There are $K$ industries and $T$ times.
+- Consider a structural model:
+$$
+y_{lt} = x_{lt}\beta_0 + W_{lt}\rho + \epsilon_{lt},
+$$
+where:
+- $y_{lt}$: the outcome in location $l$ in time $t$.
+- $x_{lt}$: the treatment in location $l$ in time $t$.
+- $W_{lt}$: a vector of observed controls in location $l$ in tine $t$.
+- $\epsilon_{lt}$: an error potentially correlated wit $x_{lt}$.
+- $\beta_0$: parameter of interest.
+
+
+## Setting
+
+- Suppose that $x_{lt}$ is decomposed as:
+$$
+x_{lt} = Z_{lt} \cdot G_{lt} = \sum_{k = 1}^K z_{lkt} g_{lkt}.
+$$
+- For example, $x_{lt}$ is the employment growth in location $l$ in time $t$, $z_{lkt}$ is the employment share of industry $k$ in location $k$ at the beginning of time $t$, and $g_{lkt}$ is the employment growth of industry $k$ in location $l$ in time $t$.
+
+
+## Setting
+
+- The industry-location-time-specific shock $g_{lkt}$ is further decomposed into:
+$$
+g_{lkt} = g_{kt} + \tilde{g}_{lkt},
+$$
+where $g_{kt}$ is the average shock of industry $k$ in time $t$ and $\tilde{g}_{lkt}$ is an idiosyncratic shock. 
+- We want to address the correlation between $\epsilon_{lt}$ and $\tilde{g}_{lkt}$.
+
+## Bartik instrument and the first-stage regression
+
+- Define _Bartik_ instrument as:
+$$
+B_{lt} = Z_{l0} \cdot G_t = \sum_{k = 1}^K z_{lk0} g_{kt},
+$$
+where $G_t = (G_{1t}, \cdots, G_{Kt})$.
+- Consider a linear regression of $x_{lt}$ on $B_{lt}$ and $W_{lt}$ as:
+$$
+x_{lt} \equiv B_{lt} \gamma + W_{lt} \tau + \eta_{lt}.
+$$
+
+## Data-generating process
+
+- We have data:
+$$
+\{y_l, W_l, \widetilde{G}_l, Z_l, Z_{l0}\}_{l = 1}^L,
+$$
+that are i.i.d. across $l$ where:
+- $y_l = (y_{l1}, \cdots, y_{lt})$;
+- $W_l = (W_{l1}, \cdots, W_{lT})$;
+- $\widetilde{G}_l = (\widetilde{G}_{l1}, \cdots, \widetilde{G}_{lT})$;
+- $Z_l = (Z_{l1}, \cdots, Z_{lT})$.
+- We view $G = (G_{1}, \cdots, G_T)$ as fixed.
+- We arrow for non-i.i.d. data within $l$.
+
+## Two industries and one time example
+
+- Bartik instrument:
+$$
+B_l = z_{l1} g_1 + (1 - z_{l1}) g_2 = g_2 + (g_1 - g_2) z_{l1}.
+$$
+- The first-stage regression:
+$$
+\begin{split}
+x_l & = \gamma_0 + \gamma_1 B_t + \eta_{lt}\\
+&= \gamma_0 + \gamma_1 g_2 + \gamma (g_1 - g_2) z_{l1} + \eta_l\\
+&= \tilde{\gamma}_0 + \tilde{\gamma}_1 z_{l1} + \eta_l
+\end{split}
+$$
+- Thus, this is a TSLS where $z_{l1}$ is used as an instrument for $x_l$.
+- $g_1 - g_2$ is the policy size.
+- $z_{l1}$ measures the exposure to the policy that affect industry 1.
+
+
+
+
+
+
+
+
+
+
+
