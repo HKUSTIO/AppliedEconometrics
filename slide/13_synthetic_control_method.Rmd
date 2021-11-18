@@ -325,7 +325,7 @@ which borrows the first-differencing from DID and augments by allowing for a fle
 
 - Obtain unit weight $\hat{w}_i^{sdid}$ and level adjustment $\hat{w}_0$ by solving the constrained minimization problem:
 $$
-\min_{w_0, w} \sum_{t = 1}^{T_0}(w_0 + \sum_{i = 1}^{N_0} Y_{it} - \frac{1}{N_1} \sum_{i = N_0 + 1}^N Y_{it})^2 + \zeta^2 T_0 \sum_{i = 1}^N w_i^2,
+\min_{w_0, w} \sum_{t = 1}^{T_0}(w_0 + \sum_{i = 1}^{N_0} w_i Y_{it} - \frac{1}{N_1} \sum_{i = N_0 + 1}^N Y_{it})^2 + \zeta^2 T_0 \sum_{i = 1}^N w_i^2,
 $$
 subject to:
 $$
@@ -338,7 +338,7 @@ $$
 
 - Obtain time weight $\hat{\lambda}_t^{sdid}$ and level adjustment $\hat{\lambda}_0$ by solving the constrained minimization problem:
 $$
-\min_{\lambda_0, \lambda} \sum_{i = 1}^{N_0} (\lambda_0 + \sum_{t = 1}^{T_0} - \frac{1}{T_1} \sum_{t = T_0 + 1}^T Y_{it})^2,
+\min_{\lambda_0, \lambda} \sum_{i = 1}^{N_0} (\lambda_0 + \sum_{t = 1}^{T_0} \lambda_t Y_{it} - \frac{1}{T_1} \sum_{t = T_0 + 1}^T Y_{it})^2,
 $$
 subject to:
 $$
