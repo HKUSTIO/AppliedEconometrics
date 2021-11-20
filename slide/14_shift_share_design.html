@@ -236,6 +236,20 @@ x_{lt} \equiv B_{lt} \gamma + W_{lt} \tau + \eta_{lt}.
 <li>We arrow for non-i.i.d. data within \(l\).</li>
 </ul>
 
+</article></slide><slide class=""><hgroup><h2>Bartik estimator</h2></hgroup><article  id="bartik-estimator">
+
+<ul>
+<li>The Bartik estimator of \(\beta\): \[
+\hat{\beta}_{bartik} = (B&#39;M_WX)^{-1} B&#39;M_WY
+\]</li>
+<li>If there is no control: \[
+\begin{split}
+\hat{\beta}_{bartik} &amp;= (B&#39;X)^{-1} B&#39;Y\\ 
+&amp;= \frac{\sum_{l = 1}^L \sum_{t = 1}^T \sum_{k = 1}^K z_{lk0} g_{kt} y_{lt}}{\sum_{l = 1}^L \sum_{t = 1}^T \sum_{k = 1}^K z_{lk0} g_{kt} x_{lt}}.
+\end{split}
+\]</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Two industries and one time example</h2></hgroup><article  id="two-industries-and-one-time-example">
 
 <ul>
@@ -252,6 +266,196 @@ x_l &amp; = \gamma_0 + \gamma_1 B_t + \eta_{lt}\\
 <li>Thus, this is a TSLS where \(z_{l1}\) is used as an instrument for \(x_l\).</li>
 <li>\(g_1 - g_2\) is the policy size.</li>
 <li>\(z_{l1}\) measures the exposure to the policy that affect industry 1.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Two industires and two time example</h2></hgroup><article  id="two-industires-and-two-time-example">
+
+<ul>
+<li>Bartik instrument: \[
+B_{lt} = z_{l10} g_{1t} + z_{l20} g_{2t} = g_{2t} + (g_{1t} - g_{2t}) z_{l10}.
+\]</li>
+<li>The first-stage regression: \[
+\begin{split}
+x_{lt} &amp;= \tau_t + B_{lt} \gamma + \eta_{lt}\\
+&amp;= (\tau_t + g_{2t} \gamma) + z_{l10} (g_{1t} - g_{2t})\gamma + \eta_{lt}\\
+&amp;=(\tau_t + g_{2t} \gamma) + z_{l10}1\{t = 1\}(g_{11} - g_{21}) \gamma\\
+&amp;+ z_{l10} 1\{t = 2\}(g_{12} - g_{22}) \gamma + \eta_{lt}\\
+&amp;=\tilde{\tau}_t + z_{l10} 1\{t = 1\} \tilde{\gamma}_1 + z_{l10} 1\{t = 2\} \tilde{\gamma}_2 + \eta_{lt}.
+\end{split}
+\]</li>
+<li>\(z_{l10}\) measures the exposure to the policy that affect industry 1.</li>
+<li>There are two policy size \(g_{1t} - g_{2t}\) for \(t = 1, 2\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Connection to 2 x 2 DID</h2></hgroup><article  id="connection-to-2-x-2-did">
+
+<ul>
+<li>Policy size: \(g_{1t} - g_{2t}\) for \(t = 1, 2\).</li>
+<li>If we know that the policy is introduced at the end of period 1, we expect that the pre-trend is common: \(g_{11} - g_{11} = 0\).</li>
+<li>Then, we should test \(\tilde{\gamma}_1 = 0\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>K industries and T times</h2></hgroup><article  id="k-industries-and-t-times">
+
+<ul>
+<li>The Bartik estimator of \(\beta\): \[
+\hat{\beta}_{bartik} = (B&#39;M_WX)^{-1} B&#39;M_WY
+\] is equivalent to a GMM estimator of \(\beta\): \[
+\hat{\beta}_{GMM} = (X&#39;M_W \tilde{Z} \Omega \tilde{Z}&#39; M_W X)^{-1} X&#39;M_W \tilde{Z} \Omega \tilde{Z}&#39; M_W Y,
+\] where the instrument is: \[
+\tilde{Z} = \text{diag}(Z, \cdots, Z)
+\] and the weight is: \[
+\Omega = G&#39;G
+\] where \(M_W = I - W(W&#39;W)^{-1}W&#39;\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Consistency</h2></hgroup><article  id="consistency">
+
+<ul>
+<li><strong>Assumption: Relevance</strong>
+
+<ul>
+<li>For all \(k = 1, \cdots, K\) and \(s = 1, \cdots, T\): \[
+x_{lt} = W_{lt} \tau + z_{lk0} 1\{t = s\} C_{k, s} + \eta_{lt},
+\] where \(\mathbb{E}[\eta_{lt}|z_{lk0}, W_{lt}] = 0\), \(C_{ks}\) is finite for all \(k\) and \(s\), and \(\sum_s \sum_k g_{ks} C_{ks} \neq 0\).</li>
+</ul></li>
+<li>There must be an industry and time period when the indsustry share has predictive power for \(x_{lt}\) conditional on the controls.</li>
+<li>The growth rate \(g_{kt}\) cannot weight the covariances in such a way that they exactly cancel out.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Consistency</h2></hgroup><article  id="consistency-1">
+
+<ul>
+<li><strong>Assumption: Strict exogeneity</strong>
+
+<ul>
+<li>For all \(k\) where \(g_k \neq 0\): \[
+\mathbb{E}[\epsilon_{lt} z_{lk0}| W_{lt}] = 0.
+\]</li>
+</ul></li>
+<li>Then, the Bartik estimator is consistent with \(L \to \infty\).</li>
+<li>Usually, we take changes in \(y_{lt}\) and \(x_{lt}\).</li>
+<li>Then, the exogeneity means that the initial industry share is exogenous to the changes in the error term conditional on controls.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Validation tests</h2></hgroup><article  id="validation-tests">
+
+<ul>
+<li>Check the correlation between \(Z_l\) and the other initial characteristics \(W_{l0}\).
+
+<ul>
+<li>If correlated, consider whether it poses any doubt on the exogeneity assumption.</li>
+</ul></li>
+<li>Check the correlation between \(Z_l\) and placebo outcomes, that is likely to be correlated with the error in the main outcome, but should be unrelated to $Z_l $.</li>
+<li>If there is a pre-treatment period, test the pre-trend.</li>
+<li>Check the robustness by using each \(z_{k0}\) as \(K\) instruments, rather than summarizing to \(B_{lt}\).</li>
+</ul>
+
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Shock-view of Shift-Share Design</h2></hgroup><article  id="shock-view-of-shift-share-design">
+
+</article></slide><slide class=""><hgroup><h2>What is different?</h2></hgroup><article  id="what-is-different">
+
+<ul>
+<li>In the share-view, the exogeneity condition was for all \(k\) where \(g_k \neq 0\): \[
+\mathbb{E}[\epsilon_{lt} z_{lk0}| W_{lt}] = 0.
+\]</li>
+<li>This is sufficient but not necessary.</li>
+<li>We just need for all \(t\): \[
+\mathbb{E}[\sum_{l = 1}^L \epsilon_{lt} B_{lt}| W_{lt}] = 0.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>What is different?</h2></hgroup><article  id="what-is-different-1">
+
+<ul>
+<li>This can be written as: \[
+\begin{split}
+0 &amp;= \mathbb{E}[\sum_{l = 1}^L \epsilon_{lt} \sum_{k = 1}^K z_{kl0} g_{kt}]\\
+&amp;= \mathbb{E}[\sum_{k = 1}^K g_{kt} \sum_{l = 1}^L z_{kl0} \epsilon_{lt}]\\
+&amp;= \mathbb{E}[\sum_{k = 1}^K g_{kt} \overline{\epsilon}_{kt}].
+\end{split}
+\]</li>
+<li>It is satisfied as long as \(g_{kt}\) is uncorrelated with \(\overline{\epsilon}_{kt}\) even if \(z_{kl0}\) is correlated with \(\epsilon_{lt}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Consistency</h2></hgroup><article  id="consistency-2">
+
+<ul>
+<li><strong>Assumption: Quasi-random shock assignment</strong>
+
+<ul>
+<li>For all \(k\) and \(t\): \[
+\mathbb{E}[g_{kt}| \overline{\epsilon}, z] = \mu.
+\]</li>
+</ul></li>
+<li>If this is the case: \[
+\begin{split}
+\mathbb{E}[\sum_{k = 1}^K g_{kt} \overline{\epsilon}_{kt}] 
+&amp;= \mu \mathbb{E}[\sum_{k = 1}^K \overline{\epsilon}_{kt}] = \mu \mathbb{E}[\sum_{k = 1}^K z_{k0} \sum_{l = 1}^L \epsilon_{lt}]\\
+&amp;= \mu \mathbb{E}[\sum_{l = 1}^L \epsilon_{lt}] = 0.
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Consistency</h2></hgroup><article  id="consistency-3">
+
+<ul>
+<li>In the shock-view, we use asymptotics of \(K \to \infty\).</li>
+<li><strong>Assumption: Many uncorrelated shocks</strong>
+
+<ul>
+<li>For all \(k \neq k&#39;\) and \(t\): \[
+\mathbb{E}[\sum_{k = 1}^K z_{k0}^2] \to \infty.
+\] \[
+Cov[g_{kt}, g_{k&#39;t}| \overline{\epsilon}, z] = 0.
+\]</li>
+</ul></li>
+<li>The expected shock exposure is asymptotically completely disperesed.</li>
+<li>The shocks are mutually uncorrelated.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Estimation and inference</h2></hgroup><article  id="estimation-and-inference">
+
+<ul>
+<li>The estimator is the same with the share-view of shift-share design.</li>
+<li>However, the inference is involved, because:
+
+<ul>
+<li>\(g_{kt}\) is regarded as random variable.</li>
+<li>This creates correlation across locations.</li>
+</ul></li>
+<li>Adao et al. (2019) propose a exposure-based clustering.</li>
+<li>Simpler way is to construct a shock-level main equation: \[
+\overline{y}_{kt} = \overline{x}_{kt}\beta_0 + \overline{W}_{kt}\rho + \overline{\epsilon}_{kt},
+\] where \(\overline{y}_{kt} = \sum_{l = 1}^L z_{kl0} y_{lt}\) and others are the same.</li>
+<li>Then, its heteroskedasticity-robust standard error yields asymptotically valid confidence interval.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Example</h2></hgroup><article  id="example">
+
+<ul>
+<li>Hummels et al. (2014):
+
+<ul>
+<li>Estimate the wage effects of offshoring across Danish importin firm \(l\).</li>
+<li>The shock index \(n\) refers to a type of intermediate inputs and an origin country; titanium hinges from Japan.</li>
+</ul></li>
+<li>Peri et al. (2016):
+
+<ul>
+<li>Estimate the effecet of immigrant STEM workers on the labour market outcomes of natives across U.S. cities \(l\).</li>
+<li>The shock index \(n\) refers to a migration origin country.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
+
+<ul>
+<li>Adao, Rodrigo, Michal Kolesár, and Eduardo Morales. 2019. &ldquo;Shift-Share Designs: Theory and Inference.&rdquo; The Quarterly Journal of Economics 134 (4): 1949–2010.</li>
+<li>Borusyak, Kirill, Peter Hull, and Xavier Jaravel. 2021. &ldquo;Quasi-Experimental Shift-Share Research Designs.&rdquo; The Review of Economic Studies, June. <a href='https://doi.org/10.1093/restud/rdab030' title=''>https://doi.org/10.1093/restud/rdab030</a>.</li>
+<li>Goldsmith-Pinkham, Paul, Isaac Sorkin, and Henry Swift. 2020. &ldquo;Bartik Instruments: What, When, Why, and How.&rdquo; The American Economic Review 110 (8): 2586–2624.</li>
+<li>Hummels, David, Rasmus Jørgensen, Jakob Munch, and Chong Xiang. 2014. &ldquo;The Wage Effects of Offshoring: Evidence from Danish Matched Worker-Firm Data.&rdquo; The American Economic Review 104 (6): 1597–1629.</li>
+<li>Peri, Giovanni, Kevin Shih, and Chad Sparber. 2015. &ldquo;STEM Workers, H-1B Visas, and Productivity in US Cities.&rdquo; Journal of Labor Economics 33 (S1): S225–55.</li>
 </ul></article></slide>
 
 
