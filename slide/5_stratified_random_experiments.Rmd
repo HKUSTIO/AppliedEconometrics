@@ -372,3 +372,9 @@ where:
 $$
 \omega_g \equiv q_g \cdot e_g \cdot (1 - e_g).
 $$
+
+
+## Reference
+
+- Chapter 7, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
+- Section 5, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.

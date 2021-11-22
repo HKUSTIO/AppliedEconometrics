@@ -177,6 +177,13 @@ slide:not(.current) .plotly.html-widget{
   </slide>
 
 <style type="text/css">
+div.footnotes {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 10px;
+  width: 80%;
+  font-size: 10px;
+}
 body, td {
    font-size: 14px;
 }
@@ -186,7 +193,32 @@ code.r{
 pre {
   font-size: 11px
 }
+blockquote {
+  background: #f9f9f9;
+  border-left: 5px solid #ccc;
+  margin: 1.5em 10px;
+  padding: 0.5em 1.5em;
+}
 </style>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+
+<script>
+$(document).ready(function() {
+  $('slide:not(.backdrop):not(.title-slide)').append('<div class=\"footnotes\">');
+
+  $('footnote').each(function(index) {
+    var text  = $(this).html();
+    var fnNum = (index+1).toString();
+    $(this).html(fnNum.sup());
+
+    var footnote   = fnNum + '. ' + text + '<br/>';
+    var oldContent = $(this).parents('slide').children('div.footnotes').html();
+    var newContent = oldContent + footnote;
+    $(this).parents('slide').children('div.footnotes').html(newContent);
+  });
+});
+</script>
 
 <slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Assignment mechanism with Noncompliers</h2></hgroup><article  id="assignment-mechanism-with-noncompliers">
 
@@ -350,7 +382,7 @@ G_i \equiv
 \text{nc if   } W_i(1) = 0.
 \end{cases}
 \]</p></li>
-<li><p>Underlying compliance status:</p></li>
+<li><p>Underlying compliance status:<footnote> Table 23.2 of Imbens and Rubin (2015) </footnote></p></li>
 </ul>
 
 <table class = 'rmdtable'>
@@ -625,7 +657,7 @@ at &amp;\text{   if   } W_i(0) = 1, W_i(1) = 1.
 </article></slide><slide class=""><hgroup><h2>Underlying compliance status</h2></hgroup><article  id="underlying-compliance-status">
 
 <ul>
-<li>The are two underlying compliance status for each pair of \(Z_i\) and \(W_i^{obs}\):</li>
+<li>The are two underlying compliance status for each pair of \(Z_i\) and \(W_i^{obs}\):<footnote> Table 24.3 of Imbens and Rubin (2015) </footnote></li>
 </ul>
 
 <table class = 'rmdtable'>
@@ -1695,7 +1727,14 @@ statistic.weakinst
 
 </tbody>
 
-</table></article></slide>
+</table>
+
+</article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
+
+<ul>
+<li>Chapter 23-24, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.</li>
+<li>Section 9, Athey, Susan, and Guido Imbens. 2016. &ldquo;The Econometrics of Randomized Experiments.&rdquo; arXiv [stat.ME]. arXiv. <a href='http://arxiv.org/abs/1607.00698' title=''>http://arxiv.org/abs/1607.00698</a>.</li>
+</ul></article></slide>
 
 
   <slide class="backdrop"></slide>
