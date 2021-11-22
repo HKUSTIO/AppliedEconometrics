@@ -177,6 +177,13 @@ slide:not(.current) .plotly.html-widget{
   </slide>
 
 <style type="text/css">
+div.footnotes {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 10px;
+  width: 80%;
+  font-size: 10px;
+}
 body, td {
    font-size: 14px;
 }
@@ -193,6 +200,25 @@ blockquote {
   padding: 0.5em 1.5em;
 }
 </style>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+
+<script>
+$(document).ready(function() {
+  $('slide:not(.backdrop):not(.title-slide)').append('<div class=\"footnotes\">');
+
+  $('footnote').each(function(index) {
+    var text  = $(this).html();
+    var fnNum = (index+1).toString();
+    $(this).html(fnNum.sup());
+
+    var footnote   = fnNum + '. ' + text + '<br/>';
+    var oldContent = $(this).parents('slide').children('div.footnotes').html();
+    var newContent = oldContent + footnote;
+    $(this).parents('slide').children('div.footnotes').html(newContent);
+  });
+});
+</script>
 
 <slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Share-view of Shift-Share Design</h2></hgroup><article  id="share-view-of-shift-share-design">
 
