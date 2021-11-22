@@ -18,6 +18,13 @@ library(kableExtra)
 
 
 <style type="text/css">
+div.footnotes {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 10px;
+  width: 80%;
+  font-size: 10px;
+}
 body, td {
    font-size: 14px;
 }
@@ -27,8 +34,32 @@ code.r{
 pre {
   font-size: 11px
 }
-
+blockquote {
+  background: #f9f9f9;
+  border-left: 5px solid #ccc;
+  margin: 1.5em 10px;
+  padding: 0.5em 1.5em;
+}
 </style>
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script>
+$(document).ready(function() {
+  $('slide:not(.backdrop):not(.title-slide)').append('<div class=\"footnotes\">');
+
+  $('footnote').each(function(index) {
+    var text  = $(this).html();
+    var fnNum = (index+1).toString();
+    $(this).html(fnNum.sup());
+
+    var footnote   = fnNum + '. ' + text + '<br/>';
+    var oldContent = $(this).parents('slide').children('div.footnotes').html();
+    var newContent = oldContent + footnote;
+    $(this).parents('slide').children('div.footnotes').html(newContent);
+  });
+});
+</script>
 
 # Sharp Regression Discontinuity Design (RDD)
 
@@ -51,7 +82,7 @@ pre {
 - The treatment $T_i$ follows $T_i = 1\{X_i \ge c\}$.
 - Assume that the compliance is perfect, i.e., the assignment of treatment is equal to the receipt of the treatment.
 
-## Treatment assignment {.fullslide}
+## Treatment assignment {.fullslide} <footnote> Figure 1 of Cattaneo et al. (2020) </footnote>
 
 ```{r, echo = FALSE}
 knitr::include_graphics("../figuretable/9_fig_1.png")
@@ -65,7 +96,7 @@ knitr::include_graphics("../figuretable/9_fig_1.png")
 
 ## Estimand
 
-- We are interested in the _shartp RD treatment effect_:
+- We are interested in the _shartp RD treatment effect_:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote>
 $$
 \tau_{srd} \equiv \mathbb{E}[Y_i(1) - Y_i(0) | X_i = c].
 $$
@@ -73,6 +104,7 @@ $$
 ```{r, echo = FALSE, out.width = "40%"}
 knitr::include_graphics("../figuretable/9_fig_2.png")
 ```
+
 
 ## Continuity at the cuttoff
 
@@ -210,7 +242,7 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25)
 - The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i(0)| X_i = c]$.
 - Calculate the sharp RD estimator $\hat{\tau}_{srd} \equiv \hat{\mu}_+ - \hat{\mu}_-$.
 
-## Local polynomical point estimator
+## Local polynomical point estimator <footnote> Figure 12 of Cattaneo et al. (2020) </footnote>
 
 ```{r, echo = FALSE, out.width = "55%"}
 knitr::include_graphics("../figuretable/9_fig_3.png")
@@ -234,7 +266,7 @@ knitr::include_graphics("../figuretable/9_fig_3.png")
   - Epanechnikov: $K(u) = (1 - u^2) 1\{|u| \le 1\}$.
 
 
-## Kernel functions
+## Kernel functions<footnote> Figure 13 of Cattaneo et al. (2020) </footnote>
 
 ```{r, echo = FALSE, out.width = "55%"}
 knitr::include_graphics("../figuretable/9_fig_4.png")
@@ -248,7 +280,7 @@ knitr::include_graphics("../figuretable/9_fig_4.png")
 - Choosing a smaller $h$ will reduce the misspecification error of the local polynomial approximations, but will increase the variance of the estimated coefficients.
 - Choosing a larger $h$ will result in more smoothing bias if the unknown function differs considerably from the polynomial model used for approximation.
 
-## Bias in local approximation
+## Bias in local approximation<footnote> Figure 14 of Cattaneo et al. (2020) </footnote>
 
 ```{r, echo = FALSE, out.width = "55%"}
 knitr::include_graphics("../figuretable/9_fig_5.png")
@@ -645,11 +677,12 @@ summary(result_permtest)
 
 ## Histogram of the score
 
-- If units do not have the ability to precisely manipulate the value of the score that they receive, the number of treated observations just above the cutoff should be approximately similar to the number of control observations below it.
+- If units do not have the ability to precisely manipulate the value of the score that they receive, the number of treated observations just above the cutoff should be approximately similar to the number of control observations below it.<footnote> Figure 18 of Cattaneo et al. (2020) </footnote>
 
 ```{r, echo = FALSE, out.width = "65%"}
 knitr::include_graphics("../figuretable/9_fig_6.png")
 ```
+
 
 ## Historgam of Islamic vote margin
 
@@ -686,7 +719,7 @@ result$test$p_jk
 - When there is a manipulation, the continuity of score density is neither necessary or sufficient for identification.
 - A student can participate in the summer school if the test score is above a cutoff.
 - First, suppose half of students are benefited and half are harmed by the summer school neare the cutoff: the average treatment effect is zero.
-  - A teacher gives slgihtly higher score to students who can be benefited by the summer school and slightly lower to students who can be harmed: the estimated average treatment effect is positive and the density of test score is continuous at the cutofff=.
+  - A teacher gives slgihtly higher score to students who can be benefited by the summer school and slightly lower to students who can be harmed: the estimated average treatment effect is positive and the density of test score is continuous at the cutoff.
 - Second, suppose that a teacher randomly gives bonus points to students whose scores are slightly below the cutoff.
   - In this case, we can identify the average treatment effect, but the density of test score is discontinuous at the cutoff.
 
