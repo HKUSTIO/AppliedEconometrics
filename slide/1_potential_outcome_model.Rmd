@@ -68,7 +68,7 @@ $(document).ready(function() {
 - The potential outcome is the outcome that could happen when an action was applied to a unit.
 - For example, the potential outcome for me when I take Aspirin, denoted by $Y(Aspirin)$, takes a value of either headache or no headache. 
 - The potential outcome for me when I do not take Aspirin, denoted by $Y(No Aspirin)$, also takes a value of either headache or no headache.
-- Suppose that the true potential outcomes are like: <footnote>Table X of Imbens and Rubin (2015) </footnote>
+- Suppose that the true potential outcomes are like: <footnote>Modified Table 1.1 of Imbens and Rubin (2015) </footnote>
 
 
 | Unit | Potential outcomes | |
@@ -79,7 +79,7 @@ $(document).ready(function() {
 ## Causal effect
 
 - The causal effect of taking the aspirin for me involves the comparison of two potential outcomes $Y(Aspirin)$ and $Y(No Aspirin)$.
-- If $Y(Aspirin)$ is No Headache and $Y(NoAspirin)$ is Headache, the causal effect is labeled as the Improvement due to Aspirin.
+- If $Y(Aspirin)$ is No Headache and $Y(NoAspirin)$ is Headache, the causal effect is labeled as the Improvement due to Aspirin.<footnote>Table 1.1 of Imbens and Rubin (2015) </footnote>
 
 
 | Unit | Potential outcomes | | Causal effect |
@@ -89,15 +89,15 @@ $(document).ready(function() {
 
 ## Possible causal effects
 
-- The truth is either of the following scenarios but we do not know which is true:
+- The truth is either of the following scenarios but we do not know which is true:<footnote>Modified Table 1.3 of Imbens and Rubin (2015) </footnote>
 
 | Unit | Potential outcomes | | Causal effect |
 |------|--------------------|-|---------------|
 | | $Y(Aspirin)$ | $Y(No Aspirin)$ | |
-| I | No Headache | Headache | Improvement due to Aspirin |
-| I | No Headache | No Headache | Headache gone regardless of Aspirin |
-| I | Headache | No Headache | Aspirin caused headache |
-| I | Headache | Headache | No effect of Aspirin |
+| 1 | No Headache | Headache | Improvement due to Aspirin |
+| 2 | No Headache | No Headache | Headache gone regardless of Aspirin |
+| 3 | Headache | No Headache | Aspirin caused headache |
+| 4 | Headache | Headache | No effect of Aspirin |
 
 ## Fundamental problem of causal inference
 
@@ -192,7 +192,7 @@ $$
 | Patient 4 | 8 | 7 | -1 |
 | Average | 4 | 6 | 2 |
 
-- The average causal effect of this population is 2.
+- The average causal effect of this population is 2.<footnote>Table 1.4 of Imbens and Rubin (2015) </footnote>
 
 
 ## Observed outcomes
@@ -225,7 +225,7 @@ $$
 | Patient 3 | 1 | 5 |
 | Patient 4 | 0 | 8 |
 
-- The average outcomes are 6 for treated and 7 for not treated.
+- The average outcomes are 6 for treated and 7 for not treated.<footnote>Table 1.5 of Imbens and Rubin (2015) </footnote>
 - The simple difference means that the treatment has the causal effect of -1, whereas the true average causal effect is 2.
 - No valid coclusion can be made without knowing the _treatment assignment mechanism_ to correct the missing data problem.
 
