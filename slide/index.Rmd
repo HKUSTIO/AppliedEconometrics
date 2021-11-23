@@ -1,0 +1,24 @@
+---
+title: "Applied Econometrics Slides"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+- [Potential outcome model](1_potential_outcome_model.html)
+- [Fisher's p-value](2_fisher_pvalue.html)
+- [Neyman's inference](3_neyman_inference.html)
+- [Regression method](4_regression_methods.html)
+- [Stratified random experiments](5_stratified_random_experiments.html)
+- [Clustered random experiments](6_clustered_random_experiments.html)
+- [Regular assignment mechanism](7_regular_assignment_mechanism.html)
+- [Noncompliers](8_assignment_mechanism_with_noncompliers.html)
+- [Sharp regression discontinuity design](9_regression_discontinuity_design_sharp.html)
+- [Advanced regression discontinuity design](10_regression_discontinuity_design_advanced.html)
+- [2 x 2 difference in differences](11_difference_in_difference_2by2.html)
+- [Multiperiods difference in differences](12_difference_in_difference_multiperiod.html)
+- [Synthetic control method](13_synthetic_control_method.html)
+- [Shift-share design](14_shift_share_design.html)

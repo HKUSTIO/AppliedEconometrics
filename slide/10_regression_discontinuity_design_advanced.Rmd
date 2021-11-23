@@ -9,6 +9,7 @@ output:
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
 library(magrittr)
 library(foreach)
 library(ggplot2)
@@ -220,7 +221,7 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", x.label = "Norma
 
 ```{r, warning = FALSE, message = FALSE}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, fuzzy = df$d, bwselect = "mserd", kernel = "triangular", all = TRUE, masspoints = "off")
-result %>% modelsummary::modelsummary()
+cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
 ```
 
 
@@ -380,7 +381,7 @@ rdrobust::rdplot(y = df$y, x = df$v, c = 0, binselect = "espr", x.label = "v", y
 - Dividing by $\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v) = 1 - 2 = -1$ gives roughly an estimate of 2.
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$v, c = 0, deriv = 1, kernel = "triangular", bwselect = "mserd", all = "true")
-result %>% modelsummary::modelsummary()
+cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
 ```
 
 # Geographic RDD

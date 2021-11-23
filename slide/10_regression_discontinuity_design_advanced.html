@@ -585,9 +585,9 @@ ing_ciud_txu_hh9
 </article></slide><slide class=""><hgroup><h2>The local average treatment effect of cash transfer on the low birthweight</h2></hgroup><article  id="the-local-average-treatment-effect-of-cash-transfer-on-the-low-birthweight">
 
 <pre class = 'prettyprint lang-r'>result &lt;- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, fuzzy = df$d, bwselect = &quot;mserd&quot;, kernel = &quot;triangular&quot;, all = TRUE, masspoints = &quot;off&quot;)
-result %&gt;% modelsummary::modelsummary()</pre>
+cbind(result$coef, result$se) %&gt;% kbl() %&gt;% kable_styling()</pre>
 
-<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<table class="table" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -597,9 +597,15 @@ result %&gt;% modelsummary::modelsummary()</pre>
 
 </th>
 
-<th style="text-align:center;">
+<th style="text-align:right;">
 
-Model 1
+Coeff
+
+</th>
+
+<th style="text-align:right;">
+
+Std. Err.
 
 </th>
 
@@ -617,23 +623,15 @@ Conventional
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--0.074
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
+-0.0737664
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
-(0.046)
+0.0464639
 
 </td>
 
@@ -647,23 +645,15 @@ Bias-Corrected
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--0.084
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
+-0.0839237
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
-(0.046)
+0.0464639
 
 </td>
 
@@ -677,167 +667,15 @@ Robust
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--0.084
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;box-shadow: 0px 1px">
+-0.0839237
 
 </td>
 
-<td style="text-align:center;box-shadow: 0px 1px">
+<td style="text-align:right;">
 
-(0.052)
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-bwselect
-
-</td>
-
-<td style="text-align:center;">
-
-mserd
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-cutoff
-
-</td>
-
-<td style="text-align:center;">
-
-0.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-kernel
-
-</td>
-
-<td style="text-align:center;">
-
-Triangular
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.effective.left
-
-</td>
-
-<td style="text-align:center;">
-
-5864.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.effective.right
-
-</td>
-
-<td style="text-align:center;">
-
-6026.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.left
-
-</td>
-
-<td style="text-align:center;">
-
-48891.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.right
-
-</td>
-
-<td style="text-align:center;">
-
-19967.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-order.bias
-
-</td>
-
-<td style="text-align:center;">
-
-2.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-order.regression
-
-</td>
-
-<td style="text-align:center;">
-
-2.000
+0.0517589
 
 </td>
 
@@ -1005,9 +843,9 @@ compute_b &lt;-
 </ul>
 
 <pre class = 'prettyprint lang-r'>result &lt;- rdrobust::rdrobust(y = df$y, x = df$v, c = 0, deriv = 1, kernel = &quot;triangular&quot;, bwselect = &quot;mserd&quot;, all = &quot;true&quot;)
-result %&gt;% modelsummary::modelsummary()</pre>
+cbind(result$coef, result$se) %&gt;% kbl() %&gt;% kable_styling()</pre>
 
-<table class="table" style="width: auto !important; margin-left: auto; margin-right: auto;">
+<table class="table" style="margin-left: auto; margin-right: auto;">
 
 <thead>
 
@@ -1017,9 +855,15 @@ result %&gt;% modelsummary::modelsummary()</pre>
 
 </th>
 
-<th style="text-align:center;">
+<th style="text-align:right;">
 
-Model 1
+Coeff
+
+</th>
+
+<th style="text-align:right;">
+
+Std. Err.
 
 </th>
 
@@ -1037,23 +881,15 @@ Conventional
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--2.450
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
+-2.450270
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
-(0.478)
+0.4783327
 
 </td>
 
@@ -1067,23 +903,15 @@ Bias-Corrected
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--2.619
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
+-2.618864
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
-(0.478)
+0.4783327
 
 </td>
 
@@ -1097,167 +925,15 @@ Robust
 
 </td>
 
-<td style="text-align:center;">
+<td style="text-align:right;">
 
--2.619
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;box-shadow: 0px 1px">
+-2.618864
 
 </td>
 
-<td style="text-align:center;box-shadow: 0px 1px">
+<td style="text-align:right;">
 
-(0.779)
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-bwselect
-
-</td>
-
-<td style="text-align:center;">
-
-mserd
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-cutoff
-
-</td>
-
-<td style="text-align:center;">
-
-0.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-kernel
-
-</td>
-
-<td style="text-align:center;">
-
-Triangular
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.effective.left
-
-</td>
-
-<td style="text-align:center;">
-
-273.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.effective.right
-
-</td>
-
-<td style="text-align:center;">
-
-251.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.left
-
-</td>
-
-<td style="text-align:center;">
-
-509.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-nobs.right
-
-</td>
-
-<td style="text-align:center;">
-
-491.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-order.bias
-
-</td>
-
-<td style="text-align:center;">
-
-2.000
-
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:left;">
-
-order.regression
-
-</td>
-
-<td style="text-align:center;">
-
-2.000
+0.7786943
 
 </td>
 
