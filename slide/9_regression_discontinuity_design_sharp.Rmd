@@ -65,8 +65,8 @@ $(document).ready(function() {
 
 ## Elements of RDD
 
-- All units have a score, and a treatment is assigned to those units whose value of the score exceeds a known cutoff, and not assigned to those units whose calue of the score is below the cutoff.
-- The score is also referred to as running variable, forcing varialbe, or index.
+- All units have a score, and a treatment is assigned to those units whose value of the score exceeds a known cutoff, and not assigned to those units whose value of the score is below the cutoff.
+- The score is also referred to as running variable, forcing variable, or index.
 
 ## Sharp RDD
 
