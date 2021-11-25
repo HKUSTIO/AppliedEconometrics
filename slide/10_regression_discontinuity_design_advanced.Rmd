@@ -235,7 +235,7 @@ cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
 - The UI benefit is calculated as 55% of net daily earnings, subject to a maximum benefit level.
 - This creates a piecewise linear relationship between the base year earnings and UI benefits.
 
-## A kink in the relationship between the base year earnings and the average daily UI benefit
+## A kink in the relationship between the base year earnings and the average daily UI benefit<footnote>Figure 2 of Card et al. (2015) </footnote>
 
 
 ```{r, echo = FALSE}
@@ -249,7 +249,7 @@ knitr::include_graphics("../figuretable/10_fig_2.png")
 - In this case, if the derivative of the UI benefit with respect to the base year salary changes at the kink point, then the derivative of the unemployment duration with respect to the base year salary will also change at the kink point.
 - Moreover, if there is no other variable that changes the derivative of the unemployment duration at the kink point, then the latter kink should be caused by the former kink.
 
-## A kink in the relationship between the base year earnings and the unemployment duration
+## A kink in the relationship between the base year earnings and the unemployment duration<footnote>Figure 3 of Card et al. (2015) </footnote>
 
 
 ```{r, echo = FALSE}
