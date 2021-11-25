@@ -267,7 +267,7 @@ where $M_W = I - W(W'W)^{-1}W'$.
 
 - Check the correlation between $Z_l$ and the other initial characteristics $W_{l0}$.
   - If correlated, consider whether it poses any doubt on the exogeneity assumption.
-- Check the correlation between $Z_l$ and placebo outcomes, that is likely to be correlated with the error in the main outcome, but should be unrelated to $Z_l $.
+- Check the correlation between $Z_l$ and placebo outcomes, that is likely to be correlated with the error in the main outcome, but should be unrelated to $Z_l$.
 - If there is a pre-treatment period, test the pre-trend.
 - Check the robustness by using each $z_{k0}$ as $K$ instruments, rather than summarizing to $B_{lt}$.
 
@@ -309,7 +309,7 @@ $$
 $$
 \begin{split}
 \mathbb{E}[\sum_{k = 1}^K g_{kt} \overline{\epsilon}_{kt}] 
-&= \mu \mathbb{E}[\sum_{k = 1}^K \overline{\epsilon}_{kt}] = \mu \mathbb{E}[\sum_{k = 1}^K z_{k0} \sum_{l = 1}^L \epsilon_{lt}]\\
+&= \mu \mathbb{E}[\sum_{k = 1}^K \overline{\epsilon}_{kt}] = \mu \mathbb{E}[\sum_{l = 1}^L \epsilon_{lt} \sum_{k = 1}^K z_{kl0}]\\
 &= \mu \mathbb{E}[\sum_{l = 1}^L \epsilon_{lt}] = 0.
 \end{split}
 $$
@@ -320,7 +320,7 @@ $$
 - __Assumption: Many uncorrelated shocks__
   - For all $k \neq k'$ and $t$:
   $$
-  \mathbb{E}[\sum_{k = 1}^K z_{k0}^2] \to \infty.
+  \mathbb{E}[\sum_{k = 1}^K z_{kl0}^2] \to \infty.
   $$
   $$
   Cov[g_{kt}, g_{k't}| \overline{\epsilon}, z] = 0.
