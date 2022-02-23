@@ -383,7 +383,7 @@ G \\
 G_t
 \end{pmatrix}^{-1},
 $$
-for all $\mathbf{W}$ such that if $G_{ig} = G_{i'g} = 1$ and $\sum_g \overline{W}_g = G_t$.
+for all $\mathbf{W}$ such that if $W_{ig} = W_{i'g} = 1$ and $\sum_g \overline{W}_g = G_t$.
 
 ## Observational studies: Regular assignment mechanisms with compliance
 
