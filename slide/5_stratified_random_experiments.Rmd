@@ -124,7 +124,7 @@ $$
 $$
 \lambda_{g1} \equiv \frac{q_g \cdot e_{g} \cdot (1 - e_g)}{\sum_{g = 1}^G q_g \cdot e_{g} \cdot (1 - e_g)},
 $$
-which gives a higher wright on stratum with a balanced treatment status.
+which gives a higher weight on stratum with a balanced treatment status.
 
 ## Set simulation parameters
 
