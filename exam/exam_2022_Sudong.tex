@@ -1,0 +1,208 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Qualifying Exam for Sudong Hua},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Qualifying Exam for Sudong Hua}
+\author{}
+\date{\vspace{-2.5em}September 9, 2022, 9:30am-12:30pm}
+
+\begin{document}
+\maketitle
+
+\hypertarget{q1-randomization}{%
+\section{Q1: Randomization}\label{q1-randomization}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Explain the definition of the following concepts. You can consider an
+  environment where there are \(N\) subjects, the treatment assignment
+  is binary \(W_i \in \{0, 1\}\), and there is no covariate. Let
+  \(Y_i(0)\) and \(Y_i(1)\) be the potential outcome of subject \(i\)
+  when the treatment is \(W_i = 0\) and \(W_i = 1\).
+
+  \begin{enumerate}
+  \def\labelenumii{\arabic{enumii}.}
+  \tightlist
+  \item
+    Fundamental problem of causal inference.
+  \item
+    Assignment mechanism.
+  \item
+    Probabilistic assignment.
+  \item
+    Randomized experiment.
+  \item
+    Completely randomized experiments.
+  \item
+    Clustered randomized experiments.
+  \item
+    Sharp null hypothesis.
+  \end{enumerate}
+\item
+  There are \(N\) subjects, the treatment assignment is binary
+  \(W_i \in \{0, 1\}\), and there is no covariate. Let \(Y_i(0)\) and
+  \(Y_i(1)\) be the potential outcome of subject \(i\) when the
+  treatment is \(W_i = 0\) and \(W_i = 1\). Consider a completely
+  randomized experiment.
+
+  \begin{enumerate}
+  \def\labelenumii{\arabic{enumii}.}
+  \tightlist
+  \item
+    Define a finite-sample average treatment effect.
+  \item
+    Define a difference-in-means estimator for the finite-sample average
+    treatment effect.
+  \item
+    Show that the difference-in-means estimator is unbiased for the
+    finite-sample average treatment effect when the uncertainty solely
+    comes from the randomized experiment.
+  \end{enumerate}
+\item
+  There is a sample of \(N\) subjects drawn radomly from a population,
+  the treatment assignment is binary \(W_i \in \{0, 1\}\), and there is
+  no covariate. Consider a completely randomized experiment for the
+  sample. Suppose that there is a one-sided non-compliance. Let
+  \(D_i \in \{0, 1\}\) be the binary treatment receipt variable.
+
+  \begin{enumerate}
+  \def\labelenumii{\arabic{enumii}.}
+  \tightlist
+  \item
+    Define the potential outcome model when there is an one-sided
+    non-compliance.
+  \item
+    Define the finite-sample intent-to-treat effect.
+  \item
+    Define an estimator for the finite-sample intent-to-treat effect and
+    show that it is unbiased when the uncertainty solely comes from the
+    randomized experiment.,
+  \item
+    Define the population local average treatment effect.
+  \item
+    Define an estimator for the population local average treatment
+    effect and state conditions under which the estimator is consitent
+    for the population local average treatment effect.
+  \end{enumerate}
+\end{enumerate}
+
+\hypertarget{q2-regression-discontinuity}{%
+\section{Q2: Regression
+Discontinuity}\label{q2-regression-discontinuity}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  There is a sample of \(N\) subjects drawn randomly from a population,
+  each subject has a score \(X_i\), and \(c\) is a known cutoff for the
+  assignment of a treatment, i.e., \(W_i = 1\{X_i \ge c\}\). Let
+  \(Y_i(0)\) and \(Y_i(1)\) be the potential outcome of subject \(i\)
+  when the treatment is \(W_i = 0\) and \(W_i = 1\). Assume the perfect
+  compliance.
+
+  \begin{enumerate}
+  \def\labelenumii{\arabic{enumii}.}
+  \tightlist
+  \item
+    Define the population sharp regression discontinuity (RD) treatment
+    effect.
+  \item
+    Suppose that the regression functions \(\mathbb{E}[Y_i(1)|X_i = x]\)
+    and \(\mathbb{E}[Y_i(0)|X_i = x]\) is continuous at \(x = c\). Show
+    that the population RD treatment effect is identified.
+  \item
+    Suppose that you estimate regression functions with a locally linear
+    model and choose the bandwidth to minimize the estimated
+    mean-squared error. What is the difference between the conventional
+    estimator and the bias-corrected estimator?
+  \item
+    If the score variable is bunching at the known cutoff, what could be
+    a concern?
+  \end{enumerate}
+\end{enumerate}
+
+\hypertarget{q3-difference-in-differences}{%
+\section{Q3: Difference in
+Differences}\label{q3-difference-in-differences}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Data is a repeated cross-section sample of \(N\) subjects randomly
+  drawn from a population over two periods. Let \((Y_i, T_i, G_i)\),
+  \(i = 1, \cdots, N\) are the observed outcome, timing of sampling
+  (\(T_i \in \{0, 1\}\)), and the group of subject \(i\)
+  (\(G_i \in \{0, 1\}\)).
+\end{enumerate}
+
+\hypertarget{q4-other-methods}{%
+\section{Q4: Other Methods}\label{q4-other-methods}}
+
+\hypertarget{q5-reading-applied-papers}{%
+\section{Q5: Reading Applied Papers}\label{q5-reading-applied-papers}}
+
+\end{document}
