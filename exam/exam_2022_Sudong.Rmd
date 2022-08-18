@@ -1,10 +1,10 @@
 ---
 title: "Qualifying Exam for Sudong Hua"
 output:
-  html_document:
-    df_print: paged
   pdf_document: 
     latex_engine: xelatex
+  html_document:
+    df_print: paged
 date: "September 9, 2022, 9:30am-12:30pm"
 ---
 
@@ -14,22 +14,19 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # Q1: Randomization
 
-1. Explain the definition of the following concepts. You can consider an environment where there are $N$ subjects, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. 
-    1. Observed outcome.
+1. [10 points] Explain the definition of the following concepts. You can consider an environment where there are $N$ subjects, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. 
     1. Fundamental problem of causal inference.
     1. Assignment mechanism.
-    1. Probabilistic assignment.
     1. Randomized experiment.
-    1. Completely randomized experiments.
     1. Clustered randomized experiments.
     1. Sharp null hypothesis.
   
-1. There are $N$ subjects, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. Consider a completely randomized experiment.
-    1. Define a finite-sample average treatment effect.
-    1. Define a difference-in-means estimator for the finite-sample average treatment effect.
-    1. Show that the difference-in-means estimator is unbiased for the finite-sample average treatment effect when the uncertainty solely comes from the randomized experiment.
+<!-- 1. There are $N$ subjects, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. Consider a completely randomized experiment. -->
+<!--     1. Define a finite-sample average treatment effect. -->
+<!--     1. Define a difference-in-means estimator for the finite-sample average treatment effect. -->
+<!--     1. Show that the difference-in-means estimator is unbiased for the finite-sample average treatment effect when the uncertainty solely comes from the randomized experiment. -->
     
-1. There is a sample of $N$ subjects drawn radomly from a population, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Consider a completely randomized experiment for the sample. Suppose that there is a one-sided non-compliance. Let $D_i \in \{0, 1\}$ be the binary treatment receipt variable.
+1. [15 points] There is a sample of $N$ subjects drawn radomly from a population, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Consider a completely randomized experiment for the sample. Suppose that there is a one-sided non-compliance. Let $D_i \in \{0, 1\}$ be the binary treatment receipt variable.
     1. Define the potential outcome model when there is an one-sided non-compliance.
     1. Define the finite-sample intent-to-treat effect.
     1. Define an estimator for the finite-sample intent-to-treat effect and show that it is unbiased when the uncertainty solely comes from the randomized experiment.,
@@ -39,16 +36,17 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # Q2: Regression Discontinuity
 
-1. There is a sample of $N$ subjects drawn randomly from a population, each subject has a score $X_i$, and $c$ is a known cutoff for the assignment of a treatment, i.e., $W_i = 1\{X_i \ge c\}$. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. Assume the perfect compliance.
+1. [25 pints] There is a sample of $N$ subjects drawn randomly from a population, each subject has a score $X_i$, and $c$ is a known cutoff for the assignment of a treatment, i.e., $W_i = 1\{X_i \ge c\}$. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. Assume the perfect compliance.
     1. Define the population sharp regression discontinuity (RD) treatment effect.
     1. Suppose that the regression functions $\mathbb{E}[Y_i(1)|X_i = x]$ and $\mathbb{E}[Y_i(0)|X_i = x]$ is continuous at $x = c$. Show that the population RD treatment effect is identified.
     1. Suppose that you estimate regression functions with a locally linear model and choose the bandwidth to minimize the estimated mean-squared error. What is the difference between the conventional estimator and the bias-corrected estimator? 
     1. If the score variable is bunching at the known cutoff, what could be a concern?
+    1. To validate the exclusion restriction of the treatment assignment, what kind of analysis could be done?
     
 
 # Q3: Difference in Differences
 
-1. Data is a repeated cross-section sample of $N$ subjects randomly drawn from a population over two periods, $t = 0, 1$. Let $(Y_i, T_i, G_i)$, $i = 1, \cdots, N$ are the observed outcome, timing of sampling ($T_i \in \{0, 1\}$), and the group of subject $i$ ($G_i \in \{0, 1\}$). The treatment assignment is defined by $D_i = T_i \cdot G_i$, that is, only the group of 1 is assigned treatment only in period $1$. The potential outcomes are $Y_i(0)$ and $Y_i(1)$. Define the population average treatment effect on treated as
+1. [10 points] Data is a repeated cross-section sample of $N$ subjects randomly drawn from a population over two periods, $t = 0, 1$. Let $(Y_i, T_i, G_i)$, $i = 1, \cdots, N$ are the observed outcome, timing of sampling ($T_i \in \{0, 1\}$), and the group of subject $i$ ($G_i \in \{0, 1\}$). The treatment assignment is defined by $D_i = T_i \cdot G_i$, that is, only the group of 1 is assigned treatment only in period $1$. The potential outcomes are $Y_i(0)$ and $Y_i(1)$. Define the population average treatment effect on treated as
 $$
 \tau = \mathbb{E}[Y_i(1)|G_i = 1, T_i = 1] - \mathbb{E}[Y_i(0)|G_i = 1, T_i = 1].
 $$
@@ -59,7 +57,7 @@ $$
     Under what condition can this object coincides with the averagte average treatment effect on treated?
     1. Show that they actuall coincide under the assumption.
 
-1. Data is a panel sample of $N$ subjects randmly drawn from a population and observed over $t = 1, \cdots, T$ periods. For each subject $i$, $(Y_{it}, G_{i})$ is observed, where $Y_{it}$ is the outcome of the subject in period $t$ and $G_{i}$ is the group of the subject. The treatment assignment is defined by $D_{it} = 1\{t \ge q\}$, that is, only group 1 is treated in period $q$ and thereafter. The potential outcomes are $Y_i(0)$ and $Y_i(1)$. Define the average treatment effect on treated in period $t = q, \cdots, T$ as
+1. [15 points] Data is a panel sample of $N$ subjects randmly drawn from a population and observed over $t = 1, \cdots, T$ periods. For each subject $i$, $(Y_{it}, G_{i})$ is observed, where $Y_{it}$ is the outcome of the subject in period $t$ and $G_{i}$ is the group of the subject. The treatment assignment is defined by $D_{it} = 1\{t \ge q\}$, that is, only group 1 is treated in period $q$ and thereafter. The potential outcomes are $Y_i(0)$ and $Y_i(1)$. Define the average treatment effect on treated in period $t = q, \cdots, T$ as
 $$
 \tau_t = \mathbb{E}[Y_{it}(1) - Y_{it}(0)|G_i = 1].
 $$
@@ -74,7 +72,7 @@ $$
 
 # Q5: Reading an Applied Paper
 
-1. Read the attached paper on the effect of legalizing immigrants on the crime rate.
+1. [25 points] Read the attached paper on the effect of legalizing immigrants on the crime rate.
     1. The paper uses a fuzzy regression discontinuity (RD) design to estimate the intent-to-treat effect and the local average treatment effect at the cutoff. What is the outcome variable? What is the treatment receipt variable? What are the score variable and the known cutoff?
     1. Why is the setting likely to satisfy the continuity assumption for the RD design?
     1. Describe the procedure to obtain the estimation results of column 2 of Table 3.
