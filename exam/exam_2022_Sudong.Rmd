@@ -29,7 +29,7 @@ knitr::opts_chunk$set(echo = TRUE)
 1. [15 points] There is a sample of $N$ subjects drawn radomly from a population, the treatment assignment is binary $W_i \in \{0, 1\}$, and there is no covariate. Consider a completely randomized experiment for the sample. Suppose that there is a one-sided non-compliance. Let $D_i \in \{0, 1\}$ be the binary treatment receipt variable.
     1. Define the potential outcome model when there is an one-sided non-compliance.
     1. Define the finite-sample intent-to-treat effect.
-    1. Define an estimator for the finite-sample intent-to-treat effect and show that it is unbiased when the uncertainty solely comes from the randomized experiment.,
+    1. Define an estimator for the finite-sample intent-to-treat effect and show that it is unbiased when the uncertainty solely comes from the randomized experiment.
     1. Define the population local average treatment effect.
     1. Define an estimator for the population local average treatment effect and state conditions under which the estimator is consitent for the population local average treatment effect.
     
@@ -38,7 +38,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 1. [25 pints] There is a sample of $N$ subjects drawn randomly from a population, each subject has a score $X_i$, and $c$ is a known cutoff for the assignment of a treatment, i.e., $W_i = 1\{X_i \ge c\}$. Let $Y_i(0)$ and $Y_i(1)$ be the potential outcome of subject $i$ when the treatment is $W_i = 0$ and $W_i = 1$. Assume the perfect compliance.
     1. Define the population sharp regression discontinuity (RD) treatment effect.
-    1. Suppose that the regression functions $\mathbb{E}[Y_i(1)|X_i = x]$ and $\mathbb{E}[Y_i(0)|X_i = x]$ is continuous at $x = c$. Show that the population RD treatment effect is identified.
+    1. Suppose that the regression functions $\mathbb{E}[Y_i(1)|X_i = x]$ and $\mathbb{E}[Y_i(0)|X_i = x]$ are continuous at $x = c$. Show that the population RD treatment effect is identified.
     1. Suppose that you estimate regression functions with a locally linear model and choose the bandwidth to minimize the estimated mean-squared error. What is the difference between the conventional estimator and the bias-corrected estimator? 
     1. If the score variable is bunching at the known cutoff, what could be a concern?
     1. To validate the exclusion restriction of the treatment assignment, what kind of analysis could be done?
@@ -54,7 +54,7 @@ $$
     $$
     \tau_{DID} = [\mathbb{E}(Y_i|G_i = 1, T_i = 1) - \mathbb{E}(Y_i|G_i = 1, T_i = 0)] - [\mathbb{E}(Y_i|G_i = 0, T_i = 1) - \mathbb{E}(Y_i|G_i = 0, T_i = 0)] 
     $$
-    Under what condition can this object coincides with the averagte average treatment effect on treated?
+    Under what condition can this object coincides with the population average treatment effect on treated?
     1. Show that they actuall coincide under the assumption.
 
 1. [15 points] Data is a panel sample of $N$ subjects randmly drawn from a population and observed over $t = 1, \cdots, T$ periods. For each subject $i$, $(Y_{it}, G_{i})$ is observed, where $Y_{it}$ is the outcome of the subject in period $t$ and $G_{i}$ is the group of the subject. The treatment assignment is defined by $D_{it} = 1\{t \ge q\}$, that is, only group 1 is treated in period $q$ and thereafter. The potential outcomes are $Y_i(0)$ and $Y_i(1)$. Define the average treatment effect on treated in period $t = q, \cdots, T$ as
