@@ -40,7 +40,14 @@ knitr::opts_chunk$set(echo = FALSE)
     - [Publisher's website](https://www.cambridge.org/core/books/causal-inference-for-statistics-social-and-biomedical-sciences/71126BE90C58F1A431FE9B2DD07938AB)
   - Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. 
     - [arXiv](http://arxiv.org/abs/1607.00698)
-- Other topics are based on papers.
+    
+## Textbook of Econometrics
+- Regression discontinuity design
+  - Cattaneo, Matias D., Nicolás Idrobo, and Rocío Titiunik. 2020. A Practical Introduction to Regression Discontinuity Designs: Foundations. Cambridge University Press.
+  - Cattaneo, Matias D., Nicolas Idrobo, and Rocio Titiunik. 2020. A Practical Introduction to Regression Discontinuity Designs: Extension. Cambridge University Press.
+- Difference in differences
+  - Roth, Jonathan, Pedro H. C. Sant’Anna, Alyssa Bilinski, and John Poe. “What’s Trending in Difference-in-Differences? A Synthesis of the Recent Econometrics Literature.” Journal of Econometrics 235, no. 2 (August 1, 2023): 2218–44.
+
 
 
 ## Textbook of R
@@ -57,14 +64,14 @@ knitr::opts_chunk$set(echo = FALSE)
 ## Evaluation
 
 - Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
-- Assignment 70\%: 
-  - I will assign at least ten homework.
-  - Students have to write the solution in Rmarkdown and submit the original Rmd file and the compiled HTML file. 
-  - I share the submitted solutions with the other students for their reference.
-- Participation 20\%: 
-  - Every time you ask a question during the class, you will earn 1 point up to 20 points. 
-  - To claim a point, you have to note the question and answer in the designated channel of the Slack workspace.
-- Presentation 10\%.
+- Assignment 50\%: 
+  - I will assign approximately ten pieces of homework. The score is based on the best 5 submissions.
+- Participation 30\%: 
+  - Every time you ask a question during the class, you will earn 1 point up to 30 points. 
+  - To claim a point, you have to note the question and answer in the designated channel of the Discord server.
+- Presentation 20\%.
+  - Each student picks up an empirical microeconomics paper published in the top 5 journals since 2010 and discusses the article in the classroom.
+  - Each student presents twice.
 
 # Setting up the environment
 
