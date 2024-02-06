@@ -67,26 +67,27 @@ H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
 $$
 - Under this null hypothesis, we can infer all the missing potential outcomes from the observed ones.
 - A null hypothesis of this property is called the _sharp null hypothesis_.
-- Under a sharp null hypothesis, we can infer the exact distribution of any statistics that is a function of $\mathbf{Y}^{obs}, \mathbf{W}$, and $\mathbf{X}$.
+- Under a sharp null hypothesis, we can infer the exact distribution of any statistics that is a function of $\mathbf{Y}^{obs}, \mathbf{Z}$, and $\mathbf{W}$.
 
 ## The difference in the means by treatment status
 
 - Consider a statistics:
 $$
-T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X}) \equiv \overline{Y}_t^{obs} - \overline{Y}_c^{ob} = \frac{1}{N_t} \sum_{i: W_i = 1}Y_i^{obs} - \frac{1}{N_c} \sum_{i:W_i = 0} Y_i^{obs}.
+T^{ave}(\mathbf{Z}, \mathbf{Y}^{obs}, \mathbf{W}) \equiv \overline{Y}_t^{obs} - \overline{Y}_c^{ob} = \frac{1}{N_t} \sum_{i: Z_i = 1}Y_i^{obs} - \frac{1}{N_c} \sum_{i:Z_i = 0} Y_i^{obs}.
 $$
-- The p-value of the observation $\mathbf{Y}^{obs}, \mathbf{W}^{obs}$, and $\mathbf{X}$ (where $\mathbf{W}^{obs}$ is the realized treatment assignment) is:
+- The p-value of the observation $\mathbf{Y}^{obs}, \mathbf{Z}^{obs}$, and $\mathbf{W}$ (where $\mathbf{Z}^{obs}$ is the realized treatment assignment) is:
 $$
-p = \mathbb{P}[|T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X})| \ge |T^{ave}(\mathbf{W}^{obs}, \mathbf{Y}^{obs}, \mathbf{X})|],
+p = \mathbb{P}[|T^{ave}(\mathbf{Z}, \mathbf{Y}^{obs}, \mathbf{W})| \ge |T^{ave}(\mathbf{Z}^{obs}, \mathbf{Y}^{obs}, \mathbf{W})|],
 $$
-where the probability is about $\mathbf{W}$.
+where the probability is about $\mathbf{Z}$.
+- It is known as the treatment assignment mechanism.
 
 ## Calculating the p-value
 
-- Without the null hypothesis, we do not know the value of $\mathbf{Y}^{obs}$ when the treatment status $\mathbf{W}$ is changed.
+- Without the null hypothesis, we do not know the value of $\mathbf{Y}^{obs}$ when the treatment status $\mathbf{Z}$ is changed.
 - However, under the null, we know that the treatment status does not change the value of $\mathbf{Y}^{obs}$.
-- Moreover, we know the distribution of $\mathbf{W}$.
-- Then, we can sample $\mathbf{W}$ and estimate the p-value by the empirical probability of the event $|T^{ave}(\mathbf{W}, \mathbf{Y}^{obs}, \mathbf{X})| \ge |T^{ave}(\mathbf{W}^{obs}, \mathbf{Y}^{obs}, \mathbf{X})|$.
+- Moreover, we know the distribution of $\mathbf{Z}$.
+- Then, we can sample $\mathbf{Z}$ and estimate the p-value by the empirical probability of the event $|T^{ave}(\mathbf{Z}, \mathbf{Y}^{obs}, \mathbf{W})| \ge |T^{ave}(\mathbf{Z}^{obs}, \mathbf{Y}^{obs}, \mathbf{W})|$.
 
 ## Generate potential outcomes
 
@@ -152,7 +153,7 @@ R_i \equiv \sum_{j = 1}^N 1_{Y_j^{obs} < Y_i^{obs}} - \frac{N + 1}{2},
 $$
 and consider the difference in means of the ranks by treatment status:
 $$
-T^{rank} \equiv  |\overline{R}_t - \overline{R}_c| \equiv \Bigg| \frac{1}{N_t} \sum_{i: W_i = 1} R_i - \frac{1}{N_c} \sum_{i: W_i = 0} R_i \Bigg|.
+T^{rank} \equiv  |\overline{R}_t - \overline{R}_c| \equiv \Bigg| \frac{1}{N_t} \sum_{i: Z_i = 1} R_i - \frac{1}{N_c} \sum_{i: Z_i = 0} R_i \Bigg|.
 $$
 - We can evaluate that the probability that $T^{rank}$ is greater than the realized $T^{rank}$ by simulation to calculate the p-value.
 - This test is robust to the outliers and the thick-tailed distributions.

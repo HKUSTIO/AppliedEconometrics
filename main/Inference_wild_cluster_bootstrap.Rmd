@@ -1,0 +1,275 @@
+---
+title: "推測統計の諸問題 Inference Issues"
+subtitle: "クラスターブートストラップ: Cluster bootstrap"
+output: 
+  html_document:
+    css: style_do.css
+    #以下設定追加
+    number_sections: yes
+    toc: yes
+    toc_depth: '3'
+    toc_float: yes
+    theme: "spacelab" #"default", "bootstrap", "cerulean", "cosmo", "darkly", "flatly",
+                 # "journal", "lumen", "paper", "readable", "sandstone", "simplex",
+                 # "spacelab", "united", "yeti"
+    highlight: "pygments" #"default", "tango", "pygments", "kate", "monochrome",
+                 # "espresso", "zenburn", "haddock", "textmate"
+    df_print: paged
+    code_folding: show
+#date: '2022-04-19'
+date: '最終更新: `r Sys.Date()`'
+---
+
+ここでは、クラスター相関に頑健な推測を`clubSandwich`パッケージ及び`fwildclusterboot`パッケージを用いて紹介する。
+
+```{r setup, include=FALSE}
+rm(list = ls())
+knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
+library(ggplot2)
+library(fwildclusterboot)
+library(clubSandwich)
+library(tictoc)
+color_main <- scales::viridis_pal(option = "C")(1)
+```
+
+なお、`fwildclusterboot`では`set.seed()`に加えて、`dqrng::dqset.seed()`を固定する
+必要がある。
+
+`function_inference`に定義してある関数`return_dgp_cluster`は、
+`N_C`個のクラスターそれぞれに`N`個の観測を生成し、
+- 正規分布`N(0,1)`に従う`X`
+- 正規分布`N(0,0.1)`に従う誤差項にクラスターごとの正規分布誤差を足した`e`
+から、`Y = 0.5 + X * tau_C + e`を生成する。ここで、`tau_C`はクラスターごとに共通
+な値を与え、`[-2,2]`を等分割した値を与える。
+
+クラスターごとの標本サイズは共通であるので、この時、標本全体として効果は`0`である。
+
+# クラスターの数が少なくないケース
+まずは`N_C`を`100`とする。`lm`の線形回帰出力について、``clubSandwich::vcov``
+及び``clubSandwich::coef_test``を用いれば、クラスター頑健分散推定に基づく推測統計が得られる。
+
+
+この時、`vcov`では分散推定の自由度補正を選択できる。`CR0`は補正がないもの、`CR3`はジャックナイフ分散推定によるものである。
+```{r}
+rm(list=ls())
+N <- 50
+N_C <- 100
+set.seed(1)
+dqrng::dqset.seed(1)
+data <- return_dgp_cluster(N,N_C)
+
+lm_fit <- lm(
+    Y ~ X,
+    data = data
+)
+  
+cat("Heteroskedasticity-robust t-statistics", summary(lm_fit)$coefficients[2,3], "\n")
+
+vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
+vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+
+cat("Cluster-robust t-statistics, CR0", coef_test(lm_fit,vc_cr0,coefs="X")$tstat, "\n")
+cat("Cluster-robust t-statistics, CR3", coef_test(lm_fit,vc_cr3,coefs="X")$tstat, "\n")
+```
+
+一方で、boottest関数はwild cluster-bootstrapによる推測統計を与える。
+```{r}
+p_val_w <- boottest(
+    lm_fit,
+    clustid = "C",
+    param = "X",
+    B = 9999,
+    type = "webb"
+)$p_val
+cat("Wild cluster-bootstrap p-value", p_val_w, "\n")
+```
+
+`N_C`が100の時、`5000`回のシミュレーションの結果は以下のようになった。
+```{r}
+t_w <- rep(NA,5000)
+t_cr0 <- rep(NA,5000)
+t_cr3 <- rep(NA,5000)
+p_cr_w <- rep(NA,5000)
+for (i in seq(1:5000)) {
+  data <- return_dgp_cluster(N,N_C)
+
+  # model with interaction
+  lm_fit <- lm(
+    Y ~ X,
+    data = data
+  )
+  t_w[i] <- summary(lm_fit)$coefficients[2,3]
+
+  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
+  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+
+  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
+  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+
+  invisible(capture.output(boot_lm <- boottest(
+    lm_fit,
+    clustid = "C",
+    param = "X",
+    B = 9999,
+    type = "webb"
+  )))
+  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+}
+```
+
+Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_w) >= 1.965)
+```
+CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr0) >= 1.965)
+```
+CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr3) >= 1.965)
+```
+Wild-cluster bootstrapに基づく(偽)棄却確率：
+```{r}
+mean(p_cr_w < 0.05)
+```
+
+# クラスターの数が少ないケース
+`N_C`が`10`で、`N`が`100`であるとき、クラスターの数はクラスター頑健推定を行うに
+は十分にとは言い難い。
+
+なお、`boottest`のデフォルトである`type=rademacher`では、クラスターの数が`10`程度
+まで少なくなると、とり得る統計量の値に限りがあるとして警告が出る。
+代わりに、`type=webb`を用いると、これは`-1`と`1`に加えて、`-(1/2)^{1/2}`,
+`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`の6点をウェイトとして与える
+(Webb, M. D. 2014. Reworking wild bootstrap based inference for clustered errors.
+Queen’s University, Department of Economics, Working Paper No. 1315. 
+https://ideas.repec.org/p/qed/wpaper/1315.html)
+
+```{r}
+rm(list=ls())
+N <- 50
+N_C <- 10
+set.seed(1)
+dqrng::dqset.seed(1)
+
+data <- return_dgp_cluster(N,N_C)
+lm_fit <- lm(
+    Y ~ X,
+    data = data
+)
+boot_lm <- boottest(
+  lm_fit, 
+  clustid = "C",
+  param = "X",
+  B = 9999
+)
+summary(boot_lm)$statistic
+```
+
+`N_C`が10の時、`5000`回のシミュレーションの結果は以下のようになった。
+```{r}
+t_w <- rep(NA,5000)
+t_cr0 <- rep(NA,5000)
+t_cr3 <- rep(NA,5000)
+p_cr_w <- rep(NA,5000)
+for (i in seq(1:5000)) {
+  data <- return_dgp_cluster(N,N_C)
+
+  # model with interaction
+  lm_fit <- lm(
+    Y ~ X,
+    data = data
+  )
+  t_w[i] <- summary(lm_fit)$coefficients[2,3]
+
+  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
+  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+
+  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
+  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+
+  invisible(capture.output(boot_lm <- boottest(
+    lm_fit,
+    clustid = "C",
+    param = "X",
+    B = 9999,
+    type = "webb"
+  )))
+  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+}
+```
+Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_w) >= 1.965)
+```
+CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr0) >= 1.965)
+```
+CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr3) >= 1.965)
+```
+Wild-cluster bootstrapに基づく(偽)棄却確率：
+```{r}
+mean(p_cr_w < 0.05)
+```
+
+# クラスターの数が極端なケース
+`N_C`が`5`の時、`5000`回のシミュレーションの結果は以下のようになった。
+```{r}
+rm(list=ls())
+N <- 100
+N_C <- 5
+set.seed(1)
+dqrng::dqset.seed(1)
+
+t_w <- rep(NA,5000)
+t_cr0 <- rep(NA,5000)
+t_cr3 <- rep(NA,5000)
+p_cr_w <- rep(NA,5000)
+for (i in seq(1:5000)) {
+  data <- return_dgp_cluster(N,N_C)
+
+  # model with interaction
+  lm_fit <- lm(
+    Y ~ X,
+    data = data
+  )
+  t_w[i] <- summary(lm_fit)$coefficients[2,3]
+
+  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
+  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+
+  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
+  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+
+  invisible(capture.output(boot_lm <- boottest(
+    lm_fit,
+    clustid = "C",
+    param = "X",
+    B = 9999,
+    type = "webb"
+  )))
+  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+}
+```
+
+Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_w) >= 1.965)
+```
+CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr0) >= 1.965)
+```
+CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+```{r}
+mean(abs(t_cr3) >= 1.965)
+```
+Wild-cluster bootstrapに基づく(偽)棄却確率：
+```{r}
+mean(p_cr_w < 0.05)
+```

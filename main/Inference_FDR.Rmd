@@ -1,0 +1,160 @@
+---
+title: "推測統計の諸問題 Inference Issues"
+subtitle: "多重検定: FWER制御"
+output: 
+  html_document:
+    css: style_do.css
+    #以下設定追加
+    number_sections: yes
+    toc: yes
+    toc_depth: '3'
+    toc_float: yes
+    theme: "spacelab" #"default", "bootstrap", "cerulean", "cosmo", "darkly", "flatly",
+                 # "journal", "lumen", "paper", "readable", "sandstone", "simplex",
+                 # "spacelab", "united", "yeti"
+    highlight: "pygments" #"default", "tango", "pygments", "kate", "monochrome",
+                 # "espresso", "zenburn", "haddock", "textmate"
+    df_print: paged
+    code_folding: show
+#date: '2022-04-19'
+date: '最終更新: `r Sys.Date()`'
+---
+
+ここでは、多重検定問題における問題の例と、FDR制御手法を紹介する。
+
+```{r setup, include=FALSE}
+rm(list = ls())
+knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(ggplot2)
+color_main <- scales::viridis_pal(option = "C")(1)
+```
+
+# データの生成
+
+はじめに、シードを固定し、擬似的な無作為実験標本を生成する。
+一様乱数から処置ダミーを生成し、M個の独立な正規乱数を顕在結果とする。
+この時、最初の15個には処置効果を与えるが、残りの45個には処置効果がないとする。
+
+```{r}
+rm(list=ls())
+set.seed(1)
+N <- 500
+M <- 60
+
+Z <- (stats::runif(N) >= 0.5)
+Y <- matrix(stats::rnorm(n=N*15),N,15) + 0.2*Z
+Y <- cbind(Y,matrix(stats::rnorm(n=N*45),N,45))
+df <- data.frame(
+  Z = Z,
+  Y = Y
+)
+```
+
+このとき、1~15までの`Y`には効果があるが、残りの顕在結果`Y`は処置`Z`と無関係であり、回帰係数は`0`となるべきである。
+```{r}
+vec_coefs <- rep(NA,M)
+vec_se <- rep(NA,M)
+vec_t <- rep(NA,M)
+vec_false <- rep(NA,M)
+vec_id <- seq(1,M)
+for (i in seq(1,M)) {
+  fml <- paste0('Y.',i,' ~ Z')
+  res_lm <- summary(stats::lm(formula=fml, data=df))
+  vec_coefs[i] <- res_lm$coefficients[2,1]
+  vec_se[i] <- res_lm$coefficients[2,2]
+  vec_t[i] <- vec_coefs[i]/vec_se[i]
+  vec_false[i] <- (i > 15)
+}
+hist(vec_t[vec_false == FALSE])
+hist(vec_t[vec_false == TRUE])
+```
+
+# 第一種の過誤の制御失敗
+FWER制御と同様に、第一種の過誤が一定確率で生じる。下のグラフでは、棄却した検定の
+うち多くが対立仮説下（`bool_false==FALSE`）であるが、そこに棄却されるべきでない
+帰無仮説下の検定統計量（`bool_false==TRUE`）が含まれている。
+```{r}
+id <- seq(1,M)
+order_t_stat <- order(abs(vec_t))
+abs.t.stats <- abs(vec_t[order_t_stat])
+bool_false <- vec_false[order_t_stat]
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats,colour=bool_false)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=rep(qnorm(1-0.025),M),colour="critical value"))
+print(g)
+```
+
+この時、`11`個の帰無仮説が棄却された。`M`回行われた検定のうち、
+`15`回は対立仮説が正しいわけであるが、
+棄却された検定には帰無仮説が正しいものが含まれている。
+実際、棄却された帰無仮説のうち`3`個は帰無仮説が正しい検定であった。すなわち、
+`False Discovery Rate`は`0.27`である。
+
+```{r}
+p_values <- (1-pnorm(abs(vec_t))) + pnorm(-abs(vec_t))
+cat("Number of tests Rejected: ", sum(p_values <= 0.05), "\n")
+cat("Number of tests Falsely rejected: ", sum(p_values[vec_false == TRUE] <= 0.05), "\n")
+cat("FALSE DISCOVERY RATE: ", sum(p_values[vec_false == TRUE] <= 0.05)/sum(p_values <= 0.05), "\n")
+```
+
+# FDR補正
+ここで、Benjamini-Hochberg法はp値を小さい順に並べた上で、
+`m`個の検定のうち`i`番目のp値が`i/m`を下回るならば、`i`番目より小さいp値の検定を
+全て棄却するというものである。
+帰無仮説の棄却が`7`個に減少した。この時、棄却すべきでない帰無仮説は`1`個しか含まれて
+おらず、FDRを`0.14`まで抑えることができている。
+```{r}
+p_order <- order(p_values, decreasing=FALSE)
+p_values_ordered <- p_values[p_order]
+i <- M+1
+flag_continue <- TRUE
+while (flag_continue & i >= 1) {
+  i <- i - 1
+  if (p_values_ordered[i] <= (i/M) * 0.05) {
+    flag_continue <- FALSE
+  }
+}
+cat("BH critical value: ", p_values_ordered[i], "\n")
+vec_reject <- rep(0,M)
+if (!flag_continue) {
+  vec_reject[vec_id[p_order][1:i]] <- 1  
+}
+
+rejected <- sum(vec_reject)
+rejected_false <- sum(vec_reject * vec_false)
+cat("Number of rejected tests: ", rejected,"\n")
+cat("Number of rejected false nulls: ", rejected_false, "\n")
+cat("False Discovery Rate: ", rejected_false/rejected, "\n")
+```
+
+# Benjamini-Yekutieli
+BH法は検定間が独立な場合に機能することが知られている。
+検定統計量間に
+（理論的には保証されていないが、相関がある場合でも機能することが多い）
+
+一方で以下のBenjamini-Yakutieli法は任意の相関についてFDRを制御できることが示されている。
+しかしながら、BH法の閾値を引き下げるため、BH法よりも必ず保守的になる。
+
+実際、棄却した検定数は`4`個に減少したが、結果FDRは`0.25`に悪化した。
+```{r}
+p_order <- order(p_values, decreasing=FALSE)
+p_values_ordered <- p_values[p_order]
+i <- M+1
+flag_continue <- TRUE
+while (flag_continue & i >= 1) {
+  i <- i - 1
+  if (p_values_ordered[i] <= (i/M) * 0.05 * (1/sum(1/seq(1,M)))) {
+    flag_continue <- FALSE
+  }
+}
+cat("BY critical value: ", p_values_ordered[i], "\n")
+vec_reject <- rep(0,M)
+if (!flag_continue) {
+  vec_reject[vec_id[p_order][1:i]] <- 1  
+}
+
+rejected <- sum(vec_reject)
+rejected_false <- sum(vec_reject * vec_false)
+cat("Number of rejected tests: ", rejected,"\n")
+cat("Number of rejected false nulls: ", rejected_false, "\n")
+cat("False Discovery Rate: ", rejected_false/rejected, "\n")
+```

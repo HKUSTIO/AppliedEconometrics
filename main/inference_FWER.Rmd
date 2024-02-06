@@ -1,0 +1,174 @@
+---
+title: "推測統計の諸問題 Inference Issues"
+subtitle: "多重検定: FWER制御"
+output: 
+  html_document:
+    css: style_do.css
+    #以下設定追加
+    number_sections: yes
+    toc: yes
+    toc_depth: '3'
+    toc_float: yes
+    theme: "spacelab" #"default", "bootstrap", "cerulean", "cosmo", "darkly", "flatly",
+                 # "journal", "lumen", "paper", "readable", "sandstone", "simplex",
+                 # "spacelab", "united", "yeti"
+    highlight: "pygments" #"default", "tango", "pygments", "kate", "monochrome",
+                 # "espresso", "zenburn", "haddock", "textmate"
+    df_print: paged
+    code_folding: show
+#date: '2022-04-19'
+date: '最終更新: `r Sys.Date()`'
+---
+
+ここでは、多重検定問題における問題の例と、FWER制御手法を紹介する。
+
+```{r setup, include=FALSE}
+rm(list = ls())
+knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(kableExtra)
+library(modelsummary)
+library(plm)
+library(did)
+library(bacondecomp)
+library(clubSandwich)
+color_main <- scales::viridis_pal(option = "C")(1)
+```
+
+# データの生成
+
+はじめに、シードを固定し、擬似的な無作為実験標本を生成する。
+一様乱数から処置ダミーを生成し、25個の独立な正規乱数を顕在結果とする。
+
+```{r}
+rm(list=ls())
+set.seed(1)
+N <- 300
+
+df <- data.frame(
+  Z = (stats::runif(N) >= 0.5),
+  Y = matrix(stats::rnorm(n=N*25),N,25)
+)
+```
+
+このとき、処置`Z`と顕在結果`Y`は無関係であり、回帰係数は`0`となるべきである。
+```{r}
+vec_coefs <- rep(NA,25)
+vec_se <- rep(NA,25)
+vec_t <- rep(NA,25)
+for (i in seq(1,25)) {
+  fml <- paste0('Y.',i,' ~ Z')
+  res_lm <- summary(stats::lm(formula=fml, data=df))
+  vec_coefs[i] <- res_lm$coefficients[2,1]
+  vec_se[i] <- res_lm$coefficients[2,2]
+  vec_t[i] <- vec_coefs[i]/vec_se[i]
+}
+```
+
+# 第一種の過誤の制御失敗
+しかしながら、`25`個のうち、二個が棄却されてしまう。これは、仮説検定が
+「帰無仮説が正しいが、誤って棄却する」第一種の過誤を完全には排除できず、
+正規分布に従う統計量の両側検定で閾値を`1.96`とするときは、5\%'の第一種の過誤が
+発生するためである。このように、処置効果が一切生じなくとも、異なる顕在結果に
+ついて検定を繰り返せば、いつかは偶然棄却することになるのである。
+```{r}
+id <- seq(1,25)
+abs.t.stats <- sort(abs(vec_t))
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=rep(qnorm(1-0.025),25),colour="red"))
+print(g)
+```
+
+# FWER補正
+## Bonferroni補正
+この時、Bonferroni補正は、各検定の第一種の過誤確率を検定の数で割って評価する。
+```{r}
+# 通常の2.5%閾値
+print(qnorm(1-0.025))
+
+# 25個の検定を行う場合の閾値
+crit_Bonfe <- qnorm(1-0.025/25)
+print(crit_Bonfe)
+```
+この閾値であれば、全ての検定が棄却されなくなった。
+```{r}
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=rep(crit_Bonfe,25),colour="red"))
+print(g)
+```
+
+しかし、この検定は保守的であり、効果がある場合でも棄却しづらくなってしまう。
+```{r}
+Z <- (stats::runif(N) >= 0.5)
+Y <- matrix(stats::rnorm(n=N*25),N,25) + 0.2*Z
+df_effect <- data.frame(
+  Z = Z,
+  Y = Y
+)
+
+vec_coefs <- rep(NA,25)
+vec_se <- rep(NA,25)
+vec_t <- rep(NA,25)
+for (i in seq(1,25)) {
+  fml <- paste0('Y.',i,' ~ Z')
+  res_lm <- summary(stats::lm(formula=fml, data=df_effect))
+  vec_coefs[i] <- res_lm$coefficients[2,1]
+  vec_se[i] <- res_lm$coefficients[2,2]
+  vec_t[i] <- vec_coefs[i]/vec_se[i]
+}
+abs.t.stats_effect <- sort(abs(vec_t))
+
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=rep(qnorm(1-0.025),25),colour="red"))
+print(g)
+
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=rep(crit_Bonfe,25),colour="red"))
+print(g)
+```
+
+## Bonferroni-Holm
+この時、Bonferroni-Holm検定を用いれば、理論上は、
+より多くの帰無仮説を棄却できるようになる。しかしながら、必ずしも改善されるとは
+限らない。
+```{r}
+crit_Bonfe_Holm <- rep(NA,25)
+for (i in seq(1,25)) {
+ crit_Bonfe_Holm[i] <- qnorm(1-0.025/i)
+}
+
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=crit_Bonfe_Holm,colour="red")) +
+  geom_line(mapping = aes(x=id,y=crit_Bonfe,colour="gray"))
+print(g)
+```
+例えばここで共通要素`U`を導入し、顕在結果間の相関を作ると、
+```{r}
+U <- stats::rnorm(n=N)
+Y <- 0.7*U + 0.3*Y + 0.2*Z
+df_effect_cor <- data.frame(
+  Z = Z,
+  Y = Y
+)
+print(cov(df_effect$Y.1,df_effect$Y.2))
+print(cov(df_effect_cor$Y.1,df_effect_cor$Y.2))
+
+vec_coefs <- rep(NA,25)
+vec_se <- rep(NA,25)
+vec_t <- rep(NA,25)
+for (i in seq(1,25)) {
+  fml <- paste0('Y.',i,' ~ Z')
+  res_lm <- summary(stats::lm(formula=fml, data=df_effect_cor))
+  vec_coefs[i] <- res_lm$coefficients[2,1]
+  vec_se[i] <- res_lm$coefficients[2,2]
+  vec_t[i] <- vec_coefs[i]/vec_se[i]
+}
+abs.t.stats_effect_cor <- sort(abs(vec_t))
+
+g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect_cor)) + geom_point() +
+  geom_line(mapping = aes(x=id,y=crit_Bonfe_Holm,color="Bonferroni-Holm")) +
+  geom_line(mapping = aes(x=id,y=crit_Bonfe,color="Bonferroni"))
+print(g)
+```

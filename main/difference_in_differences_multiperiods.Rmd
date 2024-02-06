@@ -1,0 +1,329 @@
+---
+title: "差の差法推定 Difference-in-Differences"
+subtitle: "処置割り当てが多期間にわたる場合の推定"
+output: 
+  html_document:
+    css: style_do.css
+    #以下設定追加
+    number_sections: yes
+    toc: yes
+    toc_depth: '3'
+    toc_float: yes
+    theme: "spacelab" #"default", "bootstrap", "cerulean", "cosmo", "darkly", "flatly",
+                 # "journal", "lumen", "paper", "readable", "sandstone", "simplex",
+                 # "spacelab", "united", "yeti"
+    highlight: "pygments" #"default", "tango", "pygments", "kate", "monochrome",
+                 # "espresso", "zenburn", "haddock", "textmate"
+    df_print: paged
+    code_folding: show
+#date: '2022-04-19'
+date: '最終更新: `r Sys.Date()`'
+---
+
+ここでは`did`パッケージを用いた差の差方推定を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_did.R`に定義されている。
+
+```{r setup, include=FALSE}
+rm(list = ls())
+knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(kableExtra)
+library(modelsummary)
+library(plm)
+library(did)
+library(bacondecomp)
+library(clubSandwich)
+color_main <- scales::viridis_pal(option = "C")(1)
+```
+
+はじめに、個体数`N`と期間`T`を設定する。
+
+```{r}
+N <- 500
+T0 <- 4
+T1 <- 6
+T <- T0 + T1
+```
+
+## データの生成
+
+統制下の潜在結果関数を以下のように生成する：
+
+```{=latex}
+\begin{align*}
+ y^*_{t}(0) =& a_i + b_t + e_{it}
+\end{align*}
+```
+
+ただし、
+- 固定効果`a_i`: 2020年度大卒女性新卒者初任給を対数正規分布近似したもの。
+- 時間効果`b_t`: 線形トレンド
+- 撹乱項`e_it`: iidの正規分布誤差
+とする。
+
+一方で、処置群ダミー`g_i`は固定効果`a_i`について線形のロジット
+
+```{=latex}
+\begin{align*}
+ P(g_i|a_i) =& \frac{\exp(\alpha_0 + \alpha_1 a_i)}{1 + \exp(\alpha_0 + \alpha_1 a_i)}
+\end{align*}
+```
+
+にて与える。処置`d_it`は処置期間`t \geq T0 + 1`に一斉に与えられるものとし、処置下の潜在結果関数は
+
+```{=latex}
+\begin{align*}
+ y^*_{t}(1) =& y^*_t(0) + d_{it} \tau_i \tau_t
+\end{align*}
+```
+
+で与えられ、`\tau_i \sim N(0.05,0.2)`と`\tau_t ~ U[0.9,1.1]`とする。
+
+```{r}
+set.seed(1)
+df_base <- 
+  AppliedEconometrics::generate_df_no_covariates(
+    N = N, 
+    T = T,
+    T0 = T0
+  )
+```
+
+# 複数時点での処置発生
+
+割り当てが複数期に渡って生じるケースを考える。ここで、共変量`x1_i`, `x2_i`を`(0,0), (1,0), (1,1)`の三値を取る二項変数のペアとし、処置群の割り当てが順序付きロジットで行われているとする。すなわち、
+
+```{=latex}
+\begin{align*}
+ P(g1_i) =& \frac{\exp(\alpha_0 + \alpha^{11} x_{1i} + \alpha^{12}x_{2i})}{1 + \exp(\alpha_0 + \alpha^{11}x_{1i} + \alpha^{12}x_{2i})}\\
+ P(g2_i|x1_i,x2_i) =& \frac{\exp(\alpha_0 + \alpha^{21} x_{1i} + \alpha^{22}x_{2i})}{1 + \exp(\alpha_0 + \alpha^{21} x_{1i} + \alpha^{22}x_{2i}))} - 
+ \frac{\exp(\alpha_0 + \alpha^{11} x_{1i} + \alpha^{12}x_{2i}))}{1 + \exp(\alpha_0 + \alpha^{11} x_{1i} + \alpha^{12}x_{2i})}\\
+ \ldots & \\
+P(g4_i|x1_i,x2_i) =& \frac{\exp(\alpha_0 + \alpha^{41} x_{1i} + \alpha^{42}x_{2i})}{1 + \exp(\alpha_0 + \alpha^{41} x_{1i} + \alpha^{42}x_{2i}))} - 
+ \frac{\exp(\alpha_0 + \alpha^{31} x_{1i} + \alpha^{32}x_{2i}))}{1 + \exp(\alpha_0 + \alpha^{31} x_{1i} + \alpha^{32}x_{2i})}
+ \end{align*}
+```
+
+とする。このとき、
+
+```{r}
+set.seed(1)
+df_nocov <- AppliedEconometrics::generate_df_multiperiod(N=N,T=T,T1=T1,T0=T0,diff_trend = FALSE)
+
+# 処置群割合
+table_by_group <- data.frame(
+  group = c("グループ1",
+               "グループ2",
+               "グループ3",
+               "グループ4",
+               "処置群全体"),
+  fraction = c(mean(df_nocov$g1_i[1:N]),
+               mean(df_nocov$g2_i[1:N]),
+               mean(df_nocov$g3_i[1:N]),
+               mean(df_nocov$g4_i[1:N]),
+               mean(df_nocov$d_it)),
+  att = c(mean(df_nocov$tau_it[(df_nocov$time >= T0+1)&(df_nocov$g1_i == 1)]),
+          mean(df_nocov$tau_it[(df_nocov$time >= T0+2)&(df_nocov$g2_i == 1)]),
+          mean(df_nocov$tau_it[(df_nocov$time >= T0+3)&(df_nocov$g3_i == 1)]),
+          mean(df_nocov$tau_it[(df_nocov$time >= T0+4)&(df_nocov$g4_i == 1)]),
+          mean(df_nocov$tau_it[df_nocov$d_it == 1]))
+)
+table_by_group
+```
+
+5期に処置を受ける群が割合が大きく、正の効果をもつ一方で、6, 7, 8期に処置を受ける群はそれぞれ割合が小さく、負の効果をもち、全体の処置者平均処置効果は小さい正の効果となる場合を考える。
+
+## 修正TWFE推定
+
+すでに見たように、処置時点での層別を適切に行った回帰を行えば、それぞれ本来の異質なATTが推定できる。
+
+```{r}
+lsdv <- plm::plm(
+  formula = y_it ~ d1_it + d2_it + d3_it + d4_it,
+  data = df_nocov, 
+  index = c("id","time"),
+  effect = "twoways")
+summary(lsdv)
+```
+
+## Callaway-Sant'Anna推定
+
+Callaway-Sant'Annaの推定量を用いれば、より詳細な動学的効果を推定し、一様頑健な信頼区間が得られるだけでなく、
+
+```{r}
+result_did <- did::att_gt(
+  yname = "y_it",
+  tname = "time",
+  idname = "id",
+  gname = "group_i",
+  data = df_nocov
+)
+summary(result_did)
+ggdid(result_did)
+print(aggte(MP = result_did, type = "group"))
+```
+
+以下のように、本来得るべきであった集計値が得られる。
+
+```{r}
+print(aggte(MP = result_did, type = "simple"))
+```
+
+## 不適切な信頼区間に基づく推定
+
+以下の推測は不適切である (Stata版ではデフォルトとなっているので注意)
+
+```{r}
+result_did_invalid <- did::att_gt(
+  yname = "y_it",
+  tname = "time",
+  idname = "id",
+  gname = "group_i",
+  data = df_nocov,
+  bstrap = FALSE,
+  cband = FALSE
+)
+summary(result_did_invalid)
+summary(result_did)
+```
+
+
+# 共変量と事前トレンド
+
+## 線形トレンドを共変量依存に変更
+
+さらに、線形トレンドを共変量で異なるように生成する。
+
+```{r}
+set.seed(1)
+df_cov <- AppliedEconometrics::generate_df_multiperiod(N=N,T=T,T1=T1,T0=T0,diff_trend = TRUE)
+```
+
+## 3期目と4期目（統制期間）の観測をグループごとに比較
+
+全体では時間について増加するトレンドを設定しているが、共変量が値を取ると減少トレンドを取るように設定している。
+同時に、共変量が値を取るとき、後から処置を受ける処置群の割合が高くなるように設定しているため、処置群の観測が統制群の観測よりも低く実現する。この並行トレンドの失敗は、共変量で層別することで比較的解消されることがわかる。
+
+```{r}
+df_cov$group_str_i <- "control"
+df_cov$group_str_i[df_cov$group_i>=5] <- "treat"
+
+df_cov$x_str_i <- "00"
+df_cov$x_str_i[df_cov$x1_i==1 & df_cov$x2_i == 0] <- "10"
+df_cov$x_str_i[df_cov$x1_i==1 & df_cov$x2_i == 1] <- "11"
+
+df_compare <- data.frame(
+  y3 = df_cov$y_it[df_cov$time == 3],
+  y4 = df_cov$y_it[df_cov$time == 4],
+  group = df_cov$group_str_i,
+  groupx = df_cov$x_str_i
+)
+
+df_compare_use <- df_compare
+g <- ggplot(df=df_compare_use,mapping=aes(x=df_compare_use$y3,y=df_compare_use$y4,color=df_compare_use$group)) + geom_point() + ylim(c(4.2,6.4)) + xlim(c(4.2,6.4))
+g
+df_compare_use <- df_compare[df_compare$groupx == "00",]
+g <- ggplot(df=df_compare_use,mapping=aes(x=df_compare_use$y3,y=df_compare_use$y4,color=df_compare_use$group)) + geom_point() + ylim(c(4.2,6.4)) + xlim(c(4.2,6.4))
+g
+df_compare_use <- df_compare[df_compare$groupx == "10",]
+g <- ggplot(df=df_compare_use,mapping=aes(x=df_compare_use$y3,y=df_compare_use$y4,color=df_compare_use$group)) + geom_point() + ylim(c(4.2,6.4)) + xlim(c(4.2,6.4))
+g
+df_compare_use <- df_compare[df_compare$groupx == "11",]
+g <- ggplot(df=df_compare_use,mapping=aes(x=df_compare_use$y3,y=df_compare_use$y4,color=df_compare_use$group)) + geom_point() + ylim(c(4.2,6.4)) + xlim(c(4.2,6.4))
+g
+
+```
+
+## 共変量のない推定
+
+事前トレンド仮定が成立しないため結果が大きく変わる上、事前トレンド検定が棄却される。
+
+```{r}
+result_did_cov <- did::att_gt(
+  yname = "y_it",
+  tname = "time",
+  idname = "id",
+  gname = "group_i",
+  data = df_cov
+)
+summary(result_did_cov)
+ggdid(result_did_cov)
+print(aggte(MP = result_did_cov, type = "group"))
+print(aggte(MP = result_did_cov, type = "simple"))
+
+```
+
+## 共変量を含んだ推定
+
+線形トレンド以外を変化させていないため、得られる推定値は本来共変量のない場合と同一である。
+
+```{r}
+result_did_cov <- did::att_gt(
+  yname = "y_it",
+  tname = "time",
+  idname = "id",
+  gname = "group_i",
+  data = df_cov,
+  xformla = ~ 1 + x1_i + x2_i
+)
+summary(result_did_cov)
+ggdid(result_did_cov)
+print(aggte(MP = result_did_cov, type = "group"))
+print(aggte(MP = result_did_cov, type = "simple"))
+```
+
+# 全ての個体が観測期間中に処置を受けてしまう場合
+
+```{r}
+set.seed(1)
+df_nyt <- AppliedEconometrics::generate_df_multiperiod_nyt(N=N,T=T,T1=T1,T0=T0,diff_trend = FALSE)
+
+```
+
+## didパッケージでの実装
+
+以下のようにオプションを指定しないと、処置を受けない統制群の欠如でエラーが発生する
+
+```{r}
+try(
+  result_did_nyt <- did::att_gt(
+    yname = "y_it",
+    tname = "time",
+    idname = "id",
+    gname = "group_i",
+    data = df_nyt
+  )
+)
+```
+
+`control_group`を"notyettreated"に指定すると、全ての処置群の統制期間を統制群として扱う場合の結果が得られる。なお、このオプションは最後まで処置を受けない統制群が存在する場合でも同様に使用でき、その場合は「処置を受けない統制群」と「まだ処置を受けていない処置群」の両方が統制群として扱われる。
+
+```{r}
+result_did_nyt <- did::att_gt(
+  yname = "y_it",
+  tname = "time",
+  idname = "id",
+  gname = "group_i",
+  data = df_nyt,
+  control_group = "notyettreated"
+)
+
+summary(result_did_nyt)
+ggdid(result_did_nyt)
+print(aggte(MP = result_did_nyt, type = "group"))
+print(aggte(MP = result_did_nyt, type = "simple"))
+```
+
+## 期間打ち切りによる対処
+
+なお、この場合は`T = 9`で観測を打ち切り、`T=10`にて最後に処置を受ける群を統制群として扱うことで対処することもできる。なお、本例では処置効果に時系列の異質性を持たないため、結果は大きく変わらない。
+
+```{r}
+lsdv <- plm::plm(
+  formula = y_it ~ d1_it + d2_it + d3_it + d4_it,
+  data = df_nyt[df_nyt$time < 10,], 
+  index = c("id","time"),
+  effect = "twoways")
+summary(lsdv)
+```
