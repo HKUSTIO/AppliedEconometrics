@@ -27,14 +27,13 @@ library(kableExtra)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-ここでは「5 フィッシャーのp値」の手法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_randomized.R`に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。その実現した処置ベクトルと顕在結果をもとに、平均の差にもとづく検定統計量を計算し、最後にブートストラップ法を用いてフィッシャーのp値を数値的に求める。
+Here we implement the method of "5 Fisher's p-value". The functions called from `AppliedEconometrics` are defined in `R/functions_randomized.R`. First, we generate the potential outcomes of the sample, and then we generate the treatment vector and the realized outcomes. Based on the realized treatment vector and outcomes, we calculate the test statistic based on the difference in means, and finally, we numerically calculate Fisher's p-value using the bootstrap method.
 
+# Generating simulation data
 
-# シミュレーションデータの生成
+## Setting constants and parameters
 
-## 定数とパラメータの設定
-
-はじめに、シードを固定して、個体数`N`、モンテカルロシミュレーションのドローの数`R`、処置群のサイズ`N_1`を設定する。
+First, we set the seed, the number of individuals `N`, the number of draws in the Monte Carlo simulation `R`, and the size of the treatment group `N_1`.
 
 ```{r}
 set.seed(1)
@@ -43,15 +42,15 @@ R <- 1000
 N_1 <- 500
 ```
 
-つぎに、母集団における平均処置効果`tau_population`を設定する。
+Next, we set the average treatment effect in the population `tau_population`.
 
 ```{r}
 tau_population <- 0.2
 ```
 
-## データの生成
+## Generating data
 
-以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。無作為抽出された標本における平均処置効果`tau`も計算する。
+We generate the potential outcomes of the sample based on the above constants and parameters. This operation corresponds to one random draw. We also calculate the average treatment effect `tau` in the sample.
 
 ```{r}
 outcome_potential <-
@@ -87,9 +86,7 @@ outcome_potential %>%
 tau
 ```
 
-次に、観察されるデータを生成する。そのために、まず処置ベクトル`z`を生成する。この操作が一回の無作為化実験にあたる。さらに、実現した処置ベクトルと潜在結果から、顕在結果を計算する。この結果作成される`data_realized`が実際に観測されるデータになる。
-処置ベクトルの割当、顕在結果の生成、検定統計量の計算はp値の計算で同じ手続きを繰り返すことになるので、まずこの処理を関数化する。
-
+Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to one randomization experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and potential outcomes. The resulting `data_realized` is the observed data.
 
 ```{r}
 data_realized <-
@@ -106,11 +103,11 @@ data_realized %>%
   modelsummary::datasummary_skim()
 ```
 
-# 分析
+# Analysis  
 
-## 検定統計量の計算
+## Calculating the test statistic
 
-観測データにもとづいて検定統計量を計算する。この操作もp値の計算で繰り返すことになるので、関数化する。
+We calculate the test statistic based on the observed data. This operation will also be repeated in the calculation of the p-value, so we will make it a function.
 
 ```{r}
 t <- 
@@ -120,10 +117,9 @@ t <-
 t
 ```
 
-# p値の計算
+# Calculating the p-value
 
-次に、モンテカルロシミュレーションによってp値を計算する。まず、$Y_i^\ast(1)=Y_i^\ast(0)$という帰無仮説の下で成立する潜在結果のデータフレームを作成して、そのデータフレーム上で処置ベクトルを無作為に割り当てなおすことで検定統計量の分布を推定する。
-
+Next, we calculate the p-value by Monte Carlo simulation. First, we create a data frame of potential outcomes that holds under the null hypothesis $Y_i^\ast(1)=Y_i^\ast(0)$, and estimate the distribution of the test statistic by re-randomizing the treatment vector on that data frame.
 
 ```{r}
 outcome_potential_null <-
@@ -154,7 +150,7 @@ pvalue <-
 pvalue
 ```
 
-この検定統計量の分布と実現したデータの下での検定統計量の関係は以下のようになっている。
+The relationship between the distribution of the test statistic and the realized test statistic is as follows.
 
 ```{r, echo = FALSE}
 data.frame(
