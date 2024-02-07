@@ -65,25 +65,25 @@ $(document).ready(function() {
 ## Potential outcomes
 
 - The _potential outcome_ is the outcome that could happen when an action was applied to a unit.
-- For example, the potential outcome for me when I take Aspirin, denoted by $Y(Aspirin)$, takes a value of either headache or no headache. 
-- The potential outcome for me when I do not take Aspirin, denoted by $Y(No Aspirin)$, also takes a value of either headache or no headache.
+- For example, the potential outcome for me when I take Aspirin, denoted by $Y^\ast(Aspirin)$, takes a value of either headache or no headache. 
+- The potential outcome for me when I do not take Aspirin, denoted by $Y^\ast(No Aspirin)$, also takes a value of either headache or no headache.
 - Suppose that the true potential outcomes are like: <footnote>Modified Table 1.1 of Imbens and Rubin (2015) </footnote>
 
 
 | Unit | Potential outcomes | |
 |------|--------------------|-|
-| | $Y(Aspirin)$ | $Y(No Aspirin)$ |
+| | $Y^\ast(Aspirin)$ | $Y^\ast(No Aspirin)$ |
 | I | No Headache | Headache |
 
 ## Causal effect
 
-- The causal effect of taking the aspirin for me involves the comparison of two potential outcomes $Y(Aspirin)$ and $Y(No Aspirin)$.
-- If $Y(Aspirin)$ is No Headache and $Y(NoAspirin)$ is Headache, the causal effect is labeled as the Improvement due to Aspirin.<footnote>Table 1.1 of Imbens and Rubin (2015) </footnote>
+- The causal effect of taking the aspirin for me involves the comparison of two potential outcomes $Y^\ast(Aspirin)$ and $Y^\ast(No Aspirin)$.
+- If $Y^\ast(Aspirin)$ is No Headache and $Y^\ast(NoAspirin)$ is Headache, the causal effect is labeled as the Improvement due to Aspirin.<footnote>Table 1.1 of Imbens and Rubin (2015) </footnote>
 
 
 | Unit | Potential outcomes | | Causal effect |
 |------|--------------------|-|---------------|
-| | $Y(Aspirin)$ | $Y(No Aspirin)$ | |
+| | $Y^\ast(Aspirin)$ | $Y^\ast(No Aspirin)$ | |
 | I | No Headache | Headache | Improvement due to Aspirin |
 
 ## Possible causal effects
@@ -92,7 +92,7 @@ $(document).ready(function() {
 
 | Unit | Potential outcomes | | Causal effect |
 |------|--------------------|-|---------------|
-| | $Y(Aspirin)$ | $Y(No Aspirin)$ | |
+| | $Y^\ast(Aspirin)$ | $Y^\ast(No Aspirin)$ | |
 | 1 | No Headache | Headache | Improvement due to Aspirin |
 | 2 | No Headache | No Headache | Headache gone regardless of Aspirin |
 | 3 | Headache | No Headache | Aspirin caused headache |
@@ -101,7 +101,7 @@ $(document).ready(function() {
 ## Observed outcomes
 
 - Suppose that one of the potential outcomes of unit $i$ is observed when a treatment is assigned to the unit.
-- For example, if $Aspirin$ is assigned, then $Y_i = Y_i(Aspirin)$ is observed and if $No Aspirin$ is assigned, then $Y_i = Y_i(No Aspirin)$ is observed.
+- For example, if $Aspirin$ is assigned, then $Y_i = Y_i^\ast(Aspirin)$ is observed and if $No Aspirin$ is assigned, then $Y_i = Y_i^\ast(No Aspirin)$ is observed.
 - $Y_i$ is called the _observed outcome_ of unit $i$, which differs by the assignment to unit $i$.
 
 
@@ -109,9 +109,9 @@ $(document).ready(function() {
 
 - Units: $i = 1, \cdots, N$.
 - Binary treatment indicator: $Z_i \in \{0, 1\}$.
-- Potential outcomes: $Y_i(Z_i)$.
+- Potential outcomes: $Y_i^\ast(Z_i)$.
 - Pre-treatment variabels or covariates: $W_i$.
-- $\mathbf{Y}(0)$: and $\mathbf{Y}(1)$ be the $N$-component column vectors of potential outcomes with $i$th elements equal to $Y_i(0)$ and $Y_i(1)$.
+- $\mathbf{Y}^\ast(0)$: and $\mathbf{Y}^\ast(1)$ be the $N$-component column vectors of potential outcomes with $i$th elements equal to $Y_i^\ast(0)$ and $Y_i^\ast(1)$.
 - $\mathbf{Z}$: $N$-component column vector with $i$th element equal to $Z_i$.
 - $\mathbf{Z}$: $N \times K$ matrix of covariates with $i$th row equal to $W_i$.
 
@@ -120,12 +120,12 @@ $(document).ready(function() {
 
 - The _unit-level causal effects_:
 $$
-Y_i(1) - Y_i(0), i = 1, \cdots, N.
+Y_i^\ast(1) - Y_i^\ast(0), i = 1, \cdots, N.
 $$
 
 - The _average causal effect_:
 $$
-\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)].
+\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 
 ## Causal estimands
@@ -133,20 +133,20 @@ $$
 - The _average causal effect conditional on the covariate_:
 
 $$
-\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, W_i = f}^N [Y_i(1) - Y_i(0)].
+\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, W_i = f}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 
 - The _average causal effect for those who were exposed to it_:
 
 $$
-\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, Z_i = 1}^N [Y_i(1) - Y_i(0)].
+\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, Z_i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 
 ## Causal estimands
 
 - The _average causal effect for positive outcomes_:
 $$
-\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i(0) > 0, Y_i(1) > 0}^N [Y_i(1) - Y_i(0)].
+\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i^\ast(0) > 0, Y_i^\ast(1) > 0}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
   - e.g. effects on wages for employed workers.
   - The definition depends on the potential outcomes but not on observed outcomes.
@@ -154,7 +154,7 @@ $$
 
 - The general function of potential outcomes:
 $$
-\tau = \tau(\mathbf{Y}(0), \mathbf{Y}(1), \mathbf{W}, \mathbf{Z}),
+\tau = \tau(\mathbf{Y}^\ast(0), \mathbf{Y}^\ast(1), \mathbf{W}, \mathbf{Z}),
 $$
     - where $\tau$ is a row-exchangeable function.
 
@@ -163,7 +163,7 @@ $$
 
 | Unit | Potential outcomes | | Causal Effecte |
 |------|--------------------|-|----------------|
-| | $Y_i(0)$ | $Y_i(1)$ | $Y_i(1) - Y_i(0)$ |
+| | $Y_i^\ast(0)$ | $Y_i^\ast(1)$ | $Y_i^\ast(1) - Y_i^\ast(0)$ |
 | Patient 1 | 1 | 7 | 6 |
 | Patient 2 | 6 | 5 | -1 |
 | Patient 3 | 1 | 5 | 4 |
@@ -177,20 +177,20 @@ $$
 
 - The _observed_ outcome of unit $i$ is:
 $$
-Y_i^{obs} = Y_i(Z_i) = 
+Y_i^{obs} = Y_i^\ast(Z_i) = 
 \begin{cases}
-Y_i(0) & \text{   if   } Z_i = 0\\
-Y_i(1) & \text{   if   } Z_i = 1.
+Y_i^\ast(0) & \text{   if   } Z_i = 0\\
+Y_i^\ast(1) & \text{   if   } Z_i = 1.
 \end{cases}
 $$
 
 
 - The _missing_ potential outcome of unit $i$ is:
 $$
-Y_i^{mis} = Y_i(1 - Z_i) = 
+Y_i^{mis} = Y_i^\ast(1 - Z_i) = 
 \begin{cases}
-Y_i(1) & \text{   if   } Z_i = 0\\
-Y_i(0) & \text{   if   } Z_i = 1.
+Y_i^\ast(1) & \text{   if   } Z_i = 0\\
+Y_i^\ast(0) & \text{   if   } Z_i = 1.
 \end{cases}
 $$
 
@@ -228,14 +228,14 @@ $$
 
 ## Assignment mechanism
 
-- The _assignment mechanism_ is a function that assigns probabilities to all $2^N$ possible values for the $N$-vector of assignments $\mathbf{Z}$, given the $N$-vectors of potential outcomes $\mathbf{Y}(0)$ and $\mathbf{Y}(1)$, and given $N \times K$ matrix of covariates $\mathbf{W}$.
+- The _assignment mechanism_ is a function that assigns probabilities to all $2^N$ possible values for the $N$-vector of assignments $\mathbf{Z}$, given the $N$-vectors of potential outcomes $\mathbf{Y}^\ast(0)$ and $\mathbf{Y}^\ast(1)$, and given $N \times K$ matrix of covariates $\mathbf{W}$.
 
 - __Definition: Assignment Mechanism__:
-    - Given a population of $N$ units, the assignment mechanism is a row-exchangeable function $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]$, taking on values in $[0, 1]$, satisfying:
+    - Given a population of $N$ units, the assignment mechanism is a row-exchangeable function $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]$, taking on values in $[0, 1]$, satisfying:
     $$
-    \sum_{\mathbf{Z} \in \{0, 1\}^N} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 1,
+    \sum_{\mathbf{Z} \in \{0, 1\}^N} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 1,
     $$
-    for all $\mathbf{W}$, $\mathbf{Y}(0)$, and $\mathbf{Y}(1)$.
+    for all $\mathbf{W}$, $\mathbf{Y}^\ast(0)$, and $\mathbf{Y}^\ast(1)$.
     
 ## Remarks on the assignment mechanism
 
@@ -248,7 +248,7 @@ $$
 - We can derive the unit assignment probability from the assignment mechanism:
 - __Definition: Unit Assignment Probability__:
     $$
-    p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = \sum_{\mathbf{Z}: Z_i = 1} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]
+    p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) = \sum_{\mathbf{Z}: Z_i = 1} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]
     $$
     
 ## Finite population propensity score
@@ -256,7 +256,7 @@ $$
 - The average unit assignment probability for units with $W_i = x$ is called the _propesity score_ at $x$.
 - __Definition: Finite Population Propensity Score__:
     $$
-    e(x) = \frac{1}{N(x)} \sum_{i: W_i = x} p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)),
+    e(x) = \frac{1}{N(x)} \sum_{i: W_i = x} p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)),
     $$
     where $N(x) = \#\{i = 1, \cdots, N| W_i = x\}$.
     
@@ -274,18 +274,18 @@ $$
 
 - The first restriction limits the dependence of the treatment assignment for unit $i$ on the outcomes and assignments for other units.
 - __Definition: Individualistic Assignemnt__:
-  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _individualistic_ if, for some functions $q(\cdot) \in [0, 1]$:
+  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]$ is _individualistic_ if, for some functions $q(\cdot) \in [0, 1]$:
   $$
-  p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(W_i, Y_i(0), Y_i(1))
+  p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) = q(W_i, Y_i^\ast(0), Y_i^\ast(1))
   $$
 
 ## Probabilistic assignment
 
 - The second restriction requires that every unit has positive probability of being assigned to treatment level 0 and to treatment level 1.
 - __Definition: Probabilistic Assignment__:
-  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _probabilistic_ if:
+  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]$ is _probabilistic_ if:
   $$
-  0 < p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) < 1, \forall \mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0), \forall i.
+  0 < p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) < 1, \forall \mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0), \forall i.
   $$
 
 
@@ -293,18 +293,18 @@ $$
 
 - The third condition states that the assignment does not depend on the potential outcome.
 - __Definition: Unconfounded Assignment__:
-  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]$ is _unconfounded_ if:
+  - An assignment mechanism $\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]$ is _unconfounded_ if:
   $$
-  \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1)', \mathbf{Y}(0)']
+  \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1)', \mathbf{Y}^\ast(0)']
   $$
-  for all $\mathbf{Z}, \mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0), \mathbf{Y}(1)', \mathbf{Y}(0)'$.
+  for all $\mathbf{Z}, \mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0), \mathbf{Y}^\ast(1)', \mathbf{Y}^\ast(0)'$.
 - If an assignment mechanism is unconfounded, we can simplify the assignment to $\mathbb{P}(\mathbf{Z}|\mathbf{W})$.
 
 ## Individualistic, probabilistic, and unconfounded assignment
 
 - The assignment mechanism is written as:
 $$
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}(\mathbf{Z}|\mathbf{W}) = c \cdot \prod_{i = 1}^N q(W_i)^{Z_i} \cdot [1 - q(W_i)]^{1 - Z_i},
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \mathbb{P}(\mathbf{Z}|\mathbf{W}) = c \cdot \prod_{i = 1}^N q(W_i)^{Z_i} \cdot [1 - q(W_i)]^{1 - Z_i},
 $$
 and the propensity score is the unit-level assignment probability:
 $$
@@ -330,25 +330,25 @@ $$
     
 ## Completely randomized experiments
 
-- A fixed number of units, say $N_t$, is drawn at random from the population of $N$ units to receive the active treatment, with the remaining $N_c = N - N_t$ assigned to the control group.
+- A fixed number of units, say $N_1$, is drawn at random from the population of $N$ units to receive the active treatment, with the remaining $N_0 = N - N_1$ assigned to the control group.
 - The assignment probability:
 $$
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 N\\
-N_t
+N_1
 \end{pmatrix}^{-1},
 $$
-for all $\mathbf{Z}$ such that $\sum_{i = 1}^N Z_i = N_t$.
+for all $\mathbf{Z}$ such that $\sum_{i = 1}^N Z_i = N_1$.
 
 ## Stratfied randomized experiments
 
 - First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{X}$, partition $\mathbb{X}$ into $\mathbb{X}_1, \cdots, \mathbb{X}_G$, so that $\bigcup_g \mathbb{X}_g = \mathbb{X}$ and $\mathbb{X}_g \cap \mathbb{X}_{g'} = \emptyset$ if $g \neq g'$.
 - Let $G_{ig} = 1_{W_i \in \mathbf{W}_g}$ and $N_g$ be the number of units in stratum $g$.
-- Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_t$.
+- Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_1$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \prod_{g = 1}^G 
 \begin{pmatrix}
 N_g\\
 N_{tg}
@@ -362,7 +362,7 @@ for all $\mathbf{Z}$ such that $\sum_{i = 1}^N Z_i \cdot G_{ig} = N_{tg}$ for al
 - There are $G = N/2$ strata and $N_g = 2$ and $N_{tg} = 1$ for all $g$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
 $$
 for all $\mathbf{Z}$ such that $\sum_{i = 1}^N Z_i \cdot G_{ig} = 1$ for all $g$.
 
@@ -375,7 +375,7 @@ for all $\mathbf{Z}$ such that $\sum_{i = 1}^N Z_i \cdot G_{ig} = 1$ for all $g$
 - Let $\overline{W}_g = \sum_{i: G_{ig} = 1} Z_i / N_g$ be the average value of $Z_i$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 G \\
 G_t
@@ -410,14 +410,98 @@ for all $\mathbf{Z}$ such that if $W_{ig} = W_{i'g} = 1$ and $\sum_g \overline{W
 
 ## Example
 
-| $i$ | $O_i$ | $Z_i$ | $Y_i(0)$ | $Y_i(1)$ |
-|-----|-------|-------|----------|----------|
-| ~~Patient 1~~ | 0 | 0 | ~~1~~ | ~~7~~ |
-| Patient 2 | 1 | 1 | ~~0~~ | 6 |
-| Patient 3 | 1 | 0 | 1 | ~~5~~ |
-| ~~Patient 4~~ | 0 | 0 | ~~0~~ | ~~8~~ |
-| Patient 4 | 1 | 0 | 0 | ~~8~~ |
-| Patient 5 | 1 | 0 | 1 | ~~7~~ |
+<div style="display: flex; justify-content: center;">
+<table>
+    <tr style="background-color: #EFEFEF;">
+        <th style="padding: 1em; font-family: sans-serif;"> $i$ </th>
+        <th style="padding: 1em; font-family: sans-serif;"> $O_i$ </th>
+        <th style="padding: 1em; font-family: sans-serif;"> $Z_i$ </th>
+        <th colspan="2" style="font-family: sans-serif; background-color: #EFEFEF;"> $Y_i^\ast(\cdot)$ </th>
+    </tr>
+    <tr>
+        <td style="padding: 3em;"> </td>
+        <td style="padding: 3em;"> </td>
+        <td style="padding: 3em;"> </td>
+        <td style="padding: 3em;">0</td>
+        <td style="padding: 3em;">1</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+        <td style="text-decoration: underline; font-family: sans-serif;">350</td>
+        <td>500</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>2</td>
+        <td>1</td>
+        <td>1</td>
+        <td>320</td>
+        <td style="text-decoration: underline; font-family: sans-serif;">700</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>0</td>
+        <td>NA</td>
+        <td>800</td>
+        <td>900</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>0</td>
+        <td>NA</td>
+        <td>700</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>5</td>
+        <td>1</td>
+        <td>0</td>
+        <td style="text-decoration: underline; font-family: sans-serif;">650</td>
+        <td>780</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>0</td>
+        <td>NA</td>
+        <td>320</td>
+        <td>450</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>7</td>
+        <td>1</td>
+        <td>1</td>
+        <td>250</td>
+        <td style="text-decoration: underline; font-family: sans-serif;">400</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>0</td>
+        <td>NA</td>
+        <td>850</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>9</td>
+        <td>1</td>
+        <td>0</td>
+        <td>760</td>
+        <td style="text-decoration: underline; font-family: sans-serif;">820</td>
+    </tr>
+    <tr>
+        <td>10</td>
+        <td>0</td>
+        <td>NA</td>
+        <td>750</td>
+        <td>560</td>
+    </tr>
+</table>
+</div>
+
+- The test score of a student when they took a tutorial.
+- The grey background means the student is sampled.
+- The underline means the student is assigned to the treatment group.
+
 
 # Difference from structural estimation approach
 
@@ -443,6 +527,199 @@ for all $\mathbf{Z}$ such that if $W_{ig} = W_{i'g} = 1$ and $\sum_g \overline{W
   - In structural estimation approach, the economic model is used to derive restrictions.
   - In potential outcome approach, institutional knowledge is used to derive restrictions, and using economic model is avoided.
   - In potential outcome approach, an economic model just gives an interpretation of the result.
+
+# Identification
+
+## Model and the State of the World
+
+- Consider the previous table of student's test score.
+- Suppose that we are interested in the finite-sample average treatment effect.
+- _Model_ $\mathcal{M}$: possible values of $\mathbf{Y}^\ast(\cdot)$ and $\mathbf{P}_Z$.
+- _The state of the world_: a value of $m = (\mathbf{y}^\ast(\cdot), \mathbf{p}_Z) \in \mathcal{M}$.
+  - For example: $\mathbf{y}^\ast(\cdot)$ is as in the table, $\mathbf{p}_Z)$ is a completely randomized experiment.
+- This uniquely determines the value of _parameter of interest_ $\theta$:
+$$
+\theta = \frac{1}{N} \sum_{i = 1}^N [y_i^\ast(1) - y_i^\ast(0)] = 174.  
+$$
+
+## Information and Structure
+
+- _Information_ $\phi$ to the analyst: all information that the analyst has about the model.
+  - Includes the basic setting of the binary potential outcome model.
+  - Incclude the knowledge of the assignment mechanism.
+  - Does not include the potential outcome.
+- _Structure_ $s(\phi, \theta) \subset \mathcal{M}$: the value of $m \in \mathcal{M}$ that is consistent with the information $\phi$ and the value of $\theta$. 
+
+
+## Observationally equivalent and Identification
+
+- Parameter $\theta$ and $\tilde{\theta$ are said to be _observationally equivalent_ if there exist information $\theta$ and $s(\phi, \theta) \neq \emptyset$ and $s(\phi, \tilde{\theta}) \neq \emptyset$.
+  - If two parameters are observationally equivalent, both can be consistent with the information to the analysis.
+- The parameter $\theta$ is said to be _identified if there is no other parameter $\tilde{\theta}$ that is observationally equivalent to $\theta$.
+- The parameter space $\Theta$ is said to be _globally identified_ if every parameter in $\Theta$ is identified.
+
+## Example
+
+- Because $Y_i$ and the assignment mechanism $\mathbf{p}_z$ is included in information $\phi$, the analyst can calculate the following expected value
+$$
+\mathbb{E}\left[\frac{1}{N_1}\sum_{i = 1}^N Z_i Y_i - \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) Y_i\right].
+$$
+
+## Example
+
+- Because the knowledge that the assignment mechanism is unconfounded is included in information $\phi$, the analyt can show that the above is
+$$
+\begin{split}
+    &\frac{1}{N_1} \sum_{i = 1}^N \mathbb{E}[Z_i] Y_i^\ast(1) - \frac{1}{N_0} \sum_{i = 1}^N (1 - \mathbb{E}[Z_i]) Y_i^\ast(0) \\
+    &= \frac{1}{N_1} \sum_{i = 1}^N \frac{N_1}{N} Y_i^\ast(1) - \frac{1}{N_0} \sum_{i = 1}^N \frac{N_0}{N} Y_i^\ast(0) \\
+    &= \frac{1}{N} \sum_{i = 1}^N Y_i^\ast(1) - \frac{1}{N} \sum_{i = 1}^N Y_i^\ast(0) \\
+    &= \theta
+\end{split}
+$$
+
+- The information uniquely determines $\theta$: The parameter $\theta$ is identified.
+
+## Counterexample
+
+- Suppose that assignment mechanism $\mathbf{p}_Z$ is such that assignint tutorial to three students whose individual treatment effect is the highest.
+  - Units 1, 2, 7 are always treated.
+  - Units 5, 9 are never treated.
+  
+## Counterexample
+
+
+<div style="display: flex; justify-content: center; gap: 20px;">
+<div>
+<table style="border-collapse: collapse; margin: auto; font-family: sans-serif;">
+    <tr style="background-color: #EFEFEF;">
+        <th style="padding: 0.5em;">$i$</th>
+        <th colspan="2" style="background-color: #EFEFEF; padding: 0.5em;"></th>
+    </tr>
+    <tr>
+        <td> </td>
+        <td style="padding: 0.5em;">$Y_i^\ast(0)$</td>
+        <td style="padding: 0.5em;">$Y_i^\ast(1)$</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>1</td>
+        <td>350</td>
+        <td style="text-decoration: underline;">500</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>2</td>
+        <td>320</td>
+        <td style="text-decoration: underline;">700</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>800</td>
+        <td>900</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>700</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>5</td>
+        <td style="text-decoration: underline;">650</td>
+        <td>780</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>320</td>
+        <td>450</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>7</td>
+        <td>250</td>
+        <td style="text-decoration: underline;">400</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>850</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>9</td>
+        <td style="text-decoration: underline;">760</td>
+        <td>820</td>
+    </tr>
+    <tr>
+        <td>10</td>
+        <td>750</td>
+        <td>560</td>
+    </tr>
+</table>
+</div>
+<div>
+<table style="border-collapse: collapse; margin: auto; font-family: sans-serif;">
+    <!-- Second table content here -->
+    <tr style="background-color: #EFEFEF;">
+        <th style="padding: 0.5em;">$i$</th>
+        <th colspan="2" style="background-color: #EFEFEF; padding: 0.5em;"></th>
+    </tr>
+    <tr>
+        <td> </td>
+        <td style="padding: 0.5em;">$Y_i^\ast(0)$</td>
+        <td style="padding: 0.5em;">$Y_i^\ast(1)$</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>1</td>
+        <td>[340]</td>
+        <td style="text-decoration: underline;">500</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>2</td>
+        <td>[310]</td>
+        <td style="text-decoration: underline;">700</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>800</td>
+        <td>900</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>700</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>5</td>
+        <td style="text-decoration: underline;">650</td>
+        <td>[790]</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>320</td>
+        <td>450</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>7</td>
+        <td>[240]</td>
+        <td style="text-decoration: underline;">400</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>850</td>
+        <td>900</td>
+    </tr>
+    <tr style="background-color: #656565; color: #FFFFFF;">
+        <td>9</td>
+        <td style="text-decoration: underline;">760</td>
+        <td>[830]</td>
+    </tr>
+    <tr>
+        <td>10</td>
+        <td>750</td>
+        <td>560</td>
+    </tr>
+</table>
+</div>
+</div>
+
+- The value of $\frac{1}{N_1} \sum_{i = 1}^N Z_i Y_i - \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) Y_i$ is always -171.7 because treatment assignment does not change.
+- Change of the model from the left to right does not change $\phi$ including this value because it just modifies the values of potential outcome that are never observed and increases the average treatment effect by 10.
 
 
 ## Reference

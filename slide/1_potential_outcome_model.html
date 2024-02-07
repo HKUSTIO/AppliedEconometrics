@@ -3069,18 +3069,21 @@ var loadDeck = function(event) {
   });
 };
 
-if (document.readyState !== "loading" &&
-    document.querySelector('slides') === null) { 
-  // if the document is done loading but our element hasn't yet appeared, defer
-  // loading of the deck
-  window.setTimeout(function() {
-    loadDeck(null);
-  }, 0);
-} else {
-  // still loading the DOM, so wait until it's finished
-  document.addEventListener("DOMContentLoaded", loadDeck);
-}
+if (!window.Shiny) {
+  // If Shiny is loaded, the slide deck is initialized in ioslides template
 
+  if (document.readyState !== "loading" &&
+      document.querySelector('slides') === null) {
+    // if the document is done loading but our element hasn't yet appeared, defer
+    // loading of the deck
+    window.setTimeout(function() {
+      loadDeck(null);
+    }, 0);
+  } else {
+    // still loading the DOM, so wait until it's finished
+    document.addEventListener("DOMContentLoaded", loadDeck);
+  }
+}
 
 
 </script>
@@ -3197,8 +3200,8 @@ $(document).ready(function() {
 
 <ul>
 <li>The <em>potential outcome</em> is the outcome that could happen when an action was applied to a unit.</li>
-<li>For example, the potential outcome for me when I take Aspirin, denoted by \(Y(Aspirin)\), takes a value of either headache or no headache.</li>
-<li>The potential outcome for me when I do not take Aspirin, denoted by \(Y(No Aspirin)\), also takes a value of either headache or no headache.</li>
+<li>For example, the potential outcome for me when I take Aspirin, denoted by \(Y^\ast(Aspirin)\), takes a value of either headache or no headache.</li>
+<li>The potential outcome for me when I do not take Aspirin, denoted by \(Y^\ast(No Aspirin)\), also takes a value of either headache or no headache.</li>
 <li>Suppose that the true potential outcomes are like: <footnote>Modified Table 1.1 of Imbens and Rubin (2015) </footnote></li>
 </ul>
 
@@ -3210,8 +3213,8 @@ $(document).ready(function() {
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left">\(Y(Aspirin)\)</td>
-<td align="left">\(Y(No Aspirin)\)</td>
+<td align="left">\(Y^\ast(Aspirin)\)</td>
+<td align="left">\(Y^\ast(No Aspirin)\)</td>
 </tr>
 <tr class="even">
 <td align="left">I</td>
@@ -3223,8 +3226,8 @@ $(document).ready(function() {
 </article></slide><slide class=""><hgroup><h2>Causal effect</h2></hgroup><article  id="causal-effect">
 
 <ul>
-<li>The causal effect of taking the aspirin for me involves the comparison of two potential outcomes \(Y(Aspirin)\) and \(Y(No Aspirin)\).</li>
-<li>If \(Y(Aspirin)\) is No Headache and \(Y(NoAspirin)\) is Headache, the causal effect is labeled as the Improvement due to Aspirin.<footnote>Table 1.1 of Imbens and Rubin (2015) </footnote></li>
+<li>The causal effect of taking the aspirin for me involves the comparison of two potential outcomes \(Y^\ast(Aspirin)\) and \(Y^\ast(No Aspirin)\).</li>
+<li>If \(Y^\ast(Aspirin)\) is No Headache and \(Y^\ast(NoAspirin)\) is Headache, the causal effect is labeled as the Improvement due to Aspirin.<footnote>Table 1.1 of Imbens and Rubin (2015) </footnote></li>
 </ul>
 
 <table class = 'rmdtable'>
@@ -3236,8 +3239,8 @@ $(document).ready(function() {
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left">\(Y(Aspirin)\)</td>
-<td align="left">\(Y(No Aspirin)\)</td>
+<td align="left">\(Y^\ast(Aspirin)\)</td>
+<td align="left">\(Y^\ast(No Aspirin)\)</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
@@ -3263,8 +3266,8 @@ $(document).ready(function() {
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left">\(Y(Aspirin)\)</td>
-<td align="left">\(Y(No Aspirin)\)</td>
+<td align="left">\(Y^\ast(Aspirin)\)</td>
+<td align="left">\(Y^\ast(No Aspirin)\)</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
@@ -3297,7 +3300,7 @@ $(document).ready(function() {
 
 <ul>
 <li>Suppose that one of the potential outcomes of unit \(i\) is observed when a treatment is assigned to the unit.</li>
-<li>For example, if \(Aspirin\) is assigned, then \(Y_i = Y_i(Aspirin)\) is observed and if \(No Aspirin\) is assigned, then \(Y_i = Y_i(No Aspirin)\) is observed.</li>
+<li>For example, if \(Aspirin\) is assigned, then \(Y_i = Y_i^\ast(Aspirin)\) is observed and if \(No Aspirin\) is assigned, then \(Y_i = Y_i^\ast(No Aspirin)\) is observed.</li>
 <li>\(Y_i\) is called the <em>observed outcome</em> of unit \(i\), which differs by the assignment to unit \(i\).</li>
 </ul>
 
@@ -3306,9 +3309,9 @@ $(document).ready(function() {
 <ul>
 <li>Units: \(i = 1, \cdots, N\).</li>
 <li>Binary treatment indicator: \(Z_i \in \{0, 1\}\).</li>
-<li>Potential outcomes: \(Y_i(Z_i)\).</li>
+<li>Potential outcomes: \(Y_i^\ast(Z_i)\).</li>
 <li>Pre-treatment variabels or covariates: \(W_i\).</li>
-<li>\(\mathbf{Y}(0)\): and \(\mathbf{Y}(1)\) be the \(N\)-component column vectors of potential outcomes with \(i\)th elements equal to \(Y_i(0)\) and \(Y_i(1)\).</li>
+<li>\(\mathbf{Y}^\ast(0)\): and \(\mathbf{Y}^\ast(1)\) be the \(N\)-component column vectors of potential outcomes with \(i\)th elements equal to \(Y_i^\ast(0)\) and \(Y_i^\ast(1)\).</li>
 <li>\(\mathbf{Z}\): \(N\)-component column vector with \(i\)th element equal to \(Z_i\).</li>
 <li>\(\mathbf{Z}\): \(N \times K\) matrix of covariates with \(i\)th row equal to \(W_i\).</li>
 </ul>
@@ -3317,10 +3320,10 @@ $(document).ready(function() {
 
 <ul>
 <li><p>The <em>unit-level causal effects</em>: \[
-Y_i(1) - Y_i(0), i = 1, \cdots, N.
+Y_i^\ast(1) - Y_i^\ast(0), i = 1, \cdots, N.
 \]</p></li>
 <li><p>The <em>average causal effect</em>: \[
-\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)].
+\tau_{fs} = \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 \]</p></li>
 </ul>
 
@@ -3331,7 +3334,7 @@ Y_i(1) - Y_i(0), i = 1, \cdots, N.
 </ul>
 
 <p>\[
-\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, W_i = f}^N [Y_i(1) - Y_i(0)].
+\tau_{fs}(f) = \frac{1}{N} \sum_{i = 1, W_i = f}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 \]</p>
 
 <ul>
@@ -3339,14 +3342,14 @@ Y_i(1) - Y_i(0), i = 1, \cdots, N.
 </ul>
 
 <p>\[
-\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, Z_i = 1}^N [Y_i(1) - Y_i(0)].
+\tau_{fs, t} = \frac{1}{N} \sum_{i = 1, Z_i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 \]</p>
 
 </article></slide><slide class=""><hgroup><h2>Causal estimands</h2></hgroup><article  id="causal-estimands-2">
 
 <ul>
 <li>The <em>average causal effect for positive outcomes</em>: \[
-\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i(0) &gt; 0, Y_i(1) &gt; 0}^N [Y_i(1) - Y_i(0)].
+\tau_{fs, pos} = \frac{1}{N} \sum_{i = 1, Y_i^\ast(0) &gt; 0, Y_i^\ast(1) &gt; 0}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 \]
 
 <ul>
@@ -3354,7 +3357,7 @@ Y_i(1) - Y_i(0), i = 1, \cdots, N.
 <li>The definition depends on the potential outcomes but not on observed outcomes.</li>
 </ul></li>
 <li>The general function of potential outcomes: \[
-\tau = \tau(\mathbf{Y}(0), \mathbf{Y}(1), \mathbf{W}, \mathbf{Z}),
+\tau = \tau(\mathbf{Y}^\ast(0), \mathbf{Y}^\ast(1), \mathbf{W}, \mathbf{Z}),
 \]
 
 <ul>
@@ -3373,9 +3376,9 @@ Y_i(1) - Y_i(0), i = 1, \cdots, N.
 </tr>
 <tr class="odd">
 <td align="left"></td>
-<td align="left">\(Y_i(0)\)</td>
-<td align="left">\(Y_i(1)\)</td>
-<td align="left">\(Y_i(1) - Y_i(0)\)</td>
+<td align="left">\(Y_i^\ast(0)\)</td>
+<td align="left">\(Y_i^\ast(1)\)</td>
+<td align="left">\(Y_i^\ast(1) - Y_i^\ast(0)\)</td>
 </tr>
 <tr class="even">
 <td align="left">Patient 1</td>
@@ -3417,17 +3420,17 @@ Y_i(1) - Y_i(0), i = 1, \cdots, N.
 
 <ul>
 <li><p>The <em>observed</em> outcome of unit \(i\) is: \[
-Y_i^{obs} = Y_i(Z_i) = 
+Y_i^{obs} = Y_i^\ast(Z_i) = 
 \begin{cases}
-Y_i(0) &amp; \text{   if   } Z_i = 0\\
-Y_i(1) &amp; \text{   if   } Z_i = 1.
+Y_i^\ast(0) &amp; \text{   if   } Z_i = 0\\
+Y_i^\ast(1) &amp; \text{   if   } Z_i = 1.
 \end{cases}
 \]</p></li>
 <li><p>The <em>missing</em> potential outcome of unit \(i\) is: \[
-Y_i^{mis} = Y_i(1 - Z_i) = 
+Y_i^{mis} = Y_i^\ast(1 - Z_i) = 
 \begin{cases}
-Y_i(1) &amp; \text{   if   } Z_i = 0\\
-Y_i(0) &amp; \text{   if   } Z_i = 1.
+Y_i^\ast(1) &amp; \text{   if   } Z_i = 0\\
+Y_i^\ast(0) &amp; \text{   if   } Z_i = 1.
 \end{cases}
 \]</p></li>
 </ul>
@@ -3501,13 +3504,13 @@ Y_i(0) &amp; \text{   if   } Z_i = 1.
 </article></slide><slide class=""><hgroup><h2>Assignment mechanism</h2></hgroup><article  id="assignment-mechanism">
 
 <ul>
-<li><p>The <em>assignment mechanism</em> is a function that assigns probabilities to all \(2^N\) possible values for the \(N\)-vector of assignments \(\mathbf{Z}\), given the \(N\)-vectors of potential outcomes \(\mathbf{Y}(0)\) and \(\mathbf{Y}(1)\), and given \(N \times K\) matrix of covariates \(\mathbf{W}\).</p></li>
+<li><p>The <em>assignment mechanism</em> is a function that assigns probabilities to all \(2^N\) possible values for the \(N\)-vector of assignments \(\mathbf{Z}\), given the \(N\)-vectors of potential outcomes \(\mathbf{Y}^\ast(0)\) and \(\mathbf{Y}^\ast(1)\), and given \(N \times K\) matrix of covariates \(\mathbf{W}\).</p></li>
 <li><p><strong>Definition: Assignment Mechanism</strong>:</p>
 
 <ul>
-<li>Given a population of \(N\) units, the assignment mechanism is a row-exchangeable function \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]\), taking on values in \([0, 1]\), satisfying: \[
-  \sum_{\mathbf{Z} \in \{0, 1\}^N} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 1,
-  \] for all \(\mathbf{W}\), \(\mathbf{Y}(0)\), and \(\mathbf{Y}(1)\).</li>
+<li>Given a population of \(N\) units, the assignment mechanism is a row-exchangeable function \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]\), taking on values in \([0, 1]\), satisfying: \[
+  \sum_{\mathbf{Z} \in \{0, 1\}^N} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 1,
+  \] for all \(\mathbf{W}\), \(\mathbf{Y}^\ast(0)\), and \(\mathbf{Y}^\ast(1)\).</li>
 </ul></li>
 </ul>
 
@@ -3524,7 +3527,7 @@ Y_i(0) &amp; \text{   if   } Z_i = 1.
 <li>Assignment mechanism is a joint probability of assignments for the entire population.</li>
 <li>We can derive the unit assignment probability from the assignment mechanism:</li>
 <li><strong>Definition: Unit Assignment Probability</strong>: \[
-  p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = \sum_{\mathbf{Z}: Z_i = 1} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]
+  p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) = \sum_{\mathbf{Z}: Z_i = 1} \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]
   \]</li>
 </ul>
 
@@ -3533,7 +3536,7 @@ Y_i(0) &amp; \text{   if   } Z_i = 1.
 <ul>
 <li>The average unit assignment probability for units with \(W_i = x\) is called the <em>propesity score</em> at \(x\).</li>
 <li><strong>Definition: Finite Population Propensity Score</strong>: \[
-  e(x) = \frac{1}{N(x)} \sum_{i: W_i = x} p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)),
+  e(x) = \frac{1}{N(x)} \sum_{i: W_i = x} p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)),
   \] where \(N(x) = \#\{i = 1, \cdots, N| W_i = x\}\).</li>
 </ul>
 
@@ -3556,8 +3559,8 @@ Y_i(0) &amp; \text{   if   } Z_i = 1.
 <li><strong>Definition: Individualistic Assignemnt</strong>:
 
 <ul>
-<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]\) is <em>individualistic</em> if, for some functions \(q(\cdot) \in [0, 1]\): \[
-p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(W_i, Y_i(0), Y_i(1))
+<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]\) is <em>individualistic</em> if, for some functions \(q(\cdot) \in [0, 1]\): \[
+p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) = q(W_i, Y_i^\ast(0), Y_i^\ast(1))
 \]</li>
 </ul></li>
 </ul>
@@ -3569,8 +3572,8 @@ p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(W_i, Y_i(0), Y_i(1))
 <li><strong>Definition: Probabilistic Assignment</strong>:
 
 <ul>
-<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]\) is <em>probabilistic</em> if: \[
-0 &lt; p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) &lt; 1, \forall \mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0), \forall i.
+<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]\) is <em>probabilistic</em> if: \[
+0 &lt; p_i(\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)) &lt; 1, \forall \mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0), \forall i.
 \]</li>
 </ul></li>
 </ul>
@@ -3582,9 +3585,9 @@ p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(W_i, Y_i(0), Y_i(1))
 <li><strong>Definition: Unconfounded Assignment</strong>:
 
 <ul>
-<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)]\) is <em>unconfounded</em> if: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1)&#39;, \mathbf{Y}(0)&#39;]
-\] for all \(\mathbf{Z}, \mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0), \mathbf{Y}(1)&#39;, \mathbf{Y}(0)&#39;\).</li>
+<li>An assignment mechanism \(\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)]\) is <em>unconfounded</em> if: \[
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1)&#39;, \mathbf{Y}^\ast(0)&#39;]
+\] for all \(\mathbf{Z}, \mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0), \mathbf{Y}^\ast(1)&#39;, \mathbf{Y}^\ast(0)&#39;\).</li>
 </ul></li>
 <li>If an assignment mechanism is unconfounded, we can simplify the assignment to \(\mathbb{P}(\mathbf{Z}|\mathbf{W})\).</li>
 </ul>
@@ -3593,7 +3596,7 @@ p_i(\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)) = q(W_i, Y_i(0), Y_i(1))
 
 <ul>
 <li>The assignment mechanism is written as: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \mathbb{P}(\mathbf{Z}|\mathbf{W}) = c \cdot \prod_{i = 1}^N q(W_i)^{Z_i} \cdot [1 - q(W_i)]^{1 - Z_i},
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \mathbb{P}(\mathbf{Z}|\mathbf{W}) = c \cdot \prod_{i = 1}^N q(W_i)^{Z_i} \cdot [1 - q(W_i)]^{1 - Z_i},
 \] and the propensity score is the unit-level assignment probability: \[
 e(x) = q(x).
 \]</li>
@@ -3633,14 +3636,14 @@ e(x) = q(x).
 </article></slide><slide class=""><hgroup><h2>Completely randomized experiments</h2></hgroup><article  id="completely-randomized-experiments">
 
 <ul>
-<li>A fixed number of units, say \(N_t\), is drawn at random from the population of \(N\) units to receive the active treatment, with the remaining \(N_c = N - N_t\) assigned to the control group.</li>
+<li>A fixed number of units, say \(N_1\), is drawn at random from the population of \(N\) units to receive the active treatment, with the remaining \(N_0 = N - N_1\) assigned to the control group.</li>
 <li>The assignment probability: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 N\\
-N_t
+N_1
 \end{pmatrix}^{-1},
-\] for all \(\mathbf{Z}\) such that \(\sum_{i = 1}^N Z_i = N_t\).</li>
+\] for all \(\mathbf{Z}\) such that \(\sum_{i = 1}^N Z_i = N_1\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Stratfied randomized experiments</h2></hgroup><article  id="stratfied-randomized-experiments">
@@ -3648,9 +3651,9 @@ N_t
 <ul>
 <li>First partition the population on the basis of covariate values into \(G\) strata, i.e. if the covariate space is \(\mathbb{X}\), partition \(\mathbb{X}\) into \(\mathbb{X}_1, \cdots, \mathbb{X}_G\), so that \(\bigcup_g \mathbb{X}_g = \mathbb{X}\) and \(\mathbb{X}_g \cap \mathbb{X}_{g&#39;} = \emptyset\) if \(g \neq g&#39;\).</li>
 <li>Let \(G_{ig} = 1_{W_i \in \mathbf{W}_g}\) and \(N_g\) be the number of units in stratum \(g\).</li>
-<li>Fix the number of treated units in each stratum as \(N_{tg}\) such that \(\sum_g N_{tg} = N_t\).</li>
+<li>Fix the number of treated units in each stratum as \(N_{tg}\) such that \(\sum_g N_{tg} = N_1\).</li>
 <li>The assignment probability is: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \prod_{g = 1}^G 
 \begin{pmatrix}
 N_g\\
 N_{tg}
@@ -3664,7 +3667,7 @@ N_{tg}
 <li>An extreme case of stratification where each stratum contains exactly one treated unit and exactly one control unit.</li>
 <li>There are \(G = N/2\) strata and \(N_g = 2\) and \(N_{tg} = 1\) for all \(g\).</li>
 <li>The assignment probability is: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \bigg(\frac{1}{2}\bigg)^{\frac{N}{2}},
 \] for all \(\mathbf{Z}\) such that \(\sum_{i = 1}^N Z_i \cdot G_{ig} = 1\) for all \(g\).</li>
 </ul>
 
@@ -3676,7 +3679,7 @@ N_{tg}
 <li>\(G_t\) out of \(G\) clusters are selected randomly to be assigned to the treatment group.</li>
 <li>Let \(\overline{W}_g = \sum_{i: G_{ig} = 1} Z_i / N_g\) be the average value of \(Z_i\).</li>
 <li>The assignment probability is: \[
-\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 G \\
 G_t
@@ -3731,57 +3734,412 @@ G_t
 
 </article></slide><slide class=""><hgroup><h2>Example</h2></hgroup><article  id="example">
 
-<table class = 'rmdtable'>
-<tr class="header">
-<th align="left">\(i\)</th>
-<th align="left">\(O_i\)</th>
-<th align="left">\(Z_i\)</th>
-<th align="left">\(Y_i(0)\)</th>
-<th align="left">\(Y_i(1)\)</th>
+<div style="display: flex; justify-content: center;">
+<table>
+
+<tr style="background-color: #EFEFEF;">
+
+<th style="padding: 1em; font-family: sans-serif;">
+
+\(i\)
+
+</th>
+
+<th style="padding: 1em; font-family: sans-serif;">
+
+\(O_i\)
+
+</th>
+
+<th style="padding: 1em; font-family: sans-serif;">
+
+\(Z_i\)
+
+</th>
+
+<th colspan="2" style="font-family: sans-serif; background-color: #EFEFEF;">
+
+\(Y_i^\ast(\cdot)\)
+
+</th>
+
 </tr>
-<tr class="odd">
-<td align="left"><del>Patient 1</del></td>
-<td align="left">0</td>
-<td align="left">0</td>
-<td align="left"><del>1</del></td>
-<td align="left"><del>7</del></td>
+
+<tr>
+
+<td style="padding: 3em;">
+
+</td>
+
+<td style="padding: 3em;">
+
+</td>
+
+<td style="padding: 3em;">
+
+</td>
+
+<td style="padding: 3em;">
+
+0
+
+</td>
+
+<td style="padding: 3em;">
+
+1
+
+</td>
+
 </tr>
-<tr class="even">
-<td align="left">Patient 2</td>
-<td align="left">1</td>
-<td align="left">1</td>
-<td align="left"><del>0</del></td>
-<td align="left">6</td>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td style="text-decoration: underline; font-family: sans-serif;">
+
+350
+
+</td>
+
+<td>
+
+500
+
+</td>
+
 </tr>
-<tr class="odd">
-<td align="left">Patient 3</td>
-<td align="left">1</td>
-<td align="left">0</td>
-<td align="left">1</td>
-<td align="left"><del>5</del></td>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+2
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+320
+
+</td>
+
+<td style="text-decoration: underline; font-family: sans-serif;">
+
+700
+
+</td>
+
 </tr>
-<tr class="even">
-<td align="left"><del>Patient 4</del></td>
-<td align="left">0</td>
-<td align="left">0</td>
-<td align="left"><del>0</del></td>
-<td align="left"><del>8</del></td>
+
+<tr>
+
+<td>
+
+3
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+NA
+
+</td>
+
+<td>
+
+800
+
+</td>
+
+<td>
+
+900
+
+</td>
+
 </tr>
-<tr class="odd">
-<td align="left">Patient 4</td>
-<td align="left">1</td>
-<td align="left">0</td>
-<td align="left">0</td>
-<td align="left"><del>8</del></td>
+
+<tr>
+
+<td>
+
+4
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+NA
+
+</td>
+
+<td>
+
+700
+
+</td>
+
+<td>
+
+900
+
+</td>
+
 </tr>
-<tr class="even">
-<td align="left">Patient 5</td>
-<td align="left">1</td>
-<td align="left">0</td>
-<td align="left">1</td>
-<td align="left"><del>7</del></td>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+5
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td style="text-decoration: underline; font-family: sans-serif;">
+
+650
+
+</td>
+
+<td>
+
+780
+
+</td>
+
 </tr>
-</table>
+
+<tr>
+
+<td>
+
+6
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+NA
+
+</td>
+
+<td>
+
+320
+
+</td>
+
+<td>
+
+450
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+7
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+250
+
+</td>
+
+<td style="text-decoration: underline; font-family: sans-serif;">
+
+400
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+8
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+NA
+
+</td>
+
+<td>
+
+850
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+9
+
+</td>
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+760
+
+</td>
+
+<td style="text-decoration: underline; font-family: sans-serif;">
+
+820
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+10
+
+</td>
+
+<td>
+
+0
+
+</td>
+
+<td>
+
+NA
+
+</td>
+
+<td>
+
+750
+
+</td>
+
+<td>
+
+560
+
+</td>
+
+</tr>
+
+</table></div>
+
+<ul>
+<li>The test score of a student when they took a tutorial.</li>
+<li>The grey background means the student is sampled.</li>
+<li>The underline means the student is assigned to the treatment group.</li>
+</ul>
 
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Difference from structural estimation approach</h2></hgroup><article  id="difference-from-structural-estimation-approach">
 
@@ -3821,6 +4179,610 @@ G_t
 </ul></li>
 </ul>
 
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Identification</h2></hgroup><article  id="identification">
+
+</article></slide><slide class=""><hgroup><h2>Model and the State of the World</h2></hgroup><article  id="model-and-the-state-of-the-world">
+
+<ul>
+<li>Consider the previous table of student’s test score.</li>
+<li>Suppose that we are interested in the finite-sample average treatment effect.</li>
+<li><em>Model</em> \(\mathcal{M}\): possible values of \(\mathbf{Y}^\ast(\cdot)\) and \(\mathbf{P}_Z\).</li>
+<li><em>The state of the world</em>: a value of \(m = (\mathbf{y}^\ast(\cdot), \mathbf{p}_Z) \in \mathcal{M}\).
+
+<ul>
+<li>For example: \(\mathbf{y}^\ast(\cdot)\) is as in the table, \(\mathbf{p}_Z)\) is a completely randomized experiment.</li>
+</ul></li>
+<li>This uniquely determines the value of <em>parameter of interest</em> \(\theta\): \[
+\theta = \frac{1}{N} \sum_{i = 1}^N [y_i^\ast(1) - y_i^\ast(0)] = 174.  
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Information and Structure</h2></hgroup><article  id="information-and-structure">
+
+<ul>
+<li><em>Information</em> \(\phi\) to the analyst: all information that the analyst has about the model.
+
+<ul>
+<li>Includes the basic setting of the binary potential outcome model.</li>
+<li>Incclude the knowledge of the assignment mechanism.</li>
+<li>Does not include the potential outcome.</li>
+</ul></li>
+<li><em>Structure</em> \(s(\phi, \theta) \subset \mathcal{M}\): the value of \(m \in \mathcal{M}\) that is consistent with the information \(\phi\) and the value of \(\theta\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Observationally equivalent and Identification</h2></hgroup><article  id="observationally-equivalent-and-identification">
+
+<ul>
+<li>Parameter \(\theta\) and \(\tilde{\theta\) are said to be <em>observationally equivalent</em> if there exist information \(\theta\) and \(s(\phi, \theta) \neq \emptyset\) and \(s(\phi, \tilde{\theta}) \neq \emptyset\).
+
+<ul>
+<li>If two parameters are observationally equivalent, both can be consistent with the information to the analysis.</li>
+</ul></li>
+<li>The parameter \(\theta\) is said to be _identified if there is no other parameter \(\tilde{\theta}\) that is observationally equivalent to \(\theta\).</li>
+<li>The parameter space \(\Theta\) is said to be <em>globally identified</em> if every parameter in \(\Theta\) is identified.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Example</h2></hgroup><article  id="example-1">
+
+<ul>
+<li>Because \(Y_i\) and the assignment mechanism \(\mathbf{p}_z\) is included in information \(\phi\), the analyst can calculate the following expected value \[
+\mathbb{E}\left[\frac{1}{N_1}\sum_{i = 1}^N Z_i Y_i - \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) Y_i\right].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Example</h2></hgroup><article  id="example-2">
+
+<ul>
+<li><p>Because the knowledge that the assignment mechanism is unconfounded is included in information \(\phi\), the analyt can show that the above is \[
+\begin{split}
+  &amp;\frac{1}{N_1} \sum_{i = 1}^N \mathbb{E}[Z_i] Y_i^\ast(1) - \frac{1}{N_0} \sum_{i = 1}^N (1 - \mathbb{E}[Z_i]) Y_i^\ast(0) \\
+  &amp;= \frac{1}{N_1} \sum_{i = 1}^N \frac{N_1}{N} Y_i^\ast(1) - \frac{1}{N_0} \sum_{i = 1}^N \frac{N_0}{N} Y_i^\ast(0) \\
+  &amp;= \frac{1}{N} \sum_{i = 1}^N Y_i^\ast(1) - \frac{1}{N} \sum_{i = 1}^N Y_i^\ast(0) \\
+  &amp;= \theta
+\end{split}
+\]</p></li>
+<li><p>The information uniquely determines \(\theta\): The parameter \(\theta\) is identified.</p></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Counterexample</h2></hgroup><article  id="counterexample">
+
+<ul>
+<li>Suppose that assignment mechanism \(\mathbf{p}_Z\) is such that assignint tutorial to three students whose individual treatment effect is the highest.
+
+<ul>
+<li>Units 1, 2, 7 are always treated.</li>
+<li>Units 5, 9 are never treated.</li>
+</ul></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Counterexample</h2></hgroup><article  id="counterexample-1">
+
+<div style="display: flex; justify-content: center; gap: 20px;">
+<div>
+<table style="border-collapse: collapse; margin: auto; font-family: sans-serif;">
+
+<tr style="background-color: #EFEFEF;">
+
+<th style="padding: 0.5em;">
+
+\(i\)
+
+</th>
+
+<th colspan="2" style="background-color: #EFEFEF; padding: 0.5em;">
+
+</th>
+
+</tr>
+
+<tr>
+
+<td>
+
+</td>
+
+<td style="padding: 0.5em;">
+
+\(Y_i^\ast(0)\)
+
+</td>
+
+<td style="padding: 0.5em;">
+
+\(Y_i^\ast(1)\)
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+350
+
+</td>
+
+<td style="text-decoration: underline;">
+
+500
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+2
+
+</td>
+
+<td>
+
+320
+
+</td>
+
+<td style="text-decoration: underline;">
+
+700
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+3
+
+</td>
+
+<td>
+
+800
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+4
+
+</td>
+
+<td>
+
+700
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+5
+
+</td>
+
+<td style="text-decoration: underline;">
+
+650
+
+</td>
+
+<td>
+
+780
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+6
+
+</td>
+
+<td>
+
+320
+
+</td>
+
+<td>
+
+450
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+7
+
+</td>
+
+<td>
+
+250
+
+</td>
+
+<td style="text-decoration: underline;">
+
+400
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+8
+
+</td>
+
+<td>
+
+850
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+9
+
+</td>
+
+<td style="text-decoration: underline;">
+
+760
+
+</td>
+
+<td>
+
+820
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+10
+
+</td>
+
+<td>
+
+750
+
+</td>
+
+<td>
+
+560
+
+</td>
+
+</tr>
+
+</table></div>
+
+<div>
+<table style="border-collapse: collapse; margin: auto; font-family: sans-serif;">
+
+<!-- Second table content here -->
+
+<tr style="background-color: #EFEFEF;">
+
+<th style="padding: 0.5em;">
+
+\(i\)
+
+</th>
+
+<th colspan="2" style="background-color: #EFEFEF; padding: 0.5em;">
+
+</th>
+
+</tr>
+
+<tr>
+
+<td>
+
+</td>
+
+<td style="padding: 0.5em;">
+
+\(Y_i^\ast(0)\)
+
+</td>
+
+<td style="padding: 0.5em;">
+
+\(Y_i^\ast(1)\)
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+1
+
+</td>
+
+<td>
+
+[340]
+
+</td>
+
+<td style="text-decoration: underline;">
+
+500
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+2
+
+</td>
+
+<td>
+
+[310]
+
+</td>
+
+<td style="text-decoration: underline;">
+
+700
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+3
+
+</td>
+
+<td>
+
+800
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+4
+
+</td>
+
+<td>
+
+700
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+5
+
+</td>
+
+<td style="text-decoration: underline;">
+
+650
+
+</td>
+
+<td>
+
+[790]
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+6
+
+</td>
+
+<td>
+
+320
+
+</td>
+
+<td>
+
+450
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+7
+
+</td>
+
+<td>
+
+[240]
+
+</td>
+
+<td style="text-decoration: underline;">
+
+400
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+8
+
+</td>
+
+<td>
+
+850
+
+</td>
+
+<td>
+
+900
+
+</td>
+
+</tr>
+
+<tr style="background-color: #656565; color: #FFFFFF;">
+
+<td>
+
+9
+
+</td>
+
+<td style="text-decoration: underline;">
+
+760
+
+</td>
+
+<td>
+
+[830]
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+10
+
+</td>
+
+<td>
+
+750
+
+</td>
+
+<td>
+
+560
+
+</td>
+
+</tr>
+
+</table></div></div>
+
+<ul>
+<li>The value of \(\frac{1}{N_1} \sum_{i = 1}^N Z_i Y_i - \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) Y_i\) is always -171.7 because treatment assignment does not change.</li>
+<li>Change of the model from the left to right does not change \(\phi\) including this value because it just modifies the values of potential outcome that are never observed and increases the average treatment effect by 10.</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
 
 <ul>
@@ -3857,6 +4819,11 @@ G_t
        window.jQuery(document).on('slideenter', function(e) {
          window.jQuery(e.target).trigger('shown');
       });
+    }
+    if (window.Shiny) {
+      // Initialize slides when this script appears on the page, since it
+      // indicates that the <slides> markup has been fully loaded.
+      window.loadDeck();
     }
   })();
 </script>
