@@ -76,13 +76,13 @@ $(document).ready(function() {
 - Among three assumptions, unconfoundedness is the most controversial.
 - In the super-population setting, unconfoundedness implies:
 $$
-\mathbb{P}[W_i = 1| Y_i(0), Y_i(1), X_i] = \mathbb{P}[W_i = 1| X_i] = e(X_i),
+\mathbb{P}[W_i = 1| Y_i^\ast(0), Y_i^\ast(1), X_i] = \mathbb{P}[W_i = 1| X_i] = e(X_i),
 $$
 or:
 $$
-W_i \perp \!\!\! \perp Y_i(1), Y_i(0) | X_i.
+W_i \perp \!\!\! \perp Y_i^\ast(1), Y_i^\ast(0) | X_i.
 $$
-- This assumption is __not testable__, because it compares the distribution of missing outcomes $Y_i(1 - W_i)$ with the distribution of observed outcomes $Y_i(W_i)$.
+- This assumption is __not testable__, because it compares the distribution of missing outcomes $Y_i^\ast(1 - W_i)$ with the distribution of observed outcomes $Y_i^\ast(W_i)$.
 - Therefore, we need to rely on the background knowledge to justify the assumption: for example, caseworkers assign job training programs according to a known index of observed characteristics.
 
 ## Balancing covariate distributions
@@ -130,15 +130,15 @@ $$
 - __Lemma: Unconfoundedness given a balancing score__
   - In a regular assignment mechanism, the assignment is unconfounded given any balancing score:
   $$
-  W_i \perp \!\!\! \perp Y_i(0), Y_i(1) | b(X_i).
+  W_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | b(X_i).
   $$
 $$
 \begin{split}
-&\mathbb{P}[W_i = 1 | Y_i(0), Y_i(1), b(X_i)]\\
-&= \mathbb{E}[W_i | Y_i(0), Y_i(1), b(X_i)]\\
-&= \mathbb{E}[\mathbb{E}[W_i | Y_i(0), Y_i(1), X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)]\\
-&= \mathbb{E}[\mathbb{E}[W_i | X_i, b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by unconfoundedness}\\
-&= \mathbb{E}[\mathbb{E}[W_i | b(X_i)] | Y_i(0), Y_i(1), b(X_i)] \text{   by balancing score}\\
+&\mathbb{P}[W_i = 1 | Y_i^\ast(0), Y_i^\ast(1), b(X_i)]\\
+&= \mathbb{E}[W_i | Y_i^\ast(0), Y_i^\ast(1), b(X_i)]\\
+&= \mathbb{E}[\mathbb{E}[W_i | Y_i^\ast(0), Y_i^\ast(1), X_i, b(X_i)] | Y_i^\ast(0), Y_i^\ast(1), b(X_i)]\\
+&= \mathbb{E}[\mathbb{E}[W_i | X_i, b(X_i)] | Y_i^\ast(0), Y_i^\ast(1), b(X_i)] \text{   by unconfoundedness}\\
+&= \mathbb{E}[\mathbb{E}[W_i | b(X_i)] | Y_i^\ast(0), Y_i^\ast(1), b(X_i)] \text{   by balancing score}\\
 &= \mathbb{E}[W_i | b(X_i)] \\
 &= \mathbb{P}[W_i = 1 | b(X_i)].
 \end{split}
@@ -168,18 +168,18 @@ $$
 
 - The super-population average tretment effect:
 $$
-\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)] = \mathbb{E}[\tau_{sp}(X_i)],
+\tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)] = \mathbb{E}[\tau_{sp}(X_i)],
 $$
 where $\tau_{sp}(X_i)$ is:
 $$
-\tau_{sp}(X_i) \equiv \mu_t(x) - \mu_c(x) = \mathbb{E}[Y_i(1) - Y_i(0) | X_i = x].
+\tau_{sp}(X_i) \equiv \mu_t(x) - \mu_c(x) = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = x].
 $$
 
 ## Estimands
 
 - The finite-sample average treatment effect:
 $$
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N[Y_i(1) - Y_i(0)].
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N[Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 - It is sometimes useful to estimate the conditional average treatment effect on the value of the pretreatment variables in the finite sample:
 $$
@@ -238,10 +238,10 @@ $$
 \begin{split}
 \mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot W_i}{e(X_i)} \Bigg] 
 &= \mathbb{E}\Bigg[ \mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot W_i}{e(X_i)} \Bigg | X_i \Bigg] \Bigg]\\
-&= \mathbb{E}\Bigg[ \mathbb{E}\Bigg[ \frac{Y_i(1) \cdot W_i}{e(X_i)} \Bigg | X_i \Bigg] \Bigg]\\
-&= \mathbb{E}\Bigg[  \frac{\mathbb{E}[Y_i(1) | X_i] \cdot \mathbb{E}[W_i | X_i]}{e(X_i)}  \Bigg]\\
-&= \mathbb{E}[  \mathbb{E}[Y_i(1) | X_i] ]\\
-&= \mathbb{E}[Y_i(1)].
+&= \mathbb{E}\Bigg[ \mathbb{E}\Bigg[ \frac{Y_i^\ast(1) \cdot W_i}{e(X_i)} \Bigg | X_i \Bigg] \Bigg]\\
+&= \mathbb{E}\Bigg[  \frac{\mathbb{E}[Y_i^\ast(1) | X_i] \cdot \mathbb{E}[W_i | X_i]}{e(X_i)}  \Bigg]\\
+&= \mathbb{E}[  \mathbb{E}[Y_i^\ast(1) | X_i] ]\\
+&= \mathbb{E}[Y_i^\ast(1)].
 \end{split}
 $$
 
@@ -250,7 +250,7 @@ $$
 
 - Similarly, we have:
 $$
-\mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot (1 - W_i)}{1 - e(X_i)} \Bigg] = \mathbb{E}[Y_i(0)].
+\mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot (1 - W_i)}{1 - e(X_i)} \Bigg] = \mathbb{E}[Y_i^\ast(0)].
 $$
 - Then, we can estiamte $\tau_{sp}$ by:
 $$
@@ -307,7 +307,7 @@ $$
 for a partition of the covariates $X_i = (X_i^p, X_i^r)$.
 - Testing this property makes sense if a stronger version of unconfoundedness, __subset unconfoundedness__ , is supposed to hold
 $$
-W_i \perp \!\!\! \perp (Y_i(1), Y_i(0)) | X_i^r.
+W_i \perp \!\!\! \perp (Y_i^\ast(1), Y_i^\ast(0)) | X_i^r.
 $$
 and $X_i^p$ is considered to be the proxiy to the potential outcome, such as the lagged outcomes.
 - This is a design-stage method because the observation of the outcomes is not required.
@@ -324,11 +324,11 @@ W_i =
 $$
 - Moreover, suppose that a stronger version of unconfoundedness, __group unconfoundedness__, is supposed to hold:
 $$
-G_i \perp \!\!\! \perp Y_i(0), Y_i(1) | X_i,
+G_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | X_i,
 $$
 which has a testable implication:
 $$
-G_i \perp \!\!\! \perp Y_i(0) | X_i, G_i \in \{c_1, c_2\} \Leftrightarrow
+G_i \perp \!\!\! \perp Y_i^\ast(0) | X_i, G_i \in \{c_1, c_2\} \Leftrightarrow
 G_i \perp \!\!\! \perp Y_i^{obs} | X_i, G_i \in \{c_1, c_2\}.
 $$
 
@@ -336,7 +336,7 @@ $$
 
 - Again assume __subset unconfoundedness__:
 $$
-W_i \perp \!\!\! \perp (Y_i(1), Y_i(0)) | X_i^r,
+W_i \perp \!\!\! \perp (Y_i^\ast(1), Y_i^\ast(0)) | X_i^r,
 $$
 for a partition of the covariates $X_i = (X_i^p, X_i^r)$.
 - Then, the estimated treatment effect should be robust to the inclusion of $X_i^p$.

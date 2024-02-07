@@ -63,7 +63,7 @@ $(document).ready(function() {
 
 - Consider a finite-sample average treatment effect as an estimand:
 $$
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
 $$
 where $fs$ represents being the finite-sample parameter.
 - Consider that the sample and the potential outcome are fixed, while the treatment assignment is random.
@@ -82,7 +82,7 @@ $$
 
 - The estimator is arranged to:
 $$
-\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0) \Bigg],
+\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_t} \cdot Y_i^\ast(1) + \frac{N}{N_c} \cdot Y_i^\ast(0) \Bigg],
 $$
 where
 $$
@@ -105,10 +105,10 @@ $$
 $$
 where:
 $$
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(0) - \overline{Y}(0)]^2, S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - \overline{Y}(1)]^2, 
+S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i^\ast(0) - \overline{Y}(0)]^2, S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i^\ast(1) - \overline{Y}(1)]^2, 
 $$
 $$
-S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i(1) - Y_i(0) - [\overline{Y}(1) - \overline{Y}(0)]\}^2.
+S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i^\ast(1) - Y_i^\ast(0) - [\overline{Y}(1) - \overline{Y}(0)]\}^2.
 $$
 
 ## Estimating the random assignment variance of $\hat{\tau}_{fs}$
@@ -120,7 +120,7 @@ $$
 $$
 s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{obs})^2.
 $$
-- However, the third term cannot be estimated because it involves the individual causal effect $Y_i(1) - Y_i(0)$.
+- However, the third term cannot be estimated because it involves the individual causal effect $Y_i^\ast(1) - Y_i^\ast(0)$.
 
 ## Neyman's random assignment variance estimator
 
@@ -129,7 +129,7 @@ $$
 \widehat{\mathbb{V}}_{Neyman} \equiv \frac{s_c^2}{N_c} + \frac{s_t^2}{N_t}.
 $$
 - The standard error estimate is good because:
-1. It is conservative: $\widehat{\mathbb{V}}_{Neyman}$ is at least as large as the $\mathbb{V}(\hat{\tau}_{fs})$. It is unbiased when $Y_i(1) - Y_i(0) = \overline{Y}(1) - \overline{Y}(0)$ for all $i$, i.e., when the causal effect is constant.
+1. It is conservative: $\widehat{\mathbb{V}}_{Neyman}$ is at least as large as the $\mathbb{V}(\hat{\tau}_{fs})$. It is unbiased when $Y_i^\ast(1) - Y_i^\ast(0) = \overline{Y}(1) - \overline{Y}(0)$ for all $i$, i.e., when the causal effect is constant.
 1. It is an unbiased estimator for sampling variance of $\hat{\tau}_{fs}$ as an estimator to the super-population average treatment effect.
 
 ## Super-population average treatment effect
@@ -137,28 +137,28 @@ $$
 - Take the sample-based approach, i.e., regard the $N$ sample as a random sample from the infinite super-population.
 - The super-population average treatment effect:
 $$
-\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)],
+\tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)],
 $$
-where the probability is for both $\mathbf{W}, \mathbf{Y}(1)$, and $\mathbf{Y}(0)$. 
+where the probability is for both $\mathbf{W}, \mathbf{Y}^\ast(1)$, and $\mathbf{Y}^\ast(0)$. 
 
 ## Neyman's estimator is an unbiased estimator for $\tau_{sp}$
 
 - With random sampling:
 $$
-\mathbb{E}[\tau_{fs}] = \mathbb{E}[\overline{Y}(1) - \overline{Y}(0)] = \frac{1}{N} \sum_{i = 1}^N \mathbb{E}[Y_i(1) - Y_i(0)] = \tau_{sp}.
+\mathbb{E}[\tau_{fs}] = \mathbb{E}[\overline{Y}(1) - \overline{Y}(0)] = \frac{1}{N} \sum_{i = 1}^N \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)] = \tau_{sp}.
 $$
 - Because $\hat{\tau}_{fs}$ is unbiased for $\tau_{fs}$ by taking expectations due to randomization, further taking the expectation due to sampling shows that $\hat{\tau}_{fs}$ is also unbiased for $\tau_{sp}$.
 
 
 ## Sampling and random assignment variance of $\hat{\tau}_{fs}$
 
-- If this is the estimand, the sampling variance of $\hat{\tau}_{fs}$ due to the randomness of $\mathbf{W}, \mathbf{Y}(1)$, and $\mathbf{Y}(0)$ is:
+- If this is the estimand, the sampling variance of $\hat{\tau}_{fs}$ due to the randomness of $\mathbf{W}, \mathbf{Y}^\ast(1)$, and $\mathbf{Y}^\ast(0)$ is:
 $$
 \mathbb{V}(\hat{\tau}_{fs}) = \frac{\sigma_c^2}{N_c} + \frac{\sigma_t^2}{N_t},
 $$
 where:
 $$
-\sigma_c^2 \equiv \mathbb{V}[Y_i(0)], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)].
+\sigma_c^2 \equiv \mathbb{V}[Y_i^\ast(0)], \sigma_t^2 \equiv \mathbb{V}[Y_i^\ast(1)].
 $$
 
 # Simulation

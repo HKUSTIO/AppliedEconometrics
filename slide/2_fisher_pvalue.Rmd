@@ -63,7 +63,7 @@ $(document).ready(function() {
 
 - Consider the null hypothesis:
 $$
-H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
+H_0: Y_i^\ast(0) = Y_i^\ast(1), \forall i = 1, \cdots, N.
 $$
 - Under this null hypothesis, we can infer all the missing potential outcomes from the observed ones.
 - A null hypothesis of this property is called the _sharp null hypothesis_.

@@ -90,15 +90,15 @@ knitr::include_graphics("../figuretable/9_fig_1.png")
 
 ## Potential and observed outcomes
 
-- Each unit has potential outcomes $Y_i(1)$ and $Y_i(0)$.
-- The observed outcome is $Y_i^{obs} = T_i \cdot Y_i(1) + (1 - D_i) \cdot Y_i(0)$.
-- Assume that $\{Y_i(0), Y_i(1), X_i\}_{i = 1}^n$ is a random sample from a super population.
+- Each unit has potential outcomes $Y_i^\ast(1)$ and $Y_i^\ast(0)$.
+- The observed outcome is $Y_i^{obs} = T_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
+- Assume that $\{Y_i^\ast(0), Y_i^\ast(1), X_i\}_{i = 1}^n$ is a random sample from a super population.
 
 ## Estimand
 
 - We are interested in the _shartp RD treatment effect_:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote>
 $$
-\tau_{srd} \equiv \mathbb{E}[Y_i(1) - Y_i(0) | X_i = c].
+\tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = c].
 $$
 
 ```{r, echo = FALSE, out.width = "40%"}
@@ -108,13 +108,13 @@ knitr::include_graphics("../figuretable/9_fig_2.png")
 
 ## Continuity at the cuttoff
 
-- Assume that the regression functions $\mathbb{E}[Y_i(1) | X_i = x]$ and $\mathbb{E}[Y_i(0)| X_i = x]$ are continuous at $x = c$.
+- Assume that the regression functions $\mathbb{E}[Y_i^\ast(1) | X_i = x]$ and $\mathbb{E}[Y_i^\ast(0)| X_i = x]$ are continuous at $x = c$.
 - Then, we have:
 $$
-\mathbb{E}[Y_i(1) | X_i = c] = \lim_{x \downarrow c} \mathbb{E}[Y_i(1) | X_i = x] = \lim_{x \downarrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(1) | X_i = c] = \lim_{x \downarrow c} \mathbb{E}[Y_i^\ast(1) | X_i = x] = \lim_{x \downarrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
 $$
 $$
-\mathbb{E}[Y_i(0) | X_i = c] = \lim_{x \uparrow c} \mathbb{E}[Y_i(0) | X_i = x] = \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(0) | X_i = c] = \lim_{x \uparrow c} \mathbb{E}[Y_i^\ast(0) | X_i = x] = \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
 $$
 and identify from data.
 
@@ -237,9 +237,9 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25)
 
 - Choose a polynomial order $p$, a kernel function $K(\cdot)$, and a bandwidth $h$.
 - For observations above the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2, \cdots, (X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
-- The estimated intercept from the local weighted regression, $\hat{\mu}_+$, is the point estimator to $\mu_+ \equiv \mathbb{E}[Y_i(1)| X_i = c]$.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_+$, is the point estimator to $\mu_+ \equiv \mathbb{E}[Y_i^\ast(1)| X_i = c]$.
 - For observations below the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2, \cdots, (X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
-- The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i(0)| X_i = c]$.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i^\ast(0)| X_i = c]$.
 - Calculate the sharp RD estimator $\hat{\tau}_{srd} \equiv \hat{\mu}_+ - \hat{\mu}_-$.
 
 ## Local polynomical point estimator <footnote> Figure 12 of Cattaneo et al. (2020) </footnote>
@@ -310,7 +310,7 @@ $$
 $$
 - They depend on the $p + 1$th derivative of the regression function:
 $$
-\mu_+^{(p + 1)} \equiv \lim_{x \downarrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i(0) | X_i = x].
+\mu_+^{(p + 1)} \equiv \lim_{x \downarrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(0) | X_i = x].
 $$
 - We re-estimate the regression function with $p + 1$-order local polynomials and estimate $\mu_+^{(p + 1)}$ and $\mu_-^{(p + 1)}$.
 
@@ -324,7 +324,7 @@ where $f$ is the density at $x = c$.
 - If the density is low, i.e., if the observations are few around the cutoff, the variance is larger.
 - They depend on the variance of the potential outcome:
 $$
-\sigma_+^2 \equiv \lim_{x \downarrow c} \mathbb{V}[Y_i(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow c} \mathbb{V}[Y_i(0) | X_i = x].
+\sigma_+^2 \equiv \lim_{x \downarrow c} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow c} \mathbb{V}[Y_i^\ast(0) | X_i = x].
 $$
 - We can estimate them with the data.
 

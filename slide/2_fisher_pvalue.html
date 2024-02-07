@@ -3069,18 +3069,21 @@ var loadDeck = function(event) {
   });
 };
 
-if (document.readyState !== "loading" &&
-    document.querySelector('slides') === null) { 
-  // if the document is done loading but our element hasn't yet appeared, defer
-  // loading of the deck
-  window.setTimeout(function() {
-    loadDeck(null);
-  }, 0);
-} else {
-  // still loading the DOM, so wait until it's finished
-  document.addEventListener("DOMContentLoaded", loadDeck);
-}
+if (!window.Shiny) {
+  // If Shiny is loaded, the slide deck is initialized in ioslides template
 
+  if (document.readyState !== "loading" &&
+      document.querySelector('slides') === null) {
+    // if the document is done loading but our element hasn't yet appeared, defer
+    // loading of the deck
+    window.setTimeout(function() {
+      loadDeck(null);
+    }, 0);
+  } else {
+    // still loading the DOM, so wait until it's finished
+    document.addEventListener("DOMContentLoaded", loadDeck);
+  }
+}
 
 
 </script>
@@ -3188,7 +3191,7 @@ $(document).ready(function() {
 
 <ul>
 <li>Consider the null hypothesis: \[
-H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
+H_0: Y_i^\ast(0) = Y_i^\ast(1), \forall i = 1, \cdots, N.
 \]</li>
 <li>Under this null hypothesis, we can infer all the missing potential outcomes from the observed ones.</li>
 <li>A null hypothesis of this property is called the <em>sharp null hypothesis</em>.</li>
@@ -3239,6 +3242,11 @@ p = \mathbb{P}[|T^{ave}(\mathbf{Z}, \mathbf{Y}^{obs}, \mathbf{W})| \ge |T^{ave}(
        window.jQuery(document).on('slideenter', function(e) {
          window.jQuery(e.target).trigger('shown');
       });
+    }
+    if (window.Shiny) {
+      // Initialize slides when this script appears on the page, since it
+      // indicates that the <slides> markup has been fully loaded.
+      window.loadDeck();
     }
   })();
 </script>

@@ -71,8 +71,8 @@ $(document).ready(function() {
 - Period: $T_i \in \{0, 1\}$.
 - Group: $G_i \in \{0, 1\}$.
 - Treatment: $D_i = T_i \cdot G_i$.
-- Potential outcomes: $Y_i(0), Y_i(1)$.
-- Observed outcome: $Y_i = D_i \cdot Y_i(1) + (1 - D_i) \cdot Y_i(0)$.
+- Potential outcomes: $Y_i^\ast(0), Y_i^\ast(1)$.
+- Observed outcome: $Y_i = D_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
 
 ## Repeated cros-section 2 x 2 DID parameter
 
@@ -97,12 +97,12 @@ $$
 \tau_{DID} 
 &= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)]\\
 &- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)]\\
-&= [\mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
-&- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)]\\
-&+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)]\\
-&= \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1)\\
-&+ [\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
-&- [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)],
+&= [\mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 1, T_i = 0)]\\
+&- [\mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 0)]\\
+&+ [\mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1)]\\
+&= \mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1)\\
+&+ [\mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i^\ast(0)| G_i = 1, T_i = 0)]\\
+&- [\mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 0)],
 \end{split}
 $$
 - $\tau_{DID}$ is the average treatment effect on $G_i = 1, T_i = 1$ plus the difference in the trends between two groups.
@@ -112,13 +112,13 @@ $$
 - Assume parallel trends between two groups:
 $$
 \begin{split}
-&\mathbb{E}(Y_i(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i(0)| G_i = 1, T_i = 0)]\\
-&= [\mathbb{E}(Y_i(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i(0)| G_i = 0, T_i = 0)].
+&\mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i^\ast(0)| G_i = 1, T_i = 0)]\\
+&= [\mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 0)].
 \end{split}
 $$
 - Then, the DID parameter is the average treatment effect on treated:
 $$
-\tau_{DID} = \mathbb{E}(Y_i(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i(0)|G_i = 1, T_i = 1).
+\tau_{DID} = \mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1).
 $$
 
 ## Panel data

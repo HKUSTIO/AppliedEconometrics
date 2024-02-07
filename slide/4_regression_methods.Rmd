@@ -90,7 +90,7 @@ $(document).ready(function() {
 - Then, the treatment status is randomly assigned and observed outcome is determined.
 - The estimand is the super-population average treatment effect:
 $$
-\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)],
+\tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)],
 $$
 which is the expected value of the unit-level treatment effects under the distribution induced by sampling from the super-population.
 
@@ -98,23 +98,23 @@ which is the expected value of the unit-level treatment effects under the distri
 
 - For each covariate value $X = x$;
 $$
-\mu_c(x) \equiv \mathbb{E}[Y_i(0)|X_i = x], \mu_t \equiv \mathbb{E}[Y_i(1) | X_i = x],
+\mu_c(x) \equiv \mathbb{E}[Y_i^\ast(0)|X_i = x], \mu_t \equiv \mathbb{E}[Y_i^\ast(1) | X_i = x],
 $$
 $$
-\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i(0)|X_i = x], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)|X_i = x],
+\sigma_c^2(x) \equiv \mathbb{V}_c[Y_i^\ast(0)|X_i = x], \sigma_t^2 \equiv \mathbb{V}[Y_i^\ast(1)|X_i = x],
 $$
 $$
-\tau(x) \equiv \mathbb{E}[Y_i(1) - Y_i(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{V}[Y_i(1) - Y_i(0)| X_i = x].
+\tau(x) \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = x], \sigma_{ct}^2(x) \equiv \mathbb{V}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = x].
 $$
 - Marginally:
 $$
-\mu_c \equiv \mathbb{E}[Y_i(0)] = \mathbb{E}[\mu_c(X_i)], \mu_t \equiv \mathbb{E}[Y_i(1)] = \mathbb{E}[\mu_1(X_i)], 
+\mu_c \equiv \mathbb{E}[Y_i^\ast(0)] = \mathbb{E}[\mu_c(X_i)], \mu_t \equiv \mathbb{E}[Y_i^\ast(1)] = \mathbb{E}[\mu_1(X_i)], 
 $$
 $$
-\sigma_c^2 \equiv \mathbb{V}[Y_i(0)] = \mathbb{E}[\sigma_c^2(X_i)] + \mathbb{V}[\mu_c(X_i)],
+\sigma_c^2 \equiv \mathbb{V}[Y_i^\ast(0)] = \mathbb{E}[\sigma_c^2(X_i)] + \mathbb{V}[\mu_c(X_i)],
 $$
 $$
-\sigma_t^2 \equiv \mathbb{V}[Y_i(1)] = \mathbb{E}[\sigma_t^2(X_i)] + \mathbb{V}[\mu_t(X_i)].
+\sigma_t^2 \equiv \mathbb{V}[Y_i^\ast(1)] = \mathbb{E}[\sigma_t^2(X_i)] + \mathbb{V}[\mu_t(X_i)].
 $$
 
 ## Notations
@@ -135,7 +135,7 @@ Y_i^{obs} \equiv \alpha + \tau \cdot W_i + \epsilon_i.
 $$
 - Remark that this linear regression function is correctly specified without loss of generality, because we can set:
 $$
-\alpha = \mu_{c}, \tau = \tau_{sp}, \epsilon_i = Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}]. 
+\alpha = \mu_{c}, \tau = \tau_{sp}, \epsilon_i = Y_i^\ast(0) - \mu_c + W_i \cdot [Y_i^\ast(1) - Y_i^\ast(0) - \tau_{sp}]. 
 $$
 
 ## Define ols estimator of $\tau$
@@ -170,7 +170,7 @@ $$
 - Can we justify this assumption from the random assignment and random sampling?
 - Specifying the linear regression model is equivalent to _defining_ $\epsilon_i$ as follows:
 $$
-\epsilon_i \equiv Y_i(0) - \mu_c + W_i \cdot [Y_i(1) - Y_i(0) - \tau_{sp}].
+\epsilon_i \equiv Y_i^\ast(0) - \mu_c + W_i \cdot [Y_i^\ast(1) - Y_i^\ast(0) - \tau_{sp}].
 $$
 - In other words, can we derive $\mathbb{E}(\epsilon_i | W_i = w) = 0$ for $w = 0, 1$ from random sampling and random assignment?
 
@@ -179,15 +179,15 @@ $$
 - The random sampling allows viewing the potential outcome as random variables.
 - Moreover, the randam assignment implies:
 $$
-\mathbb{P}[W_i = 1|Y_i(0), Y_i(1)] = \mathbb{P}(W_i = 1).
+\mathbb{P}[W_i = 1|Y_i^\ast(0), Y_i^\ast(1)] = \mathbb{P}(W_i = 1).
 $$
 - Therefore:
 $$
-\mathbb{E}[\epsilon_i | W_i = 0] = \mathbb{E}[Y_i(0) - \mu_c| W_i = 0] = \mathbb{E}[Y_i(0) - \mu_c] = 0,
+\mathbb{E}[\epsilon_i | W_i = 0] = \mathbb{E}[Y_i^\ast(0) - \mu_c| W_i = 0] = \mathbb{E}[Y_i^\ast(0) - \mu_c] = 0,
 $$
 and:
 $$
-\mathbb{E}[\epsilon_i | W_i = 1] = \mathbb{E}[Y_i(1) - \mu_c - \tau_{sp}| W_i = 1] = \mathbb{E}[Y_i(1) - \mu_c - \tau_{sp}] = 0. 
+\mathbb{E}[\epsilon_i | W_i = 1] = \mathbb{E}[Y_i^\ast(1) - \mu_c - \tau_{sp}| W_i = 1] = \mathbb{E}[Y_i^\ast(1) - \mu_c - \tau_{sp}] = 0. 
 $$
 
 ## Heteroskedasticity robust sampling variance estimator of $\hat{\tau}_{ols}$
@@ -336,7 +336,7 @@ $$
 ## Can we test the presence of treatment effect heterogeneity?
 
 - Based on the ols estimator $\hat{\tau}_{ols}$ and its sampling variance estimator, we can test the null of $\tau_{sp} = 0$.
-- Can we further test the following null hypothesis?: $Y_i(1) - Y_i(0) = \tau$ for some $\tau$.
+- Can we further test the following null hypothesis?: $Y_i^\ast(1) - Y_i^\ast(0) = \tau$ for some $\tau$.
 
 
 ## Chi-squared test statistics
@@ -346,7 +346,7 @@ Q \equiv \hat{\gamma}_{ols}' \widehat{V}_\gamma^{-1} \hat{\gamma}_{ols},
 $$
 where $\widehat{V}_\gamma$ is the sampling variance estimator for $\hat{\gamma}_{ols}$.
 - __Theorem__:
-  - Suppose we conduct a completely randomized experiment in a random sample from an infinite population. If $Y_i(1) - Y_i(0) = \tau$ for some value $\tau$ and all units, then:
+  - Suppose we conduct a completely randomized experiment in a random sample from an infinite population. If $Y_i^\ast(1) - Y_i^\ast(0) = \tau$ for some value $\tau$ and all units, then:
   1. $\gamma^* = 0$.
   1. $Q \xrightarrow{d} \chi(\text{dim}(X_i))$.
   

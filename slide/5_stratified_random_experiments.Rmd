@@ -68,7 +68,7 @@ $(document).ready(function() {
 - Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_t$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = \prod_{g = 1}^G 
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \prod_{g = 1}^G 
 \begin{pmatrix}
 N_g\\
 N_{tg}
@@ -86,7 +86,7 @@ $$
 
 - Define the finite-sample average treatment effect in strata $g$ as:
 $$
-\tau_{fsg} \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i(1) - Y_i(0)]. 
+\tau_{fsg} \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i^\ast(1) - Y_i^\ast(0)]. 
 $$
 - Let the stratum proportion and the propensity score be:
 $$
@@ -102,7 +102,7 @@ $$
 
 - Consider testing a sharp null hypothesis:
 $$
-H_0: Y_i(0) = Y_i(1), \forall i = 1, \cdots, N.
+H_0: Y_i^\ast(0) = Y_i^\ast(1), \forall i = 1, \cdots, N.
 $$
 - We can consider a type of test statistics:
 $$
@@ -284,7 +284,7 @@ data.frame(statistics = abs(statistics_simulated$tau_1)) %>%
 
 - Consider a finite-sample average treatment effect as an estimand:
 $$
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
 $$
 where $fs$ represents being the finite-sample parameter.
 
@@ -316,11 +316,11 @@ $$
 
 - Suppose out estimand is the super-population average treatment effect:
 $$
-\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)].
+\tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 - Also let:
 $$
-\tau_{spg} \equiv \mathbb{E}[Y_i(1) - Y_i(0)|G_{ig} = 1].
+\tau_{spg} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)|G_{ig} = 1].
 $$
 - To consistently estimate $\tau_{sp}$, we need to fully interacat strata dummies in the linear regression.
 

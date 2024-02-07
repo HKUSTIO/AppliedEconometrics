@@ -70,7 +70,7 @@ $(document).ready(function() {
 - Let $\overline{W}_g \equiv 1/N_g \sum_{i: G_{ig} = 1} W_i$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}(1), \mathbf{Y}(0)] = 
+\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 G \\
 G_t
@@ -89,11 +89,11 @@ if $\forall g, \overline{W}_g = \{0, 1\}, \sum_{g = 1}^G \overline{W}_g = G_t$ a
 
 - The finite-sample average treatment effect:
 $$
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)].
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 - The unweighted average of the within-cluster average effects.
 $$
-\tau_C \equiv \frac{1}{G} \sum_{g = 1}^G \tau_g, \tau_g \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i(1) - Y_i(0)].
+\tau_C \equiv \frac{1}{G} \sum_{g = 1}^G \tau_g, \tau_g \equiv \frac{1}{N_g} \sum_{i: G_{ig} = 1} [Y_i^\ast(1) - Y_i^\ast(0)].
 $$
 
 ## Choice of estimands

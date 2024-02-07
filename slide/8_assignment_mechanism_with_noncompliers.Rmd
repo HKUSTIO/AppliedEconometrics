@@ -107,7 +107,7 @@ $$
 
 - The potential outcome is now a function of both treatment assignment and receipt status.
 $$
-Y_i^{obs} = Y_i(Z_i, W_i).
+Y_i^{obs} = Y_i^\ast(Z_i, W_i).
 $$
 - We observe:
 $$
@@ -125,7 +125,7 @@ $$
 - We have to justify this in observational studies.
 - __Assumption: Random assignment of $Z_i$__
 $$
-\mathbb{P}[Z_i = 1 | W_i(0), W_i(1), Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1)] = \mathbb{P}(Z_i = 1).
+\mathbb{P}[Z_i = 1 | W_i(0), W_i(1), Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1)] = \mathbb{P}(Z_i = 1).
 $$
 
 ## Notations
@@ -289,7 +289,7 @@ $$
   - The random assignment of $Z_i$ implies for $g \in G$:
 $$
 \begin{split}
-&\mathbb{P}[W_i^{obs} = 1 | Y_i(0, 0), Y_i(0, 1), Y_i(1, 0), Y_i(1, 1), G_i = g]\\
+&\mathbb{P}[W_i^{obs} = 1 | Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1), G_i = g]\\
 &= \mathbb{P}(W_i^{obs} = 1 | G_i = g).
 \end{split}
 $$
@@ -301,7 +301,7 @@ $$
 - __Assumption : Exclusion restriction for noncompliers__
   - For all noncompliers:
   $$
-  Y_i(0, 0) = Y_i(1, 0).
+  Y_i^\ast(0, 0) = Y_i^\ast(1, 0).
   $$
 - This rules out that an effect of the assignment on the outcome for noncompliers.
 - The random assignment of $Z_i$ _does not_ justify this assumption.
@@ -315,7 +315,7 @@ $$
 - __Assumption: Exclusion restriction for compliers__:
   - For all compliers, for $w = 0, 1$:
   $$
-  Y_i(0, w) = Y_i(1, w) \equiv Y_i^*(w).
+  Y_i^\ast(0, w) = Y_i^\ast(1, w) \equiv Y_i^*(w).
   $$
 - If this assumption holds:
 $$
@@ -361,27 +361,27 @@ $$
 - Take the infinite super-population perspective.
 - Define:
 $$
-\tau_{late} = \mathbb{E}[Y_i(1) - Y_i(0)| G_i = co],
+\tau_{late} = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| G_i = co],
 $$
 $$
-\alpha \equiv \mathbb{E}[Y_i(0)], 
+\alpha \equiv \mathbb{E}[Y_i^\ast(0)], 
 $$
 $$
-\nu_i \equiv Y_i(1) - Y_i(0) - \tau_{late}, 
+\nu_i \equiv Y_i^\ast(1) - Y_i^\ast(0) - \tau_{late}, 
 $$
 $$
-\epsilon_i \equiv Y_i(0) - \alpha.
+\epsilon_i \equiv Y_i^\ast(0) - \alpha.
 $$
 
 ## Structural equation
 
 - Then, we have a structural equation:
 $$
-Y_i(w) = \alpha + \tau_{late} \cdot w + \epsilon_i + w \cdot \nu_i.
+Y_i^\ast(w) = \alpha + \tau_{late} \cdot w + \epsilon_i + w \cdot \nu_i.
 $$
 - Then, for observations, we have:
 $$
-Y_i^{obs} = Y_i(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i + W_i^{obs} \cdot \nu_i.
+Y_i^{obs} = Y_i^\ast(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i + W_i^{obs} \cdot \nu_i.
 $$
 - The OLS estimator does not consistently estimate $\tau_{late}$, because $\epsilon_i + W_i^{obs} \cdot \nu_i$ is potentially correlated with $W_i^{obs}$.
 
@@ -390,7 +390,7 @@ $$
 
 - Because of the random assignment of $Z_i$, we have:
 $$
-\mathbb{E}[\epsilon_i|Z_i] = \mathbb{E}[Y_i(0)|Z_i] - \mathbb{E}[Y_i(0)] = \mathbb{E}[Y_i(0)] - \mathbb{E}[Y_i(0)] = 0.
+\mathbb{E}[\epsilon_i|Z_i] = \mathbb{E}[Y_i^\ast(0)|Z_i] - \mathbb{E}[Y_i^\ast(0)] = \mathbb{E}[Y_i^\ast(0)] - \mathbb{E}[Y_i^\ast(0)] = 0.
 $$
 - The one-sided compliance implies:
 $$
@@ -407,8 +407,8 @@ $$
 &= \mathbb{E}[0 \cdot \nu_i | Z_i = 1, W_i = 0] \mathbb{P}(W_i^{obs} = 0| Z_i = 1)\\
 &+ \mathbb{E}[1 \cdot \nu_i | Z_i = 1, W_i = 1] \mathbb{P}(W_i^{obs} = 1 | Z_i = 1)\\
 &= \mathbb{E}[\nu_i | Z_i = 1, W_i^{obs} = 1, G_i = co] \pi_{co}\\
-&= \mathbb{E}[Y_i(1) - Y_i(0) - \tau_{late} | Z_i = 1, G_i = co] \pi_{co}\\
-&= \mathbb{E}[Y_i(1) - Y_i(0) - \tau_{late} | G_i = co] \pi_{co}\\
+&= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) - \tau_{late} | Z_i = 1, G_i = co] \pi_{co}\\
+&= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) - \tau_{late} | G_i = co] \pi_{co}\\
 &= 0.
 \end{split}
 $$
@@ -504,12 +504,12 @@ $$
 - __Assumption: Exclusion restriction for nevertakers__
   - For all nevertakers:
   $$
-  Y_i(0, 0) = Y_i(1, 0).
+  Y_i^\ast(0, 0) = Y_i^\ast(1, 0).
   $$
 - __Assumption: Exclusion restriction for alwaystakers__
   - For all alwaystakers:
   $$
-  Y_i(0, 1) = Y_i(1, 1).
+  Y_i^\ast(0, 1) = Y_i^\ast(1, 1).
   $$
 
 ## Implications for $ITT_{Y, nt}$ and $ITT_{Y, at}$
@@ -518,7 +518,7 @@ $$
 \begin{split}
 ITT_{Y, nt} & = \frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
 &=\frac{1}{N_{nt}} \sum_{i: G_i = 
-nt}\{Y_i(1, 0) - Y_i(0, 0) \}\\
+nt}\{Y_i^\ast(1, 0) - Y_i^\ast(0, 0) \}\\
 &=0.
 \end{split}
 $$
@@ -526,7 +526,7 @@ $$
 $$
 \begin{split}
 ITT_{Y, at} & = \frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
-&=\frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i(1, 1) - Y_i(0, 1) \}\\
+&=\frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i^\ast(1, 1) - Y_i^\ast(0, 1) \}\\
 &=0.
 \end{split}
 $$
@@ -588,21 +588,21 @@ $$
 
 - Consider the following framework:
 $$
-Y(1) = \mu_1(X) + U_1,
+Y^\ast(1) = \mu_1(X) + U_1,
 $$
 $$
-Y(0) = \mu_0(X) + U_0,
+Y^\ast(0) = \mu_0(X) + U_0,
 $$
 $$
 D = 1\{\mu_D(Z, X) \ge V\}.
 $$
-- We observe $Y^{obs} = Y(1) \cdot D + Y(0) \cdot (1 - D)$.
+- We observe $Y^{obs} = Y^\ast(1) \cdot D + Y^\ast(0) \cdot (1 - D)$.
 
 ## About the additive separability
 
 - Note that the additive separability of the potential outcome is without loss of generality, because if:
 $$
-Y(1) = \tilde{\mu}_1(X, \tilde{U}_1),
+Y^\ast(1) = \tilde{\mu}_1(X, \tilde{U}_1),
 $$
 we can redefine:
 $$
@@ -610,7 +610,7 @@ $$
 $$
 and:
 $$
-U_1 \equiv Y(1) - \mathbb{E}[\tilde{\mu}_1(X, \tilde{U}_1)|X].
+U_1 \equiv Y^\ast(1) - \mathbb{E}[\tilde{\mu}_1(X, \tilde{U}_1)|X].
 $$
 
 ## Assumptions
@@ -618,7 +618,7 @@ $$
 1. Instrument independence: $(U_1, U_0, V)  \perp \!\!\! \perp Z | X$.
 1. Exclusion restriction: $\mu_D(Z, X)$ has a non-degenerate distribution given $X$.
 1. Scalar $V$ is continuously distributed.
-1. $\mathbb{E}[|Y(1)|]$ and $\mathbb{E}[|Y(0)|]$ are finite.
+1. $\mathbb{E}[|Y^\ast(1)|]$ and $\mathbb{E}[|Y^\ast(0)|]$ are finite.
 1. $0 < \mathbb{P}[D = 1| X] < 1$.
 - Vytlacil (2002) showed that these assumptions are equivalent to the identifying assumptions for LATE.
 - In particular, the threshold crossing selection equation with scalar $V$ can be interpreted as the monotonicity assumption.
@@ -645,7 +645,7 @@ $$
 
 - In this framework, define the __marginal treatment effect (MTE)__ as follows:
 $$
-\tau_{mte}(x, u_D) \equiv \mathbb{E}[Y(1) - Y(0)| X = x, U_D = u_D],
+\tau_{mte}(x, u_D) \equiv \mathbb{E}[Y^\ast(1) - Y^\ast(0)| X = x, U_D = u_D],
 $$
 as a function of $(x, u_D)$.
 - We can define the other estimands such as the average treatment effect and local average treatment effect as a function of the marginal treatment effects.
@@ -656,9 +656,9 @@ as a function of $(x, u_D)$.
 $$
 \begin{split}
 \tau_{late}(x) 
-&= \mathbb{E}[Y(1) - Y(0)| X = x, G = co]\\
-&= \mathbb{E}[Y(1) - Y(0)| X = x, D(z) = 1, D(z') = 0]\\
-&= \mathbb{E}[Y(1) - Y(0)| X = x, U_D \le e(z, x), U_D \ge e(z', x)]\\
+&= \mathbb{E}[Y^\ast(1) - Y^\ast(0)| X = x, G = co]\\
+&= \mathbb{E}[Y^\ast(1) - Y^\ast(0)| X = x, D(z) = 1, D(z') = 0]\\
+&= \mathbb{E}[Y^\ast(1) - Y^\ast(0)| X = x, U_D \le e(z, x), U_D \ge e(z', x)]\\
 &=\frac{1}{e(z, x) - e(z', x)} \int_{e(z', x)}^{e(z, x)} \tau_{mte}(x, u_D) du_D.
 \end{split}
 $$
@@ -676,16 +676,16 @@ $$
 $$
 \begin{split}
 \mathbb{E}[Y|e(Z) = e] 
-&= \mathbb{E}[Y(0)| e(z) = e]\\
-&+ \mathbb{E}\{D\cdot[Y(1) - Y(0)]| e(z) = e\} \\
-&= \mathbb{E}[Y(0)| e(z) = e]\\
-&+ \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot \mathbb{P}[D = 1|e(z) = e]\\
-&= \mathbb{E}[Y(0)| e(z) = e] + \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot e\\
-&= \mathbb{E}[Y(0)] + \mathbb{E}[Y(1) - Y(0)| D = 1, e(z) = e] \cdot e\\
-&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e\\
+&= \mathbb{E}[Y^\ast(0)| e(z) = e]\\
+&+ \mathbb{E}\{D\cdot[Y^\ast(1) - Y^\ast(0)]| e(z) = e\} \\
+&= \mathbb{E}[Y^\ast(0)| e(z) = e]\\
+&+ \mathbb{E}[Y^\ast(1) - Y^\ast(0)| D = 1, e(z) = e] \cdot \mathbb{P}[D = 1|e(z) = e]\\
+&= \mathbb{E}[Y^\ast(0)| e(z) = e] + \mathbb{E}[Y^\ast(1) - Y^\ast(0)| D = 1, e(z) = e] \cdot e\\
+&= \mathbb{E}[Y^\ast(0)] + \mathbb{E}[Y^\ast(1) - Y^\ast(0)| D = 1, e(z) = e] \cdot e\\
+&= \mathbb{E}[Y^\ast(0)] + (\mu_1 - \mu_0) \cdot e\\
 &+ \mathbb{E}[U_1 - U_0| D = 1, e(z) = e] \cdot e\\
-&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e + \mathbb{E}[U_1 - U_0| U_D \le e] \cdot e\\
-&= \mathbb{E}[Y(0)] + (\mu_1 - \mu_0) \cdot e\\
+&= \mathbb{E}[Y^\ast(0)] + (\mu_1 - \mu_0) \cdot e + \mathbb{E}[U_1 - U_0| U_D \le e] \cdot e\\
+&= \mathbb{E}[Y^\ast(0)] + (\mu_1 - \mu_0) \cdot e\\
 &+ \int_0^e \mathbb{E}[U_1 - U_0| U_d = u_D] d u_D.
 \end{split}
 $$
