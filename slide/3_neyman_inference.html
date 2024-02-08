@@ -3122,69 +3122,6 @@ span.underline{text-decoration: underline;}
 div.column{display: inline-block; vertical-align: top; width: 50%;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-{ counter-reset: source-line 0; }
-pre.numberSource code > span
-{ position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-{ content: counter(source-line);
-position: relative; left: -1em; text-align: right; vertical-align: baseline;
-border: none; display: inline-block;
--webkit-touch-callout: none; -webkit-user-select: none;
--khtml-user-select: none; -moz-user-select: none;
--ms-user-select: none; user-select: none;
-padding: 0 4px; width: 4em;
-color: #aaaaaa;
-}
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
-div.sourceCode
-{ }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ff0000; font-weight: bold; } 
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.at { color: #7d9029; } 
-code span.bn { color: #40a070; } 
-code span.bu { color: #008000; } 
-code span.cf { color: #007020; font-weight: bold; } 
-code span.ch { color: #4070a0; } 
-code span.cn { color: #880000; } 
-code span.co { color: #60a0b0; font-style: italic; } 
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.do { color: #ba2121; font-style: italic; } 
-code span.dt { color: #902000; } 
-code span.dv { color: #40a070; } 
-code span.er { color: #ff0000; font-weight: bold; } 
-code span.ex { } 
-code span.fl { color: #40a070; } 
-code span.fu { color: #06287e; } 
-code span.im { color: #008000; font-weight: bold; } 
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.kw { color: #007020; font-weight: bold; } 
-code span.op { color: #666666; } 
-code span.ot { color: #007020; } 
-code span.pp { color: #bc7a00; } 
-code span.sc { color: #4070a0; } 
-code span.ss { color: #bb6688; } 
-code span.st { color: #4070a0; } 
-code span.va { color: #19177c; } 
-code span.vs { color: #4070a0; } 
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
 </style>
 
 
@@ -3251,16 +3188,16 @@ $(document).ready(function() {
 
 <ul>
 <li>Consider a finite-sample average treatment effect as an estimand: \[
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i(1) - Y_i(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)] \equiv \overline{Y}^\ast(1) - \overline{Y}^\ast(0),
 \] where \(fs\) represents being the finite-sample parameter.</li>
-<li>Consider that the sample and the potential outcome are fixed, while the treatment assignment is random.</li>
+<li>Assignment-based uncertainty: The sample and the potential outcome are fixed, while the treatment assignment is random.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Estimator for the finite-sample average treatment effect</h2></hgroup><article  id="estimator-for-the-finite-sample-average-treatment-effect">
 
 <ul>
 <li><p>The natural estimator is: \[
-\hat{\tau}_{fs} \equiv \overline{Y}_t^{obs} - \overline{Y}_c^{obs} \equiv \frac{1}{N_t} \sum_{i: W_i = 1} Y_i^{obs} - \frac{1}{N_c} \sum_{i: W_i = 0} Y_i^{obs}.
+\hat{\tau}_{fs} \equiv \overline{Y}_1 - \overline{Y}_0 \equiv \frac{1}{N_1} \sum_{i: W_i = 1} Y_i - \frac{1}{N_0} \sum_{i: W_i = 0} Y_i.
 \]</p></li>
 <li><p>Is this estimator unbiased?</p></li>
 <li><p>How to calculate the standard error of the estimator?</p></li>
@@ -3270,11 +3207,11 @@ $(document).ready(function() {
 
 <ul>
 <li>The estimator is arranged to: \[
-\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_t} \cdot Y_i(1) + \frac{N}{N_c} \cdot Y_i(0) \Bigg],
+\hat{\tau}_{fs} \equiv \tau_{fs} + \frac{1}{N} \sum_{i = 1} D_i \cdot \Bigg[\frac{N}{N_1} \cdot Y_i^\ast(1) + \frac{N}{N_0} \cdot Y_i^\ast(0) \Bigg],
 \] where \[
-D_i = W_i - \frac{N_t}{N}.
+D_i = W_i - \frac{N_1}{N}.
 \]</li>
-<li>Because \(\mathbb{E}(D_i) = 0\), \(\mathbb{E}(\hat{\tau}_{fs}) = \tau_{fs}\): unbiased.</li>
+<li>Because \(\mathbb{E}(D_i) = 0\), by unconfoundedness, \(\mathbb{E}(\hat{\tau}_{fs}) = \tau_{fs}\): unbiased.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Evaluating the standard error</h2></hgroup><article  id="evaluating-the-standard-error">
@@ -3292,11 +3229,11 @@ D_i = W_i - \frac{N_t}{N}.
 
 <ul>
 <li>We can show that: \[
-\mathbb{V}(\hat{\tau}_{fs}) = \frac{S_c^2}{N_c} + \frac{S_t^2}{N_t} - \frac{S_{tc}^2}{N},
+\mathbb{V}(\hat{\tau}_{fs}) = \frac{S_0^2}{N_0} + \frac{S_1^2}{N_1} - \frac{S_{10}^2}{N},
 \] where: \[
-S_c^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(0) - \overline{Y}(0)]^2, S_t^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i(1) - \overline{Y}(1)]^2, 
+S_0^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i^\ast(0) - \overline{Y}(0)]^2, S_1^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N [Y_i^\ast(1) - \overline{Y}(1)]^2, 
 \] \[
-S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i(1) - Y_i(0) - [\overline{Y}(1) - \overline{Y}(0)]\}^2.
+S_{10}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i^\ast(1) - Y_i^\ast(0) - [\overline{Y}(1) - \overline{Y}(0)]\}^2.
 \]</li>
 </ul>
 
@@ -3304,24 +3241,24 @@ S_{tc}^2 \equiv \frac{1}{N - 1} \sum_{i = 1}^N \{Y_i(1) - Y_i(0) - [\overline{Y}
 
 <ul>
 <li>The first two terms can be estimated unbiasedly by: \[
-s_c^2 \equiv \frac{1}{N_c - 1} \sum_{i: W_i = 0} (Y_i^{obs} - \overline{Y}_c^{obs})^2,
+s_0^2 \equiv \frac{1}{N_0 - 1} \sum_{i: W_i = 0} (Y_i - \overline{Y}_0)^2,
 \] \[
-s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{obs})^2.
+s_1^2 \equiv \frac{1}{N_1 - 1} \sum_{i: W_i = 1} (Y_i - \overline{Y}_1)^2.
 \]</li>
-<li>However, the third term cannot be estimated because it involves the individual causal effect \(Y_i(1) - Y_i(0)\).</li>
+<li>However, the third term cannot be estimated because it involves the individual causal effect \(Y_i^\ast(1) - Y_i^\ast(0)\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Neyman’s random assignment variance estimator</h2></hgroup><article  id="neymans-random-assignment-variance-estimator">
 
 <ul>
-<li>Because \(\frac{S_{tc}^2}{N} \ge 0\), Neyman proposed the following upwardly biased estimate: \[
-\widehat{\mathbb{V}}_{Neyman} \equiv \frac{s_c^2}{N_c} + \frac{s_t^2}{N_t}.
+<li>Because \(\frac{S_{10}^2}{N} \ge 0\), Neyman proposed the following upwardly biased estimate: \[
+\widehat{\mathbb{V}}_{Neyman} \equiv \frac{s_0^2}{N_0} + \frac{s_1^2}{N_1}.
 \]</li>
 <li>The standard error estimate is good because:</li>
 </ul>
 
 <ol>
-<li>It is conservative: \(\widehat{\mathbb{V}}_{Neyman}\) is at least as large as the \(\mathbb{V}(\hat{\tau}_{fs})\). It is unbiased when \(Y_i(1) - Y_i(0) = \overline{Y}(1) - \overline{Y}(0)\) for all \(i\), i.e., when the causal effect is constant.</li>
+<li>It is conservative: \(\widehat{\mathbb{V}}_{Neyman}\) is at least as large as the \(\mathbb{V}(\hat{\tau}_{fs})\). It is unbiased when \(Y_i^\ast(1) - Y_i^\ast(0) = \overline{Y}(1) - \overline{Y}(0)\) for all \(i\), i.e., when the causal effect is constant.</li>
 <li>It is an unbiased estimator for sampling variance of \(\hat{\tau}_{fs}\) as an estimator to the super-population average treatment effect.</li>
 </ol>
 
@@ -3330,15 +3267,15 @@ s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{ob
 <ul>
 <li>Take the sample-based approach, i.e., regard the \(N\) sample as a random sample from the infinite super-population.</li>
 <li>The super-population average treatment effect: \[
-\tau_{sp} \equiv \mathbb{E}[Y_i(1) - Y_i(0)],
-\] where the probability is for both \(\mathbf{W}, \mathbf{Y}(1)\), and \(\mathbf{Y}(0)\).</li>
+\tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)],
+\] where the probability is for both \(\mathbf{W}, \mathbf{Y}^\ast(1)\), and \(\mathbf{Y}^\ast(0)\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Neyman’s estimator is an unbiased estimator for \(\tau_{sp}\)</h2></hgroup><article  id="neymans-estimator-is-an-unbiased-estimator-for-tau_sp">
 
 <ul>
 <li>With random sampling: \[
-\mathbb{E}[\tau_{fs}] = \mathbb{E}[\overline{Y}(1) - \overline{Y}(0)] = \frac{1}{N} \sum_{i = 1}^N \mathbb{E}[Y_i(1) - Y_i(0)] = \tau_{sp}.
+\mathbb{E}[\tau_{fs}] = \mathbb{E}[\overline{Y}(1) - \overline{Y}(0)] = \frac{1}{N} \sum_{i = 1}^N \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)] = \tau_{sp}.
 \]</li>
 <li>Because \(\hat{\tau}_{fs}\) is unbiased for \(\tau_{fs}\) by taking expectations due to randomization, further taking the expectation due to sampling shows that \(\hat{\tau}_{fs}\) is also unbiased for \(\tau_{sp}\).</li>
 </ul>
@@ -3346,85 +3283,12 @@ s_t^2 \equiv \frac{1}{N_t - 1} \sum_{i: W_i = 1} (Y_i^{obs} - \overline{Y}_t^{ob
 </article></slide><slide class=""><hgroup><h2>Sampling and random assignment variance of \(\hat{\tau}_{fs}\)</h2></hgroup><article  id="sampling-and-random-assignment-variance-of-hattau_fs">
 
 <ul>
-<li>If this is the estimand, the sampling variance of \(\hat{\tau}_{fs}\) due to the randomness of \(\mathbf{W}, \mathbf{Y}(1)\), and \(\mathbf{Y}(0)\) is: \[
-\mathbb{V}(\hat{\tau}_{fs}) = \frac{\sigma_c^2}{N_c} + \frac{\sigma_t^2}{N_t},
+<li>If this is the estimand, the sampling variance of \(\hat{\tau}_{fs}\) due to the randomness of \(\mathbf{W}, \mathbf{Y}^\ast(1)\), and \(\mathbf{Y}^\ast(0)\) is, after a lengthy algebra: \[
+\mathbb{V}(\hat{\tau}_{fs}) = \frac{\sigma_0^2}{N_0} + \frac{\sigma_1^2}{N_1},
 \] where: \[
-\sigma_c^2 \equiv \mathbb{V}[Y_i(0)], \sigma_t^2 \equiv \mathbb{V}[Y_i(1)].
+\sigma_0^2 \equiv \mathbb{V}[Y_i^\ast(0)], \sigma_1^2 \equiv \mathbb{V}[Y_i^\ast(1)].
 \]</li>
 </ul>
-
-</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Simulation</h2></hgroup><article  id="simulation">
-
-</article></slide><slide class=""><hgroup><h2>Generate potential outcome</h2></hgroup><article  id="generate-potential-outcome">
-
-<pre class = 'prettyprint lang-r'>set.seed(1)
-N &lt;- 1000
-R &lt;- 1000
-N_t &lt;- 500
-outcome &lt;-
-  data.frame(
-    y0 = rnorm(N, mean = 0, sd = 1),
-    y1 = rnorm(N, mean = 0.2, sd = 1)
-  )
-head(outcome)</pre>
-
-<pre >##           y0         y1
-## 1 -0.6264538  1.3349651
-## 2  0.1836433  1.3119318
-## 3 -0.8356286 -0.6707776
-## 4  1.5952808  0.4107316
-## 5  0.3295078  0.2693956
-## 6 -0.8204684 -1.4626489</pre>
-
-</article></slide><slide class=""><hgroup><h2>Assign treatment and observe outcomes</h2></hgroup><article  id="assign-treatment-and-observe-outcomes">
-
-<pre class = 'prettyprint lang-r'>assignment_realized &lt;- 1:N %in% sample(N, N_t)
-head(assignment_realized)</pre>
-
-<pre >## [1] FALSE FALSE FALSE  TRUE FALSE FALSE</pre>
-
-<pre class = 'prettyprint lang-r'>outcome_realized &lt;- 
-  outcome$y0 * (1 - assignment_realized) + outcome$y1 * assignment_realized
-head(outcome_realized)</pre>
-
-<pre >## [1] -0.6264538  0.1836433 -0.8356286  0.4107316  0.3295078 -0.8204684</pre>
-
-<pre class = 'prettyprint lang-r'>statistics_realized &lt;- 
-  mean(outcome_realized[assignment_realized]) - 
-  mean(outcome_realized[!assignment_realized])
-statistics_realized</pre>
-
-<pre >## [1] 0.1494457</pre>
-
-</article></slide><slide class=""><hgroup><h2>Construct Neyman’s estimator</h2></hgroup><article  id="construct-neymans-estimator">
-
-<pre class = 'prettyprint lang-r'>mean_t &lt;- mean(outcome_realized[assignment_realized])
-mean_c &lt;- mean(outcome_realized[!assignment_realized])
-n_t &lt;- length(outcome_realized[assignment_realized])
-n_c &lt;- length(outcome_realized[!assignment_realized])
-tau_fs &lt;- mean_t - mean_c
-tau_fs</pre>
-
-<pre >## [1] 0.1494457</pre>
-
-</article></slide><slide class=""><hgroup><h2>Evaluate the standard error</h2></hgroup><article  id="evaluate-the-standard-error">
-
-<pre class = 'prettyprint lang-r'>var_t &lt;- 
-  sum((outcome_realized[assignment_realized] - mean_t)^2) /
-  (n_t - 1)
-var_c &lt;- 
-  sum((outcome_realized[!assignment_realized] - mean_c)^2) /
-  (n_c - 1)
-var_fs &lt;-
-  var_c / n_c + var_t / n_t
-var_fs</pre>
-
-<pre >## [1] 0.004020102</pre>
-
-<pre class = 'prettyprint lang-r'>se_fs &lt;- sqrt(var_fs)
-se_fs</pre>
-
-<pre >## [1] 0.06340427</pre>
 
 </article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
 
