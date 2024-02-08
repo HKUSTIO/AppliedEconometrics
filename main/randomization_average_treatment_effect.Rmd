@@ -1,6 +1,6 @@
 ---
-title: "無作為化実験 Randomized Experiment"
-subtitle: "平均処置効果の推定 (平均の差)"
+title: "Randomized Experiment"
+subtitle: "Estimation of Average Treatment Effect by Difference in Means"
 output: 
   html_document:
     css: style_do.css
@@ -17,7 +17,7 @@ output:
     df_print: paged
     code_folding: show
 #date: '2022-03-30'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
@@ -29,13 +29,13 @@ library(kableExtra)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-ここでは「6 平均処置効果の推定」の手法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_randomized.R`に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。その実現した処置ベクトルと顕在結果をもとに、平均の差にもとづく平均処置効果の推定量を得る。最後に、ネイマンの方法で、平均処置効果の推定量の標準誤差を計算する。
+Here we implement the method of "6 Estimation of Average Treatment Effect" in the book. The functions called from `AppliedEconometrics` are defined in `R/functions_randomized.R`. First, we generate the potential outcomes of the sample, and then we generate the treatment vector and the realized outcomes. Based on the realized treatment vector and outcomes, we obtain the estimator of the average treatment effect based on the difference in means. Finally, we calculate the standard error of the estimator of the average treatment effect using Neyman's method.
 
-# シミュレーションデータの生成
+# Generate simulation data
 
-## 定数とパラメータの設定
+## Setting of constants and parameters
 
-はじめに、シードを固定して、個体数`N`、モンテカルロシミュレーションのドローの数`R`、処置群のサイズ`N_1`を設定する。
+First, we set the seed and the number of units `N`, the number of draws in the Monte Carlo simulation `R`, and the size of the treatment group `N_1`.
 
 ```{r}
 set.seed(1)
@@ -44,15 +44,15 @@ R <- 1000
 N_1 <- 500
 ```
 
-つぎに、母集団における平均処置効果`tau_population`を設定する。
+Next, we set the average treatment effect `tau_population` in the population.
 
 ```{r}
 tau_population <- 0.2
 ```
 
-## データの生成
+## Generate data
 
-以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。無作為抽出された標本における平均処置効果`tau`も計算する。
+We generate the potential outcomes of the sample based on the above constants and parameters. This operation corresponds to one draw of random sampling. We also calculate the average treatment effect `tau` in the sample obtained by random draw.
 
 ```{r}
 outcome_potential <-
@@ -88,8 +88,7 @@ outcome_potential %>%
 tau
 ```
 
-次に、観察されるデータを生成する。そのために、まず処置ベクトル`z`を生成する。この操作が一回の無作為化実験にあたる。さらに、実現した処置ベクトルと潜在結果から、顕在結果を計算する。この部分までの処理は`randomization_fisher_pvalue.Rmd`と同じである。
-
+Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to one randomization experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and the potential outcomes. This part of the process is the same as in `randomization_fisher_pvalue.Rmd`.
 
 ```{r}
 data_realized <-
@@ -107,12 +106,11 @@ data_realized %>%
 ```
 
 
-# 分析
+# Analysis
 
-## 平均の差の計算
+## Calculation of the difference in means
 
-観察されたデータにもとづいて結果の平均の差を計算する。これが平均処置効果の推定値となる。
-
+We calculate the difference in means of the outcomes based on the observed data. This is the estimator of the average treatment effect.
 
 ```{r}
 mean_1 <- 
@@ -149,10 +147,9 @@ tau_hat <- mean_1 - mean_0
 tau_hat
 ```
 
-## 標準誤差の計算
+## Calculating the standard error
 
-次に、ネイマンの方法で平均処置効果の標準誤差を推定する。
-
+Next, we estimate the standard error of the average treatment effect using Neyman's method.
 
 ```{r}
 var_1 <- 
@@ -189,7 +186,7 @@ se_hat <- sqrt(var_hat)
 se_hat
 ```
 
-推定結果を表にまとめる。
+We summarize the estimation results in a table.
 
 ```{r}
 data.frame(
