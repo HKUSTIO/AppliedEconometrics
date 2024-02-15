@@ -72,7 +72,7 @@ where $fs$ represents being the finite-sample parameter.
 
 - The natural estimator is:
 $$
-\hat{\tau}_{fs} \equiv \overline{Y}_1 - \overline{Y}_0 \equiv \frac{1}{N_1} \sum_{i: W_i = 1} Y_i - \frac{1}{N_0} \sum_{i: W_i = 0} Y_i.
+\hat{\tau}_{fs} \equiv \overline{Y}_1 - \overline{Y}_0 \equiv \frac{1}{N_1} \sum_{i: Z_i = 1} Y_i - \frac{1}{N_0} \sum_{i: Z_i = 0} Y_i.
 $$
 
 - Is this estimator unbiased?
@@ -86,7 +86,7 @@ $$
 $$
 where
 $$
-D_i = W_i - \frac{N_1}{N}.
+D_i = Z_i - \frac{N_1}{N}.
 $$
 - Because $\mathbb{E}(D_i) = 0$, by unconfoundedness, $\mathbb{E}(\hat{\tau}_{fs}) = \tau_{fs}$: unbiased.
 
