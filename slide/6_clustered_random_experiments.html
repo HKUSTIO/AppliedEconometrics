@@ -3192,7 +3192,7 @@ $(document).ready(function() {
 
 <ul>
 <li>First partition the population on the basis of covariate values into \(G\) strata, i.e. if the covariate space is \(\mathbb{W}\), partition \(\mathbb{W}\) into \(\mathbb{W}_1, \cdots, \mathbb{W}_G\), so that \(\bigcup_g \mathbb{W}_g = \mathbb{W}\) and \(\mathbb{W}_g \cap \mathbb{W}_{g&#39;} = \emptyset\) if \(g \neq g&#39;\).</li>
-<li>Let \(G_{ig} = 1_{Z_i \in \mathbf{Z}_g}\) and \(N_g\) be the number of units in cluster \(g\).</li>
+<li>Let \(G_{ig} = 1_{W_i \in \mathbf{W}_g}\) and \(N_g\) be the number of units in cluster \(g\).</li>
 <li>Let \(G_t\) be the number of clusters to treat.</li>
 <li>Let \(\overline{Z}_g \equiv 1/N_g \sum_{i: G_{ig} = 1} Z_i\).</li>
 <li>The assignment probability is: \[
@@ -3242,7 +3242,7 @@ G_t
 <li>We can estimate the variance of \(\hat{\tau}_C\) by Neyman’s variance: \[
 \widehat{\mathbb{V}}_{Neyman}(\hat{\tau}_C) \equiv \frac{s_{Cc}^2}{G_c} + \frac{s_{Ct}^2}{G_t}.
 \] where \[
-s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{Z}_g = 1}(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g&#39;: \overline{W}_{g&#39;} = 1} \overline{Y}_{g&#39;}^{obs}).
+s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{Z}_g = 1}(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g&#39;: \overline{Z}_{g&#39;} = 1} \overline{Y}_{g&#39;}^{obs}).
 \]</li>
 </ul>
 
