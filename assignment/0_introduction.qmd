@@ -1,0 +1,183 @@
+---
+title: "Programming in R and Reporting in Quarto"
+format: html
+editor: visual
+---
+
+-   Submit both qmd and HTML files in canvas.
+-   Name the files as `0_studentid_firstname_familyname.qmd` and `0_studentid_firstname_familyname.html` with all lower case letters.
+-   Replicate the following code in Rmarkdown file and generate an HTML report.
+
+1.  Load packages
+
+```{r}
+library(foreach)
+library(magrittr)
+library(modelsummary)
+library(ggplot2)
+library(kableExtra)
+```
+
+1.  Simulate data. Check how to use `tibble` to make dataframe and how to use `modelsummary` to generate a summary table.
+
+```{r}
+N <- 1000
+beta <- 0.5
+set.seed(1)
+df <-
+  tibble::tibble(
+    i = 1:N,
+    x = rnorm(N),
+    y = x * beta + rnorm(N)
+  )
+df %>%
+  modelsummary::datasummary_skim()
+```
+
+2.  Run an ordinary least squares regression. Check how to use `lm` to run the basic regression analysis and use `modelsummary` package to display the estimation results.
+
+```{r}
+result <-
+  df %>%
+  lm(
+    data = .,
+    formula = y ~ -1 + x
+  )
+result %>%
+  modelsummary()
+```
+
+3.  Plot the residuals. Check how to use `ggplot2` package for plotting.
+
+```{r}
+df %>%
+  dplyr::mutate(
+    e = result$residuals
+  ) %>%
+  ggplot(
+    aes(
+      x = x,
+      y = e
+    )
+  ) +
+  geom_point() +
+  labs(
+    x = "x",
+    y = "residual"
+  ) +
+  theme_classic()
+```
+
+4.  Manually estimate the parameter. Check how to perform matrix operations.
+
+```{r}
+x <- df %>%
+  dplyr::pull(x) %>%
+  as.matrix()
+y <- df %>%
+  dplyr::pull(y) %>%
+  as.matrix()
+
+b <-
+  solve(crossprod(x, x), crossprod(x, y))
+sigma <-
+  result$residuals %>%
+  sd()
+b_se <- 
+  sigma^2 * solve(crossprod(x, x)) %>%
+  sqrt()
+
+data.frame(
+  "Estimate" = b,
+  "Standard error" = b_se 
+  ) %>%
+  kbl() %>%
+  kable_styling()
+  
+```
+
+5.  Wrapp this into a function. Chekc how to define and use functions.
+
+```{r}
+simulate_and_estimate <-
+  function(N, seed) {
+    set.seed(seed)
+    df <-
+      tibble::tibble(
+        i = 1:N,
+        x = rnorm(N),
+        y = x * beta + rnorm(N)
+      )
+    result <-
+      df %>%
+      lm(
+        data = .,
+        formula = y ~ x
+      )
+    return(
+      list(
+        df = df,
+        result = result
+      )
+    )
+  }
+
+output <- simulate_and_estimate(N = 1000, seed = 1)
+
+output$df %>%
+  modelsummary::datasummary_skim()
+
+output$result %>%
+  modelsummary()
+```
+
+6.  Loop over operations. Check out `purrr` packages work.
+
+```{r}
+output <- list()
+for (i in 1:10) {
+  output_i <- simulate_and_estimate(N = 1000, seed = i)
+  output[[i]] <- output_i
+}
+
+output <-
+  foreach (i = 1:10) %do% {
+    output_i <- simulate_and_estimate(N = 1000, seed = i)
+    return(output_i)
+  }
+
+
+f <- 
+  function(i) {
+    output_i <- simulate_and_estimate(N = 1000, seed = i)
+    return(output_i)
+  }
+output_list <-
+  1:10 %>%
+  purrr::map(
+    .,
+    f
+  )
+
+output_list <-
+  1:10 %>%
+  purrr::map(
+    .,
+    function(x) {
+      x <- x + 2
+      x <- x * 2
+      return(x)
+    }
+  )
+
+output_list <-
+  1:10 %>%
+  purrr::map(
+    .,
+    ~ simulate_and_estimate(N = 1000, seed = .)
+  )
+
+output_list %>%
+  purrr::map(~ .$result) %>%
+  modelsummary()
+```
