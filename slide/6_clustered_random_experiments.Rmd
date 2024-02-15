@@ -64,19 +64,19 @@ $(document).ready(function() {
 
 ## Treatment assignment mechanism
 
-- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{X}$, partition $\mathbb{X}$ into $\mathbb{X}_1, \cdots, \mathbb{X}_G$, so that $\bigcup_g \mathbb{X}_g = \mathbb{X}$ and $\mathbb{X}_g \cap \mathbb{X}_{g'} = \emptyset$ if $g \neq g'$.
-- Let $G_{ig} = 1_{X_i \in \mathbf{X}_g}$ and $N_g$ be the number of units in cluster $g$.
+- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{W}$, partition $\mathbb{W}$ into $\mathbb{W}_1, \cdots, \mathbb{W}_G$, so that $\bigcup_g \mathbb{W}_g = \mathbb{W}$ and $\mathbb{W}_g \cap \mathbb{W}_{g'} = \emptyset$ if $g \neq g'$.
+- Let $G_{ig} = 1_{Z_i \in \mathbf{Z}_g}$ and $N_g$ be the number of units in cluster $g$.
 - Let $G_t$ be the number of clusters to treat.
-- Let $\overline{W}_g \equiv 1/N_g \sum_{i: G_{ig} = 1} W_i$.
+- Let $\overline{Z}_g \equiv 1/N_g \sum_{i: G_{ig} = 1} Z_i$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = 
 \begin{pmatrix}
 G \\
 G_t
 \end{pmatrix}^{-1},
 $$
-if $\forall g, \overline{W}_g = \{0, 1\}, \sum_{g = 1}^G \overline{W}_g = G_t$ and $0$ otherwise.
+if $\forall g, \overline{Z}_g = \{0, 1\}, \sum_{g = 1}^G \overline{Z}_g = G_t$ and $0$ otherwise.
 
 ## Motivations for clustered randomized experiments
 
@@ -109,7 +109,7 @@ $$
 - We can use the inference methods for completely randomized experiments.
 - The estimator is:
 $$
-\hat{\tau}_C \equiv \frac{1}{G_t} \sum_{g: \overline{W}_g = 1} \overline{Y}_g^{obs} - \frac{1}{G_c} \sum_{g: \overline{W}_g = 0} \overline{Y}_g^{obs}.
+\hat{\tau}_C \equiv \frac{1}{G_t} \sum_{g: \overline{Z}_g = 1} \overline{Y}_g^{obs} - \frac{1}{G_c} \sum_{g: \overline{Z}_g = 0} \overline{Y}_g^{obs}.
 $$
 - We can estimate the variance of $\hat{\tau}_C$ by Neyman's variance:
 $$
@@ -117,18 +117,18 @@ $$
 $$
 where
 $$
-s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{W}_g = 1}(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g': \overline{W}_{g'} = 1} \overline{Y}_{g'}^{obs}).
+s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{Z}_g = 1}(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g': \overline{W}_{g'} = 1} \overline{Y}_{g'}^{obs}).
 $$
 
 ## Estimate $\tau_C$ by a linear regression
 
 - We obtain the same estimate by using the ordinary least squared method for a linear regression function:
 $$
-\overline{Y}_g^{obs} = \alpha + \tau \cdot \overline{W}_g + \eta_g.
+\overline{Y}_g^{obs} = \alpha + \tau \cdot \overline{Z}_g + \eta_g.
 $$
 - If we consider a unit-level linear regression function:
 $$
-Y_i^{obs} = \alpha + \tau \cdot W_i + \epsilon_i,
+Y_i^{obs} = \alpha + \tau \cdot Z_i + \epsilon_i,
 $$
 we obtain an estimator identical to $\hat{\tau}_C$ if we run a weighted-least squared method where unit $i$ is weighted by $1/N_{g(i)}$.
 
@@ -137,7 +137,7 @@ we obtain an estimator identical to $\hat{\tau}_C$ if we run a weighted-least sq
 
 - We can estimate $\tau_{fs}$ by running an (unweighted) ordinary least squared method for the unit-level linear regression function:
 $$
-Y_i^{obs} = \alpha + \tau \cdot W_i + \epsilon_i.
+Y_i^{obs} = \alpha + \tau \cdot Z_i + \epsilon_i.
 $$
 
 ## Cluster-robust covariance estimate
@@ -149,8 +149,8 @@ $$
 \Bigg(
 \sum_{i = 1}^N
 \begin{pmatrix}
-1 & W_i \\
-W_i & W_i
+1 & Z_i \\
+Z_i & Z_i
 \end{pmatrix}
 \Bigg)^{-1}
 \\
@@ -160,12 +160,12 @@ W_i & W_i
 \sum_{i: G_{ig} = 1}
 \begin{pmatrix}
 \hat{\epsilon}_i\\
-W_i \cdot \hat{\epsilon}_i
+Z_i \cdot \hat{\epsilon}_i
 \end{pmatrix}
 \sum_{i: G_{ig} = 1}
 \begin{pmatrix}
 \hat{\epsilon}_i\\
-W_i \cdot \hat{\epsilon}_i
+Z_i \cdot \hat{\epsilon}_i
 \end{pmatrix}'
 \Bigg)
 \\
@@ -173,8 +173,8 @@ W_i \cdot \hat{\epsilon}_i
 \Bigg(
 \sum_{i = 1}^N
 \begin{pmatrix}
-1 & W_i \\
-W_i & W_i
+1 & Z_i \\
+Z_i & Z_i
 \end{pmatrix}
 \Bigg)^{-1}.
 \end{split}
@@ -182,229 +182,6 @@ $$
 
 - Note that this is different from the Eicker-Huber-White heteroskedasticity robust covariance estimates.
 
-# Simulation
-
-## Set simulation parameters
-
-```{r}
-set.seed(1)
-G <- 100
-G_t <- 50
-N_g <- rpois(G, 99) + 1
-N <- sum(N_g)
-R <- 1000
-tau_g <- abs(rnorm(G))
-```
-
-## Generate potential outcomes
-
-```{r}
-outcome <-
-  foreach (g = 1:G, .combine = "rbind") %do% {
-    outcome_g <-
-      data.frame(
-        g = g,
-        y_0 = rnorm(N_g[g], mean = 0, sd = 1),
-        y_1 = rnorm(N_g[g], mean = tau_g[g], sd = 1)
-        )
-    return(outcome_g)
-  } 
-head(outcome)
-```
-
-## Estimand
-
-```{r}
-tau_fs <- 
-  outcome %>%
-  dplyr::summarise(tau = mean(y_1 - y_0)) %>%
-  dplyr::pull(tau)
-tau_fs
-tau_C <- 
-  outcome %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(tau = mean(y_1 - y_0)) %>%
-  dplyr::ungroup() %>%
-  dplyr::summarise(tau = mean(tau)) %>%
-  dplyr::pull(tau)
-tau_C
-```
-
-
-## Assign treatment 
-
-```{r}
-assignment <- sample(G, G_t)
-outcome <-
-  outcome %>%
-  dplyr::mutate(w = (g %in% assignment))
-head(outcome)
-```
-
-
-## Generate observed outcome and assignment
-
-```{r}
-outcome_observed <-
-  outcome %>%
-  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
-  dplyr::select(g, y, w)
-head(outcome_observed)
-```
-
-
-## Check the cluster balance and propensity score
-
-```{r}
-weight <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    e = sum(w) / length(w),
-    q = length(g)
-    ) %>%
-  dplyr::ungroup() %>%
-  dplyr::mutate(
-    q = q / sum(q)
-    )
-weight
-```
-
-## Calculate $\hat{\tau}_C$
-
-```{r}
-tau_c_hat <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    w = mean(w),
-    y = mean(y)
-    ) %>%
-  dplyr::ungroup() %>%
-  dplyr::summarise(
-    tau = sum(y * w) / sum(w) - sum(y * (1 - w)) / sum(1 - w)
-  )
-tau_c_hat
-```
-
-## Calculate standard error of $\hat{\tau}_C$
-
-```{r}
-tau_c_hat_se <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    w = mean(w),
-    y = mean(y)
-    ) %>%
-  dplyr::ungroup() %>%
-  dplyr::group_by(w) %>%
-  dplyr::summarise(
-    G_w = length(y),
-    variance = sum((y - mean(y))^2 / (G_w - 1))
-  ) %>%
-  dplyr::ungroup() %>%
-  dplyr::summarise(
-    se = sum(variance / G_w) %>% sqrt()
-  )
-  
-tau_c_hat_se
-```
-
-
-## Calculate $\hat{\tau}_C$ by a linear regression
-
-```{r}
-tau_c_hat_regression <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    w = mean(w),
-    y = mean(y)
-    ) %>%
-  dplyr::ungroup() %>%
-  lm(
-    data = .,
-    formula = y ~ w
-  ) 
-```
-
-## Summary of $\hat{\tau}_C$
-
-```{r}
-tau_c_hat_regression %>%
-  modelsummary(fmt = 6)
-```
-
-
-
-## Calculate $\hat{\tau}_{fs}$
-
-```{r}
-tau_fs_hat_regression <-
-  outcome_observed %>%
-  dplyr::mutate(w = as.integer(w)) %>%
-  lm(
-    data = .,
-    formula = y ~ w
-  )
-```
-
-
-## Summary of $\hat{\tau}_{fs}$
-
-```{r, warning = FALSE}
-tau_fs_hat_regression %>%
-  modelsummary(vcov = ~ g, fmt = 6)
-```
-
-## Manually calculate the cluster-robust standard error estimate
-
-```{r}
-se_cluster_robust <-
-  outcome_observed %>%
-  dplyr::mutate(
-    constant = 1,
-    epsilon = tau_fs_hat_regression$residuals
-  ) 
-  
-term_1 <-
-  se_cluster_robust %>%
-  dplyr::select(constant, w) %>%
-  as.matrix()
-term_1 <- crossprod(term_1, term_1)
-```
-
-## Manually calculate the cluster-robust standard error estimate
-
-```{r}
-term_2 <-
-  se_cluster_robust %>%
-  dplyr::group_split(g) %>%
-  purrr::map(
-    .,
-    function(df) {
-      df <-
-        df %>%
-        dplyr::mutate(w_epsilon  = w * epsilon) %>%
-        dplyr::select(epsilon, w_epsilon) %>%
-        dplyr::summarise_all(sum) %>%
-        as.matrix()
-      df <- crossprod(df, df)
-    }
-  ) %>%
-  purrr::reduce(`+`)
-```
-
-## Manually calculate the cluster-robust standard error estimate
-
-```{r}
-se_cluster_robust <-
-  solve(term_1, term_2) %*% solve(term_1)
-se_cluster_robust %>%
-  diag() %>%
-  sqrt() 
-```
 
 ## Reference
 
