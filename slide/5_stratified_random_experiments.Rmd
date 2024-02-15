@@ -63,12 +63,12 @@ $(document).ready(function() {
 
 ## Treatment assignment mechanism
 
-- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{X}$, partition $\mathbb{X}$ into $\mathbb{X}_1, \cdots, \mathbb{X}_G$, so that $\bigcup_g \mathbb{X}_g = \mathbb{X}$ and $\mathbb{X}_g \cap \mathbb{X}_{g'} = \emptyset$ if $g \neq g'$.
-- Let $G_{ig} = 1_{X_i \in \mathbf{X}_g}$ and $N_g$ be the number of units in stratum $g$.
+- First partition the population on the basis of covariate values into $G$ strata, i.e. if the covariate space is $\mathbb{W}$, partition $\mathbb{W}$ into $\mathbb{W}_1, \cdots, \mathbb{W}_G$, so that $\bigcup_g \mathbb{W}_g = \mathbb{W}$ and $\mathbb{W}_g \cap \mathbb{W}_{g'} = \emptyset$ if $g \neq g'$.
+- Let $G_{ig} = 1_{W_i \in \mathbf{W}_g}$ and $N_g$ be the number of units in stratum $g$.
 - Fix the number of treated units in each stratum as $N_{tg}$ such that $\sum_g N_{tg} = N_t$.
 - The assignment probability is:
 $$
-\mathbb{P}[\mathbf{W}|\mathbf{X}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \prod_{g = 1}^G 
+\mathbb{P}[\mathbf{Z}|\mathbf{W}, \mathbf{Y}^\ast(1), \mathbf{Y}^\ast(0)] = \prod_{g = 1}^G 
 \begin{pmatrix}
 N_g\\
 N_{tg}
@@ -110,7 +110,7 @@ T_{\lambda} \equiv \Bigg|\sum_{g = 1}^G \lambda_g [\overline{Y}_{tg}^{obs} - \ov
 $$
 where:
 $$
-\overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{cg}} \sum_{i: G_{ig} = 1} (1 - W_i) \cdot Y_i^{obs}, \overline{Y}_{tg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} W_i \cdot Y_i^{obs}.
+\overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{cg}} \sum_{i: G_{ig} = 1} (1 - Z_i) \cdot Y_i^{obs}, \overline{Y}_{tg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} Z_i \cdot Y_i^{obs}.
 $$
 
 
@@ -126,157 +126,6 @@ $$
 $$
 which gives a higher weight on stratum with a balanced treatment status.
 
-## Set simulation parameters
-
-```{r}
-set.seed(1)
-G <- 2
-N <- 1000
-R <- 1000
-q <- c(0.6, 0.4)
-e <- c(0.3, 0.7)
-N_t <- N * q * e
-tau_fs <- c(0.2, 0.3)
-```
-
-## Generate potential outcomes
-
-```{r}
-outcome <-
-  foreach (g = 1:G, .combine = "rbind") %do% {
-    outcome_g <-
-      data.frame(
-        g = g,
-        y_0 = rnorm(N * q[g], mean = 0, sd = 1),
-        y_1 = rnorm(N * q[g], mean = tau_fs[g], sd = 1)
-        )
-    return(outcome_g)
-  } 
-head(outcome)
-```
-
-## Assign treatment 
-
-```{r}
-outcome <-
-  outcome %>%
-  dplyr::group_by(g) %>%
-  dplyr::mutate(w = (1:length(g) %in% sample(length(g), N_t[g]))) %>%
-  dplyr::ungroup()
-head(outcome)
-```
-
-
-## Generate observed outcome and assignment
-
-```{r}
-outcome_observed <-
-  outcome %>%
-  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
-  dplyr::select(g, y, w)
-head(outcome_observed)
-```
-
-
-## Check the statrum balance and propensity score
-
-```{r}
-weight <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    e = sum(w) / length(w),
-    q = length(g)
-    ) %>%
-  dplyr::ungroup() %>%
-  dplyr::mutate(
-    q = q / sum(q),
-    lambda_0 = q,
-    lambda_1 = q * e * (1 - e) / sum(q * e * (1 - e))
-    )
-weight
-```
-
-## Calculate statistics of each stratum
-
-```{r}
-statistics_observed <-
-  outcome_observed %>%
-  dplyr::group_by(g) %>%
-  dplyr::summarise(
-    tau = sum(y * w) / sum(w) - sum(y * (1 - w) / sum(1 - w)),
-    ) %>%
-  dplyr::ungroup()
-statistics_observed  
-```
-
-## Calculate statistics
-
-```{r}
-statistics_observed <- 
-  statistics_observed %>%
-  dplyr::left_join(weight, by = "g") %>%
-  dplyr::summarise(
-    tau_0 = sum(tau * lambda_0) %>% abs(),
-    tau_1 = sum(tau * lambda_1) %>% abs()
-    )
-statistics_observed
-```
-
-## Simulate statistics
-
-
-```{r}
-statistics_simulated <-
-  foreach (r = 1:R, .combine = "rbind") %do% {
-    statistics_simulated <-
-      outcome_observed %>%
-      dplyr::left_join(weight, by = "g") %>%
-      dplyr::group_by(g) %>%
-      dplyr::mutate(w = (1:length(g) %in% sample(length(g), N_t[g]))) %>%
-      dplyr::summarise(
-        tau = mean(y * w) - mean(y * (1 - w)),
-        ) %>%
-      dplyr::ungroup() %>% 
-      dplyr::left_join(weight, by = "g")  %>%
-      dplyr::summarise(
-        tau_0 = sum(tau * lambda_0) %>% abs(),
-        tau_1 = sum(tau * lambda_1) %>% abs()
-        )
-    return(statistics_simulated)
-  }
-```
-
-## Calculate p-value
-
-```{r}
-p_value_0 <-  mean(statistics_observed$tau_0 < statistics_simulated$tau_0)
-p_value_0
-p_value_1 <-  mean(statistics_observed$tau_1 < statistics_simulated$tau_1)
-p_value_1
-```
-
-## Compare the realized test statistics with its distribution under the null with $\lambda_{g0}$
-
-```{r, echo = FALSE}
-data.frame(statistics = abs(statistics_simulated$tau_0)) %>%
-  ggplot(aes(x = statistics)) +
-  geom_density() +
-  geom_vline(xintercept = statistics_observed$tau_0) +
-  theme_classic()
-```
-
-## Compare the realized test statistics with its distribution under the null wutg $\lambda_{g1}$
-
-```{r, echo = FALSE}
-data.frame(statistics = abs(statistics_simulated$tau_1)) %>%
-  ggplot(aes(x = statistics)) +
-  geom_density() +
-  geom_vline(xintercept = statistics_observed$tau_1) +
-  theme_classic()
-```
-
-
 
 # Neyman's inference for average treatment effects
 
@@ -284,7 +133,7 @@ data.frame(statistics = abs(statistics_simulated$tau_1)) %>%
 
 - Consider a finite-sample average treatment effect as an estimand:
 $$
-\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)] \equiv \overline{Y}(1) - \overline{Y}(0),
+\tau_{fs} \equiv \frac{1}{N} \sum_{i = 1}^N [Y_i^\ast(1) - Y_i^\ast(0)] \equiv \overline{Y}^\ast(1) - \overline{Y}^\ast(0),
 $$
 where $fs$ represents being the finite-sample parameter.
 
@@ -292,7 +141,7 @@ where $fs$ represents being the finite-sample parameter.
 
 - We can estimate the difference in means for each stratum:
 $$
-\hat{\tau}_{fsg} \equiv \overline{Y}_{tg}^{obs} - \overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} W_i \cdot Y_i^{obs} - \frac{1}{N_{cg}} \sum_{i: G_{ig} = 0} (1 - W_i) \cdot Y_i^{obs}.
+\hat{\tau}_{fsg} \equiv \overline{Y}_{tg}^{obs} - \overline{Y}_{cg}^{obs} \equiv \frac{1}{N_{tg}} \sum_{i: G_{ig} = 1} Z_i \cdot Y_i^{obs} - \frac{1}{N_{cg}} \sum_{i: G_{ig} = 0} (1 - Z_i) \cdot Y_i^{obs}.
 $$
 - Then, we can take the weighted average:
 $$
@@ -328,7 +177,7 @@ $$
 
 - Define a linear regression function as:
 $$
-Y_i^{obs} \equiv \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^G \tau_g \cdot W_i \cdot G_{ig} + \epsilon_i.
+Y_i^{obs} \equiv \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^G \tau_g \cdot Z_i \cdot G_{ig} + \epsilon_i.
 $$
 - Then, the ols estimator is such that for $g = 1, \cdots, G$:
 $$
@@ -341,7 +190,7 @@ which is a consistent estimator for $\tau_{spg}$.
 
 - Inserting $\tau_G = (\tau - \sum_{g = 1}^{G - 1} q_g \cdot \tau_g)/q_G$ to the linear regression function, we have:
 $$
-Y_i^{obs} = \tau \cdot W_i \cdot \frac{G_{iG}}{q_G} + \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^{G - 1} \tau_g \cdot W_i \cdot [G_{ig} - G_{iG} \cdot \frac{q_g}{q_G}] + \epsilon_i.
+Y_i^{obs} = \tau \cdot Z_i \cdot \frac{G_{iG}}{q_G} + \sum_{g = 1}^G \alpha_g \cdot G_{ig} + \sum_{g = 1}^{G - 1} \tau_g \cdot Z_i \cdot [G_{ig} - G_{iG} \cdot \frac{q_g}{q_G}] + \epsilon_i.
 $$
 - By estimating this linear regression function by the ols method, we can directly estiamte $\tau_{sp}$.
 
@@ -362,7 +211,7 @@ $$
 
 - If we estimate the following linear regression function:
 $$
-Y_i^{obs} = \tau \cdot W_i + \sum_{g = 1}^G \beta_g \cdot G_{ig} + \epsilon_i,
+Y_i^{obs} = \tau \cdot Z_i + \sum_{g = 1}^G \beta_g \cdot G_{ig} + \epsilon_i,
 $$
 the ols estimator $\hat{\tau}_{ols}$ does not converge to $\tau_{sp}$, but to:
 $$
