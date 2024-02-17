@@ -4,7 +4,6 @@ subtitle: "Regression Analysis"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -96,7 +95,7 @@ outcome_potential %>%
 tau
 ```
 
-Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to a single randomization experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and potential outcomes.
+Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to a single randomized experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and potential outcomes.
 
 
 ```{r}

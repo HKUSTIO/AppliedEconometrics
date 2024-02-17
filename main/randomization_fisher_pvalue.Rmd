@@ -1,10 +1,9 @@
 ---
-title: "無作為化実験 Randomized Experiment"
-subtitle: "フィッシャーのp値"
+title: "Randomized Experiment"
+subtitle: "Fisher's p-value"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -15,7 +14,7 @@ output:
     df_print: paged
     code_folding: show
 #date: '2022-03-30'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
@@ -86,7 +85,7 @@ outcome_potential %>%
 tau
 ```
 
-Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to one randomization experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and potential outcomes. The resulting `data_realized` is the observed data.
+Next, we generate the observed data. To do this, we first generate the treatment vector `z`. This operation corresponds to one randomized experiment. Furthermore, we calculate the realized outcomes from the realized treatment vector and potential outcomes. The resulting `data_realized` is the observed data.
 
 ```{r}
 data_realized <-

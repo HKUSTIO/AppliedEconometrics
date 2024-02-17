@@ -3421,10 +3421,10 @@ white-space: pre;
 <pre class="r"><code>tau</code></pre>
 <pre><code>## [1] 0.2226893 0.2354813</code></pre>
 <p>Next, we generate the observed data. First, we generate the treatment
-vector <code>z</code>. This operation corresponds to one random draw. We
-then calculate the realized outcomes based on the realized treatment
-vector and potential outcomes. The resulting <code>data_realized</code>
-is the observed data.</p>
+vector <code>z</code>. This operation corresponds to one randomized
+experiment. We then calculate the realized outcomes based on the
+realized treatment vector and potential outcomes. The resulting
+<code>data_realized</code> is the observed data.</p>
 <pre class="r"><code>data_realized &lt;-
   AppliedEconometrics::generate_data_stratified(
     outcome_potential = outcome_potential,
