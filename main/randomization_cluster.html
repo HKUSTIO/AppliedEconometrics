@@ -11,7 +11,7 @@
 
 
 
-<title>無作為化実験 Randomized Experiment</title>
+<title>Randomized Experiment</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -3085,24 +3085,35 @@ border-radius: 0px;
 
 
 
-<h1 class="title toc-ignore">無作為化実験 Randomized Experiment</h1>
-<h3 class="subtitle">クラスター化無作為化実験</h3>
-<h4 class="date">最終更新: 2023-08-01</h4>
+<h1 class="title toc-ignore">Randomized Experiment</h1>
+<h3 class="subtitle">Clustered Randomized Experiments</h3>
+<h4 class="date">Last Update: 2024-02-17</h4>
 
 </div>
 
 
-<p>ここで「9
-クラスター化無作為化実験」の手法を実装する。<code>AppliedEconometrics</code>から呼び出している関数は<code>R/functions_randomized.R</code>に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。クラスターを一つの個体とみなしてその平均処置効果を求める場合
-(<span class="math inline">\(\hat{\tau}_c\)</span>)
-と、標本全体の平均処置効果を求める場合 (<span class="math inline">\(\hat{\tau}\)</span>)の二通りの方法について考える。最後に、クラスター化無作為化実験のデータを用いて平均処置効果を推定する際のクラスター眼瞼推定誤差を計算する。</p>
-<div id="シミュレーションデータの生成" class="section level1" number="1">
-<h1><span class="header-section-number">1</span>
-シミュレーションデータの生成</h1>
-<div id="定数とパラメータの設定" class="section level2" number="1.1">
-<h2><span class="header-section-number">1.1</span>
-定数とパラメータの設定</h2>
-<p>二つの層がある層化無作為化実験を考える。はじめに、シードを固定して、クラスター数<code>G</code>を設定し、各クラスターの標本数<code>N_g</code>をポワソン分布から抽出する。全体の標本数を<code>N</code>とする。処置を割り当てるクラスターの数を<code>G_1</code>で指定する。</p>
+<p>Translate: Here, we implement the clustered randomized experiment.
+The functions called from <code>AppliedEconometrics</code> are defined
+in <code>R/functions_randomized.R</code>. First, we generate the
+potential outcomes of the sample, and then we generate the treatment
+vector and the realized outcomes. We consider two methods for estimating
+the average treatment effect: one that treats each cluster as an
+individual and calculates the average treatment effect (<span class="math inline">\(\hat{\tau}_c\)</span>), and one that calculates
+the average treatment effect for the entire sample (<span class="math inline">\(\hat{\tau}\)</span>). Finally, we calculate the
+cluster-robust standard error when estimating the average treatment
+effect using the data from the clustered randomized experiment.</p>
+<div id="generating-simulated-data" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Generating simulated
+data</h1>
+<div id="calculating-the-constants-and-parameters" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Calculating the
+constants and parameters</h2>
+<p>We consider a clustered randomized experiment with two clusters.
+First, we fix the seed and set the number of clusters <code>G</code> and
+draw the number of individuals in each cluster <code>N_g</code> from a
+Poisson distribution. We set the total number of individuals
+<code>N</code>. We specify the number of clusters to which the treatment
+is assigned as <code>G_1</code>.</p>
 <pre class="r"><code>set.seed(1)
 G &lt;- 100
 N_g &lt;- 
@@ -3113,28 +3124,35 @@ N_g &lt;-
   1
 N &lt;- sum(N_g)
 G_1 &lt;- 50</code></pre>
-<p>つぎに、母集団における各クラスターの平均処置効果<code>tau_g_population</code>を標準正規分布の絶対値として抽出する。</p>
+<p>Next, we draw the average treatment effect
+<code>tau_g_population</code> in each cluster from the absolute value of
+a standard normal distribution.</p>
 <pre class="r"><code>tau_g_population &lt;- 
   abs(
     rnorm(G)
   )
 tau_g_population</code></pre>
-<pre><code>##   [1] 0.118792026 0.197684262 1.068692711 0.803213217 1.113765136 1.580091684 1.497818761
-##   [8] 0.262645459 1.232901200 0.003723534 1.511672283 0.475698284 0.797916438 0.974002561
-##  [15] 0.689372698 0.955839103 1.231707058 0.956891881 0.869782874 0.910680682 0.741276305
-##  [22] 0.068511533 0.323750755 1.086503047 1.015928947 0.767790185 1.119720061 0.448174237
-##  [29] 0.471736374 1.180490683 1.470256997 1.311420592 0.096524923 2.369719908 0.890626476
-##  [36] 0.252183161 0.865763755 0.582586000 0.012529347 0.374854762 0.317885735 0.488805635
-##  [43] 2.658658027 1.680278205 0.779584009 0.713240520 0.542881937 0.885778374 0.348594685
-##  [50] 1.008054578 1.883182542 0.928971079 0.294196454 0.614950271 0.947075792 0.598975150
-##  [57] 1.523614882 0.206189002 0.574295414 1.390166037 0.070417383 0.430879530 0.592225373
-##  [64] 0.981116160 0.532409357 0.090456124 0.156490492 0.737311691 0.201341206 1.102176595
-##  [71] 0.016748256 0.161788634 2.024761390 0.703694254 0.960792384 1.790485054 1.064165163
-##  [78] 0.017636546 0.389908629 0.490832752 1.045717652 0.896211264 1.269387164 0.593840949
-##  [85] 0.775634319 1.557370376 0.365401797 0.816556449 0.060634778 0.501378318 0.926062725
-##  [92] 0.036937691 1.066200174 0.238456353 1.495223444 1.172158547 1.457707210 0.095056227
-##  [99] 0.847664964 1.624364530</code></pre>
-<p>母集団における平均処置効果<code>tau_population</code>は、この<code>tau_g_population</code>をクラスターの標本数で重み付けした平均として定義される。</p>
+<pre><code>##   [1] 0.118792026 0.197684262 1.068692711 0.803213217 1.113765136 1.580091684
+##   [7] 1.497818761 0.262645459 1.232901200 0.003723534 1.511672283 0.475698284
+##  [13] 0.797916438 0.974002561 0.689372698 0.955839103 1.231707058 0.956891881
+##  [19] 0.869782874 0.910680682 0.741276305 0.068511533 0.323750755 1.086503047
+##  [25] 1.015928947 0.767790185 1.119720061 0.448174237 0.471736374 1.180490683
+##  [31] 1.470256997 1.311420592 0.096524923 2.369719908 0.890626476 0.252183161
+##  [37] 0.865763755 0.582586000 0.012529347 0.374854762 0.317885735 0.488805635
+##  [43] 2.658658027 1.680278205 0.779584009 0.713240520 0.542881937 0.885778374
+##  [49] 0.348594685 1.008054578 1.883182542 0.928971079 0.294196454 0.614950271
+##  [55] 0.947075792 0.598975150 1.523614882 0.206189002 0.574295414 1.390166037
+##  [61] 0.070417383 0.430879530 0.592225373 0.981116160 0.532409357 0.090456124
+##  [67] 0.156490492 0.737311691 0.201341206 1.102176595 0.016748256 0.161788634
+##  [73] 2.024761390 0.703694254 0.960792384 1.790485054 1.064165163 0.017636546
+##  [79] 0.389908629 0.490832752 1.045717652 0.896211264 1.269387164 0.593840949
+##  [85] 0.775634319 1.557370376 0.365401797 0.816556449 0.060634778 0.501378318
+##  [91] 0.926062725 0.036937691 1.066200174 0.238456353 1.495223444 1.172158547
+##  [97] 1.457707210 0.095056227 0.847664964 1.624364530</code></pre>
+<p>The average treatment effect <code>tau_population</code> in the
+population is defined as the weighted average of
+<code>tau_g_population</code> using the number of individuals in each
+cluster.</p>
 <pre class="r"><code>tau_population &lt;- 
   sum(
     tau_g_population * N_g / 
@@ -3142,14 +3160,18 @@ tau_g_population</code></pre>
   )
 tau_population</code></pre>
 <pre><code>## [1] 0.7998756</code></pre>
-<p>各クラスターを一個体ととみなしたときの母集団における単純平均効果<code>tau_c_population</code>は<code>tau_g_population</code>の単純平均として定義される。</p>
+<p>The population average treatment effect <code>tau_c_population</code>
+when each cluster is considered as an individual is defined as the
+simple average of <code>tau_g_population</code>.</p>
 <pre class="r"><code>tau_c_population &lt;- mean(tau_g_population)
 tau_c_population</code></pre>
 <pre><code>## [1] 0.8044622</code></pre>
 </div>
-<div id="データの生成" class="section level2" number="1.2">
-<h2><span class="header-section-number">1.2</span> データの生成</h2>
-<p>以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。</p>
+<div id="generating-data" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> Generating data</h2>
+<p>Based on the above constants and parameters, we generate the
+potential outcomes of the sample. This operation corresponds to one
+random draw.</p>
 <pre class="r"><code>outcome_potential &lt;-
   1:G %&gt;%
   purrr::map(
@@ -3354,7 +3376,7 @@ y_0
 1.0
 </td>
 <td style="text-align:right;">
--3.5
+−3.5
 </td>
 <td style="text-align:right;">
 0.0
@@ -3399,7 +3421,7 @@ y_1
 1.1
 </td>
 <td style="text-align:right;">
--3.0
+−3.0
 </td>
 <td style="text-align:right;">
 0.8
@@ -3429,7 +3451,8 @@ white-space: pre;
 </tr>
 </tbody>
 </table>
-<p>無作為抽出された標本における各クラスターの平均処置効果<code>tau_g</code>も計算する。</p>
+<p>We also calculate the average treatment effect <code>tau_g</code> in
+each cluster in the sample.</p>
 <pre class="r"><code>tau_g &lt;-
   outcome_potential %&gt;%
   dplyr::group_by(g) %&gt;%
@@ -3442,24 +3465,28 @@ white-space: pre;
   dplyr::pull(tau)
 
 tau_g</code></pre>
-<pre><code>##   [1]  0.101574668  0.002039474  1.213023727  0.773117738  1.369691583  1.590797473
-##   [7]  1.607915561  0.263939932  1.223844275  0.053168542  1.587090166  0.571237782
-##  [13]  0.918174756  0.825600635  0.754736189  1.088649299  1.126458196  0.860518498
-##  [19]  0.866642407  1.042723198  0.241890716  0.066733255  0.267929611  1.212721344
-##  [25]  1.128297907  0.820550719  1.067973420  0.193279754  0.269017280  1.171357382
-##  [31]  1.244023226  1.241180513 -0.091438672  2.507565671  0.706139123  0.240291588
-##  [37]  1.009180140  0.563651197 -0.178108353  0.560035914  0.343315110  0.480742843
-##  [43]  2.841424990  1.557100514  0.869533845  0.913741777  0.613246413  0.554918872
-##  [49]  0.078269815  1.330750908  1.973828144  1.015048980  0.442022632  0.425402926
-##  [55]  0.962140533  0.444499818  1.501133297 -0.025104042  0.344077266  1.455974054
-##  [61]  0.219671604  0.547092852  0.768251627  1.253254507  0.337174548  0.034241031
-##  [67]  0.087653057  0.773899682 -0.083725398  1.118691613  0.095213207  0.201709381
-##  [73]  1.870576388  0.719756370  0.914994143  2.049243060  0.896403506 -0.008733061
-##  [79]  0.390127272  0.401169172  1.021824552  1.085941989  1.282727769  0.784296958
-##  [85]  0.540884270  1.700433899  0.391150165  0.771928827 -0.099581903  0.698656975
-##  [91]  0.909681493 -0.044618175  1.064411493 -0.083461677  1.600216567  1.111913973
-##  [97]  1.498195240  0.133968918  0.895842033  1.368991466</code></pre>
-<p>無作為抽出された標本における平均処置効果<code>tau</code>も計算する。</p>
+<pre><code>##   [1]  0.101574668  0.002039474  1.213023727  0.773117738  1.369691583
+##   [6]  1.590797473  1.607915561  0.263939932  1.223844275  0.053168542
+##  [11]  1.587090166  0.571237782  0.918174756  0.825600635  0.754736189
+##  [16]  1.088649299  1.126458196  0.860518498  0.866642407  1.042723198
+##  [21]  0.241890716  0.066733255  0.267929611  1.212721344  1.128297907
+##  [26]  0.820550719  1.067973420  0.193279754  0.269017280  1.171357382
+##  [31]  1.244023226  1.241180513 -0.091438672  2.507565671  0.706139123
+##  [36]  0.240291588  1.009180140  0.563651197 -0.178108353  0.560035914
+##  [41]  0.343315110  0.480742843  2.841424990  1.557100514  0.869533845
+##  [46]  0.913741777  0.613246413  0.554918872  0.078269815  1.330750908
+##  [51]  1.973828144  1.015048980  0.442022632  0.425402926  0.962140533
+##  [56]  0.444499818  1.501133297 -0.025104042  0.344077266  1.455974054
+##  [61]  0.219671604  0.547092852  0.768251627  1.253254507  0.337174548
+##  [66]  0.034241031  0.087653057  0.773899682 -0.083725398  1.118691613
+##  [71]  0.095213207  0.201709381  1.870576388  0.719756370  0.914994143
+##  [76]  2.049243060  0.896403506 -0.008733061  0.390127272  0.401169172
+##  [81]  1.021824552  1.085941989  1.282727769  0.784296958  0.540884270
+##  [86]  1.700433899  0.391150165  0.771928827 -0.099581903  0.698656975
+##  [91]  0.909681493 -0.044618175  1.064411493 -0.083461677  1.600216567
+##  [96]  1.111913973  1.498195240  0.133968918  0.895842033  1.368991466</code></pre>
+<p>The average treatment effect <code>tau</code> in the sample is also
+calculated.</p>
 <pre class="r"><code>tau &lt;-
   outcome_potential %&gt;%
   dplyr::summarise(
@@ -3472,11 +3499,16 @@ tau_g</code></pre>
 
 tau</code></pre>
 <pre><code>## [1] 0.7909974</code></pre>
-<p>無作為抽出された標本における単純平均効果<code>tau_c</code>も計算する。</p>
+<p>We also calculate the average treatment effect <code>tau_c</code> in
+the sample.</p>
 <pre class="r"><code>tau_c &lt;- mean(tau_g)
 tau_c</code></pre>
 <pre><code>## [1] 0.7942535</code></pre>
-<p>次に、観察されるデータを生成する。そのために、まず処置ベクトル<code>z</code>を生成する。この操作が一回の無作為化実験にあたる。ここではクラスター化無作為化実験を考えるので、処置の割当はクラスター内の個体で完全に一致する。実現した処置ベクトルと潜在結果から、顕在結果を計算する。この結果作成される<code>data_realized</code>が実際に観測されるデータになる。</p>
+<p>Next, we generate the observed data. First, we generate the treatment
+vector <code>z</code>. This operation corresponds to one random
+experiment. We then calculate the realized outcomes based on the
+realized treatment vector and potential outcomes. The resulting
+<code>data_realized</code> is the observed data.</p>
 <pre class="r"><code>data_realized &lt;-
   AppliedEconometrics::generate_data_cluster(
     outcome_potential = outcome_potential,
@@ -3572,10 +3604,11 @@ y
 </table>
 </div>
 </div>
-<div id="分析" class="section level1" number="2">
-<h1><span class="header-section-number">2</span> 分析</h1>
-<div id="平均の差によるhattau_cの推定" class="section level2" number="2.1">
-<h2><span class="header-section-number">2.1</span> 平均の差による<span class="math inline">\(\hat{\tau}_c\)</span>の推定</h2>
+<div id="analysis" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Analysis</h1>
+<div id="estimating-hattau_c-using-the-difference-in-means" class="section level2" number="2.1">
+<h2><span class="header-section-number">2.1</span> Estimating <span class="math inline">\(\hat{\tau}_c\)</span> using the difference in
+means</h2>
 <pre class="r"><code>tau_c_hat &lt;-
   data_realized %&gt;%
   dplyr::group_by(g) %&gt;%
@@ -3598,8 +3631,10 @@ tau_c_hat</code></pre>
   </script>
 </div>
 </div>
-<div id="hattau_cの標準誤差" class="section level2" number="2.2">
-<h2><span class="header-section-number">2.2</span> <span class="math inline">\(\hat{\tau}_c\)</span>の標準誤差</h2>
+<div id="calculating-the-standard-error-of-hattau_c-manually" class="section level2" number="2.2">
+<h2><span class="header-section-number">2.2</span> Calculating the
+standard error of <span class="math inline">\(\hat{\tau}_c\)</span>
+manually</h2>
 <pre class="r"><code>tau_c_hat_se &lt;-
   data_realized %&gt;%
   dplyr::group_by(g) %&gt;%
@@ -3634,8 +3669,9 @@ tau_c_hat_se</code></pre>
   </script>
 </div>
 </div>
-<div id="回帰分析によるhattau_cの推定" class="section level2" number="2.3">
-<h2><span class="header-section-number">2.3</span> 回帰分析による<span class="math inline">\(\hat{\tau}_c\)</span>の推定</h2>
+<div id="estiamting-hattau_c-using-regression-analysis" class="section level2" number="2.3">
+<h2><span class="header-section-number">2.3</span> Estiamting <span class="math inline">\(\hat{\tau}_c\)</span> using regression
+analysis</h2>
 <pre class="r"><code>tau_c_hat_regression &lt;-
   data_realized %&gt;%
   dplyr::group_by(g) %&gt;%
@@ -3649,8 +3685,8 @@ tau_c_hat_se</code></pre>
     formula = y ~ z
   ) </code></pre>
 </div>
-<div id="hattau_cの推定結果" class="section level2" number="2.4">
-<h2><span class="header-section-number">2.4</span> <span class="math inline">\(\hat{\tau}_c\)</span>の推定結果</h2>
+<div id="the-estimate-of-hattau_c" class="section level2" number="2.4">
+<h2><span class="header-section-number">2.4</span> The estimate of <span class="math inline">\(\hat{\tau}_c\)</span></h2>
 <pre class="r"><code>tau_c_hat_regression %&gt;%
   modelsummary(
     fmt = 6
@@ -3741,7 +3777,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--61.436
+−61.436
 </td>
 </tr>
 <tr>
@@ -3755,8 +3791,9 @@ RMSE
 </tbody>
 </table>
 </div>
-<div id="平均の差によるhattauの推定" class="section level2" number="2.5">
-<h2><span class="header-section-number">2.5</span> 平均の差による<span class="math inline">\(\hat{\tau}\)</span>の推定</h2>
+<div id="estimating-hattau-using-the-difference-in-means" class="section level2" number="2.5">
+<h2><span class="header-section-number">2.5</span> Estimating <span class="math inline">\(\hat{\tau}\)</span> using the difference in
+means</h2>
 <pre class="r"><code>tau_hat &lt;-
   data_realized %&gt;%
   dplyr::summarise(
@@ -3773,8 +3810,8 @@ tau_hat</code></pre>
   </script>
 </div>
 </div>
-<div id="回帰分析によるhattauの推定" class="section level2" number="2.6">
-<h2><span class="header-section-number">2.6</span> 回帰分析による<span class="math inline">\(\hat{\tau}\)</span>の推定</h2>
+<div id="estimating-hattau-using-regression-analysis" class="section level2" number="2.6">
+<h2><span class="header-section-number">2.6</span> Estimating <span class="math inline">\(\hat{\tau}\)</span> using regression analysis</h2>
 <pre class="r"><code>tau_hat_regression &lt;-
   data_realized %&gt;%
   dplyr::mutate(
@@ -3787,8 +3824,8 @@ tau_hat</code></pre>
     formula = y ~ z
   )</code></pre>
 </div>
-<div id="hattauの推定結果" class="section level2" number="2.7">
-<h2><span class="header-section-number">2.7</span> <span class="math inline">\(\hat{\tau}\)</span>の推定結果</h2>
+<div id="the-estimate-of-hattau" class="section level2" number="2.7">
+<h2><span class="header-section-number">2.7</span> The estimate of <span class="math inline">\(\hat{\tau}\)</span></h2>
 <pre class="r"><code>tau_hat_regression %&gt;%
   modelsummary(
     vcov = ~ g, 
@@ -3880,7 +3917,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--15178.324
+−15178.324
 </td>
 </tr>
 <tr>
@@ -3902,8 +3939,10 @@ by: g
 </tbody>
 </table>
 </div>
-<div id="hattauの標準誤差の手動計算" class="section level2" number="2.8">
-<h2><span class="header-section-number">2.8</span> <span class="math inline">\(\hat{\tau}\)</span>の標準誤差の手動計算</h2>
+<div id="calculating-the-standard-error-of-hattau-manually" class="section level2" number="2.8">
+<h2><span class="header-section-number">2.8</span> Calculating the
+standard error of <span class="math inline">\(\hat{\tau}\)</span>
+manually</h2>
 <pre class="r"><code>se_cluster_robust &lt;-
   data_realized %&gt;%
   dplyr::mutate(
