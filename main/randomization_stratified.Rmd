@@ -1,6 +1,6 @@
 ---
-title: "無作為化実験 Randomized Experiment"
-subtitle: "層化無作為化実験"
+title: "Randomized Experiment"
+subtitle: "Stratified Randomized Experiments"
 output: 
   html_document:
     css: style_do.css
@@ -15,7 +15,7 @@ output:
     df_print: paged
     code_folding: show
 #date: '2022-03-30'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
@@ -27,13 +27,13 @@ library(kableExtra)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-ここで「8 層化無作為化実験」の手法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_randomized.R`に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。その実現した処置ベクトルと顕在結果をもとに、層ごとの平均の差にもとづく検定統計量を計算し、最後にブートストラップ法を用いてフィッシャーのp値を数値的に求める。
+Here, we implement the stratified randomized experiment. The functions called from `AppliedEconometrics` are defined in `R/functions_randomized.R`. First, we generate the potential outcomes of the sample, and then we generate the treatment vector and the realized outcomes. Based on the realized treatment vector and outcomes, we calculate the test statistic based on the difference in means for each stratum, and finally, we numerically calculate Fisher's p-value using the bootstrap method.
 
-# シミュレーションデータの生成
+# Generating simulated data
 
-## 定数とパラメータの設定
+## Setting constants and parameters
 
-二つの層がある層化無作為化実験を考える。はじめに、シードを固定して、個体数`N`、二つの層の個体数比率`q`、二つの層の傾向スコア`e`、処置群のサイズ`N_1`を設定する。
+We consider a stratified randomized experiment with two strata. First, we fix the seed and set the number of individuals `N`, the proportion of individuals in the two strata `q`, the propensity scores `e` in the two strata, and the size of the treatment group `N_1`.
 
 ```{r}
 set.seed(1)
@@ -44,7 +44,7 @@ e <- c(0.3, 0.7)
 N_1 <- N * q * e
 ```
 
-つぎに、母集団における平均処置効果`tau_population`を設定する。それぞれの層で平均処置効果が異なるものとする。
+Next, we set the population average treatment effect `tau_population` in the two strata.
 
 ```{r}
 tau_population <- 
@@ -54,9 +54,9 @@ tau_population <-
   )
 ```
 
-## データの生成
+## Generating potential outcomes
 
-以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。無作為抽出された標本における平均処置効果`tau`も計算する。
+We generate the potential outcomes for the sample. This operation corresponds to one random draw. We also calculate the average treatment effect `tau` in the sample.
 
 ```{r}
 outcome_potential <-
@@ -100,8 +100,7 @@ outcome_potential %>%
 tau
 ```
 
-次に、観察されるデータを生成する。そのために、まず処置ベクトル`z`を生成する。この操作が一回の無作為化実験にあたる。さらに、実現した処置ベクトルと潜在結果から、顕在結果を計算する。この結果作成される`data_realized`が実際に観測されるデータになる。
-処置ベクトルの割当、顕在結果の生成、検定統計量の計算はp値の計算で同じ手続きを繰り返すことになるので、まずこの処理を関数化する。
+Next, we generate the observed data. First, we generate the treatment vector `z`. This operation corresponds to one random draw. We then calculate the realized outcomes based on the realized treatment vector and potential outcomes. The resulting `data_realized` is the observed data.
 
 
 ```{r}
@@ -127,11 +126,11 @@ data_realized %>%
   modelsummary::datasummary_skim()
 ```
 
-# 分析
+# Analysis
 
-## 検定統計量の計算
+## Calculating the test statistic
 
-観測データにもとづいて検定統計量を計算する。この操作もp値の計算で繰り返すことになるので、関数化する。各層に付与するウェイト`lambda`も引数として渡せるようにする。ここでは$\lambda_g = q_g e_g (1 - e_g)$とする。
+We calculate the test statistic based on the observed data. This operation will be repeated when calculating the p-value, so we will make it a function. We will also make it possible to pass the weights `lambda` to be assigned to each stratum as an argument. Here, we set $\lambda_g = q_g e_g (1 - e_g)$.
 
 
 ```{r}
@@ -147,9 +146,9 @@ t <-
 t
 ```
 
-# p値の計算
+# Calculating the p-value
 
-次に、モンテカルロシミュレーションによってp値を計算する。まず、$Y_i^\ast(1)=Y_i^\ast(0)$という帰無仮説の下で成立する潜在結果のデータフレームを作成して、そのデータフレーム上で処置ベクトルを無作為に割り当てなおすことで検定統計量の分布を推定する。
+Translate: Next, we calculate the p-value by Monte Carlo simulation. First, we create a data frame of potential outcomes that satisfies the null hypothesis $Y_i^\ast(1)=Y_i^\ast(0)$, and estimate the distribution of the test statistic by reassigning the treatment vector randomly on that data frame.
 
 
 ```{r}
@@ -184,7 +183,7 @@ pvalue <-
 pvalue
 ```
 
-この検定統計量の分布と実現したデータの下での検定統計量の関係は以下のようになっている。
+The relationship between the distribution of the test statistic and the test statistic realized under the data is as follows.
 
 ```{r, echo = FALSE}
 data.frame(
