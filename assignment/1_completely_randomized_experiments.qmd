@@ -1,6 +1,8 @@
 ---
 title: "Completely randomized experiments"
-format: html
+format: 
+  html:
+    self_contained: true
 editor: visual
 ---
 
@@ -8,21 +10,17 @@ editor: visual
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-Write the solution in Rmd with html output. Submit both the Rmd and html files.
+Write the solution in Qmd with html output. Submit both the Qmd and html files.
 
-1. Replicate the simulation of Fisher's p-value calculation in `2_fisher_pvalue.html`.
+1.  Replicate the simulation of Fisher's p-value calculation in `2_fisher_pvalue.html`.
 
-1. Replicate the simulation of Neyman's average treatment effect inference in `3_neyman_inference.html`.
+2.  Replicate the simulation of Neyman's average treatment effect inference in `3_neyman_inference.html`.
 
-1. Critically read Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. “Incentives Work: Getting Teachers to Come to School.” The American Economic Review 102 (4): 1241–78.
-    a. What is the research question?
-    a. How is this question motivated?
-    a. What identification strategy is used to answer the research question?
-    a. What are the main findings of the paper?
-    a. What are the policy implications of the findings?
-    a. Can you criticize the identification strategy?
+3.  Critically read Duflo, Esther, Rema Hanna, and Stephen P. Ryan. 2012. “Incentives Work: Getting Teachers to Come to School.” The American Economic Review 102 (4): 1241–78.
 
-  
-  
-  
-  
+    a.  What is the research question?
+    b.  How is this question motivated?
+    c.  What identification strategy is used to answer the research question?
+    d.  What are the main findings of the paper?
+    e.  What are the policy implications of the findings?
+    f.  Can you criticize the identification strategy?

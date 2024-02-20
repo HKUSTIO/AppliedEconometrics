@@ -1,6 +1,8 @@
 ---
 title: "Programming in R and Reporting in Quarto"
-format: html
+format: 
+  html:
+    self_contained: true
 editor: visual
 ---
 
