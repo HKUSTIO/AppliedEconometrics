@@ -171,7 +171,7 @@ $$
 $$
 \tau_{spg} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)|G_{ig} = 1].
 $$
-- To consistently estimate $\tau_{sp}$, we need to fully interacat strata dummies in the linear regression.
+- To consistently estimate $\tau_{sp}$, we need to fully interact strata dummies in the linear regression (_saturated_).
 
 ## Define a linear regression function
 
