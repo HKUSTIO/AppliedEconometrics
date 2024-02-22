@@ -3295,7 +3295,7 @@ Z_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | b(W_i).
 <ul>
 <li>The propensity score is the coarsest balancing score. That is, the propensity score is a function of every balansing score.</li>
 </ul></li>
-<li>Suppose not. Then, there is a balancing score \(b(w)\) and values \(x, x&#39;\) such that \(b(w) = b(w&#39;)\) but \(e(w) \neq e(w&#39;)\).</li>
+<li>Suppose not. Then, there is a balancing score \(b(w)\) and values \(w, w&#39;\) such that \(b(w) = b(w&#39;)\) but \(e(w) \neq e(w&#39;)\).</li>
 <li>Then, we have: \[
 \mathbb{P}(Z_i = 1| W_i = w) = e(w) \neq e(w&#39;) = \mathbb{P}(Z_i = 1| W_i = w&#39;). 
 \]</li>
@@ -3309,12 +3309,12 @@ Z_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | b(W_i).
 <ul>
 <li>The super-population average tretment effect: \[
 \tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)] = \mathbb{E}[\tau_{sp}(W_i)],
-\] where \(\tau_{sp}\) is: \[
-\tau_{sp}(W_i) \equiv \mu_1(w) - \mu_0(x) = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | W_i = w].
+\] where \(\tau_{sp}(w)\) is: \[
+\tau_{sp}(w) \equiv \mu_1(w) - \mu_0(w) = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | W_i = w].
 \]</li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Estimands</h2></hgroup><article  id="estimands-1">
+</article></slide><slide class=""><hgroup><h2>Parameters</h2></hgroup><article  id="parameters">
 
 <ul>
 <li>The finite-sample average treatment effect: \[

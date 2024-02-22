@@ -155,7 +155,7 @@ $$
 - __Lemma: Coarseness of balancing score__
   - The propensity score is the coarsest balancing score. That is, the propensity score is a function of every balansing score.
   
-- Suppose not. Then, there is a balancing score $b(w)$ and values $x, x'$ such that $b(w) = b(w')$ but $e(w) \neq e(w')$.
+- Suppose not. Then, there is a balancing score $b(w)$ and values $w, w'$ such that $b(w) = b(w')$ but $e(w) \neq e(w')$.
 - Then, we have:
 $$
 \mathbb{P}(Z_i = 1| W_i = w) = e(w) \neq e(w') = \mathbb{P}(Z_i = 1| W_i = w'). 
@@ -170,12 +170,12 @@ $$
 $$
 \tau_{sp} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)] = \mathbb{E}[\tau_{sp}(W_i)],
 $$
-where $\tau_{sp}$ is:
+where $\tau_{sp}(w)$ is:
 $$
-\tau_{sp}(W_i) \equiv \mu_1(w) - \mu_0(x) = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | W_i = w].
+\tau_{sp}(w) \equiv \mu_1(w) - \mu_0(w) = \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | W_i = w].
 $$
 
-## Estimands
+## Parameters
 
 - The finite-sample average treatment effect:
 $$
