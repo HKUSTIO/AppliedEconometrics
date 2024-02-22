@@ -3229,11 +3229,11 @@ $(document).ready(function() {
 
 <ul>
 <li>For each covariate value \(w\); \[
-\mu_0(x) \equiv \mathbb{E}[Y_i^\ast(0)|W_i = w], \mu_1 \equiv \mathbb{E}[Y_i^\ast(1) | W_i = w],
+\mu_0(w) \equiv \mathbb{E}[Y_i^\ast(0)|W_i = w], \mu_1 \equiv \mathbb{E}[Y_i^\ast(1) | W_i = w],
 \] \[
-\sigma_0^2(x) \equiv \mathbb{V}_0[Y_i^\ast(0)|W_i = w], \sigma_1^2 \equiv \mathbb{V}[Y_i^\ast(1)|W_i = w],
+\sigma_0^2(w) \equiv \mathbb{V}_0[Y_i^\ast(0)|W_i = w], \sigma_1^2 \equiv \mathbb{V}[Y_i^\ast(1)|W_i = w],
 \] \[
-\tau(x) \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w], \sigma_{10}^2(x) \equiv \mathbb{V}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w].
+\tau(w) \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w], \sigma_{10}^2(w) \equiv \mathbb{V}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w].
 \]</li>
 <li>Marginally: \[
 \mu_0 \equiv \mathbb{E}[Y_i^\ast(0)] = \mathbb{E}[\mu_0(W_i)], \mu_1 \equiv \mathbb{E}[Y_i^\ast(1)] = \mathbb{E}[\mu_1(W_i)], 
@@ -3261,7 +3261,7 @@ $(document).ready(function() {
 Y_i \equiv \alpha + \tau \cdot Z_i + \epsilon_i.
 \]</li>
 <li>Remark that this linear regression function is <em>correctly specified</em> without loss of generality, because we can set: \[
-\alpha = \mu_{c}, \tau = \tau_{sp}, \epsilon_i = Y_i^\ast(0) - \mu_0 + Z_i \cdot [Y_i^\ast(1) - Y_i^\ast(0) - \tau_{sp}]. 
+\alpha = \mu_0, \tau = \tau_{sp}, \epsilon_i = Y_i^\ast(0) - \mu_0 + Z_i \cdot [Y_i^\ast(1) - Y_i^\ast(0) - \tau_{sp}]. 
 \]</li>
 </ul>
 
@@ -3356,7 +3356,7 @@ Y_i \equiv \alpha + \tau \cdot Z_i + W_i \beta + \epsilon_i.
 (\hat{\tau}_{ols}, \hat{\alpha}_{ols}, \hat{\beta}_{ols}) \equiv \text{argmin}_{\tau, \alpha, \beta} \sum_{i = 1}^N(Y_i - \alpha - \tau \cdot Z_i - W_i \beta)^2.
 \]</li>
 <li>Define the super-population values as: \[
-(\hat{\tau}^*, \hat{\alpha}^*, \hat{\beta}^*) \equiv \text{argmin}_{\tau, \alpha, \beta} \mathbb{E}(Y_i - \alpha - \tau \cdot Z_i - W_i \beta)^2.
+(\tau^\ast, \alpha^\ast, \beta^\ast) \equiv \text{argmin}_{\tau, \alpha, \beta} \mathbb{E}(Y_i - \alpha - \tau \cdot Z_i - W_i \beta)^2.
 \]</li>
 </ul>
 
@@ -3364,7 +3364,7 @@ Y_i \equiv \alpha + \tau \cdot Z_i + W_i \beta + \epsilon_i.
 
 <ul>
 <li>If \(W_i \beta\) is included, \(\hat{\tau}_{ols}\) is no longer unbiased for \(\tau_{sp}\) in the finite sample.</li>
-<li>In the large sample, \(\hat{\tau}_{ols}\) converges to \(\tau^*\) as shown in the basic econometrics.</li>
+<li>In the large sample, \(\hat{\tau}_{ols}\) converges to \(\tau^\ast\) as shown in the basic econometrics.</li>
 <li>Moreover, we can show \(\tau^\ast = \tau_{sp}\).</li>
 <li>Therefore, in the large sample, \(\hat{\tau}_{ols}\) is unbiased for \(\tau_{sp}\).</li>
 <li>Intuition:
@@ -3447,11 +3447,11 @@ Q(\tau, \alpha, \beta) &amp;= \mathbb{E}[(Y_i - \tilde{\alpha} - \tau \cdot Z_i)
 </ul>
 
 <ol>
-<li>\(\tau^* = \tau_{sp}\).</li>
+<li>\(\tau^\ast = \tau_{sp}\).</li>
 <li>\(\hat{\tau}_{ols}\) is asymptotically normal centered at \(\tau_{sp}\), i.e.: \[
 \sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
 \] where: \[
-V \equiv \frac{\mathbb{E}[(Z_i - p)^2 \cdot (Y_i - \alpha^* - \tau_{sp} \cdot Z_i - W_i \cdot \beta^*)^2]}{p^2 \cdot (1 - p)^2}.
+V \equiv \frac{\mathbb{E}[(Z_i - p)^2 \cdot (Y_i - \alpha^\ast - \tau_{sp} \cdot Z_i - W_i \cdot \beta^\ast)^2]}{p^2 \cdot (1 - p)^2}.
 \]</li>
 </ol></li>
 </ul>
@@ -3487,15 +3487,15 @@ Y_i \equiv \alpha + \tau \cdot Z_i + W_i \beta + Z_i \cdot (W_i - \overline{W}) 
 \scriptsize
 (\hat{\tau}_{ols}, \hat{\alpha}_{ols}, \hat{\beta}_{ols}, \hat{\gamma}_{ols}) \equiv \text{argmin}_{\tau, \alpha, \beta, \gamma} \sum_{i = 1}^N [Y_i - \alpha - \tau \cdot Z_i - W_i \beta - Z_i \cdot (W_i - \overline{W}) \gamma]^2.
 \]</li>
-<li>Define \(\tau^*, \alpha^*, \beta^*\), and \(\gamma^*\) as their super-population counterparts.</li>
+<li>Define \(\tau^\ast, \alpha^\ast, \beta^\ast\), and \(\gamma^\ast\) as their super-population counterparts.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Consistency of \(\hat{\tau}_{ols}\)</h2></hgroup><article  id="consistency-of-hattau_ols-1">
 
 <ul>
 <li>\(\hat{\tau}_{ols}\) is no longer unbiased for \(\tau_{sp}\) in the finite sample.</li>
-<li>In the large sample, \(\hat{\tau}_{ols}\) converges to \(\tau^*\) as shown in the basic econometrics.</li>
-<li>Moreover, we can show \(\tau^* = \tau_{sp}\).</li>
+<li>In the large sample, \(\hat{\tau}_{ols}\) converges to \(\tau^\ast\) as shown in the basic econometrics.</li>
+<li>Moreover, we can show \(\tau^\ast = \tau_{sp}\).</li>
 <li>Therefore, in the large sample, \(\hat{\tau}_{ols}\) is unbiased for \(\tau_{sp}\).</li>
 <li>Intuition:
 
@@ -3515,12 +3515,12 @@ Y_i \equiv \alpha + \tau \cdot Z_i + W_i \beta + Z_i \cdot (W_i - \overline{W}) 
 </ul>
 
 <ol>
-<li>\(\tau^* = \tau_{sp}\).</li>
+<li>\(\tau^\ast = \tau_{sp}\).</li>
 <li>\(\hat{\tau}_{ols}\) is asymptotically normal centered at \(\tau_{sp}\), i.e.: \[
 \sqrt{N} \cdot (\hat{\tau}_{ols} - \tau_{sp}) \xrightarrow{d} N(0, V),
 \] where: \[
 \scriptsize
-V \equiv \frac{\mathbb{E}[(Z_i - p)^2 \cdot (Y_i - \alpha^* - \tau_{sp} \cdot Z_i - W_i \cdot \beta^* - Z_i \cdot (W_i - \mu_W) \gamma^*)^2]}{p^2 \cdot (1 - p)^2}.
+V \equiv \frac{\mathbb{E}[(Z_i - p)^2 \cdot (Y_i - \alpha^\ast - \tau_{sp} \cdot Z_i - W_i \cdot \beta^\ast - Z_i \cdot (W_i - \mu_W) \gamma^\ast)^2]}{p^2 \cdot (1 - p)^2}.
 \]</li>
 </ol></li>
 </ul>
@@ -3557,7 +3557,7 @@ Q \equiv \hat{\gamma}_{ols}&#39; \widehat{V}_\gamma^{-1} \hat{\gamma}_{ols},
 </ul>
 
 <ol>
-<li>\(\gamma^* = 0\).</li>
+<li>\(\gamma^\ast = 0\).</li>
 <li>\(Q \xrightarrow{d} \chi(\text{dim}(W_i))\).</li>
 </ol></li>
 </ul>
