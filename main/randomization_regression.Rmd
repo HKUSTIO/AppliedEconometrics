@@ -40,7 +40,7 @@ First, we set the seed, the number of units `N`, and the size of the treatment g
 ```{r}
 set.seed(1)
 N <- 10000
-N_1 <- 500
+N_1 <- 5000
 ```
 
 Second, we set the average treatment effect `tau_population` in the population.
@@ -65,13 +65,13 @@ outcome_potential <-
             exp(x) - 
             exp(1/2)
           ), 
-        sd = 0.1
+        sd = 1
       ),
     y_1 = 
       rnorm(
         N, 
         mean = tau_population, 
-        sd = 0.1
+        sd = 1
       )
   )
 tau <-
@@ -118,7 +118,7 @@ data_realized %>%
 
 ## Regression Analysis
 
-We conduct regression analysis based on the above data. In the first formulation, we ignore the information of the covariates. Next, we consider a model that is linear in `x` but not correctly formulated. Finally, we consider a correctly formulated model, `exp(x)`.
+We conduct regression analysis based on the above data. In the first formulation, we ignore the information of the covariates. Next, we consider a model that is linear in `x` but not correctly formulated. Finally, we consider a correctly formulated model, `exp(x) + z:exp(x)`.
 
 
 ```{r}
@@ -126,7 +126,8 @@ result_ols <-
   c(
     "y ~ z",
     "y ~ z + x",
-    "y ~ z + exp(x)"
+    "y ~ z + exp(x)",
+    "y ~ z + exp(x) + z:exp(x)"
   ) %>%
   purrr::map(as.formula) %>%
   purrr::map(
@@ -140,7 +141,7 @@ result_ols <-
 
 ## Estimated Results
 
-We find that the average treatment effect `tau` $=$ `r tau` in the sample is included in the 95% confidence interval regardless of the correctness of the formulation of the covariates.
+We find that the average treatment effect `tau` $=$ `r tau` in the sample is included in the 95% confidence interval regardless of the correctness of the formulation of the covariates. 
 
 ```{r, warning = FALSE}
 result_ols %>%
@@ -191,7 +192,7 @@ se_hetero <-
 
 ```{r}
 data.frame(
-  model = c("No", "Linear", "Exponential"),
+  model = c("No", "Linear", "Exponential", "Correct"),
   "Heteroskedasticity-robust standard error" = se_hetero$v
   ) %>%
   kbl() %>%
