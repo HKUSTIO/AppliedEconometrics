@@ -62,22 +62,23 @@ We generate the potential outcomes for the sample. This operation corresponds to
 outcome_potential <-
   1:2 %>%
   purrr::map(
-    .,
-    ~ tibble::tibble(
-      g = .,
-      y_0 = 
-        rnorm(
-          N * q[.], 
-          mean = 0, 
-          sd = 1
-        ),
-      y_1 = 
-        rnorm(
-          N * q[.], 
-          mean = tau_population[.], 
-          sd = 1
-        )
-    )
+    function(g) {
+      tibble::tibble(
+        g = g,
+        y_0 = 
+          rnorm(
+            N * q[g], 
+            mean = 0, 
+            sd = 0.1
+          ),
+        y_1 = 
+          rnorm(
+            N * q[g], 
+            mean = tau_population[g], 
+            sd = 0.1
+          )
+      )
+    }
   ) %>%
   dplyr::bind_rows()
 
