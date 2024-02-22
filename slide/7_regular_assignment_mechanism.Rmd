@@ -207,10 +207,10 @@ $$
 
 ## Estimation strategies
 
-- Model-based imputation: Imputing the missing potential outcomes by a model such as a linear regression function.
-- Weighting estimator: Estimating the propensity score and then estimating the treatment effect as if a randomized experiment.
-- Blocking estimator: Estimating the propensity score and then estimating the treatment effect as if a stratified randomized experiment.
-- Matching estimator: Find a pair of treated and control units with a similar set of covariates.
+- _Model-based imputation_: Imputing the missing potential outcomes by a model such as a linear regression function.
+- _Weighting estimator_: Estimating the propensity score and then balance the covariate distribution by using the propensity score as a weight to estimate the treatment effect.
+- _Blocking estimator_: Estimating the propensity score and then balance the covariate distribution by using a blocked propensity score as a weight to estimate the treatment effect.
+- _Matching estimator_: Find a pair of treated and control units with a similar set of covariates.
 
 ## Model-based imputation
 
@@ -261,9 +261,9 @@ $$
 - This is againg imprecise when the covariance distribution is unbalanced, i.e. either $\hat{e}(W_i)$ or $1 - \hat{e}(W_i)$ is close to zero.
 
 
-## BLocking estimator
+## Blocking estimator
 
-- To avoid extreme valeus in the propensity score, one may stratify samples according to the value of the propensity score: For $j = 0, 1, \cdots, J$, $b_0 = 0 \le \cdots \le b_j \le \cdots \le b_J = 1$, let $B_i(j)$ be a binary indicator of $b_{j - 1} < \hat{e}(W_i) \le b_j$.
+- To avoid extreme values in the propensity score, one may stratify samples according to the value of the propensity score: For $j = 0, 1, \cdots, J$, $b_0 = 0 \le \cdots \le b_j \le \cdots \le b_J = 1$, let $B_i(j)$ be a binary indicator of $b_{j - 1} < \hat{e}(W_i) \le b_j$.
 - Then, define the strata-level treatment effect:
 $$
 \hat{\tau}^{diff}(j) \equiv \frac{\sum_{i: B_i(j) = 1} Y_i \cdot Z_i}{\sum_{i: B_i(j) = 1} Z_i} - \frac{\sum_{i: B_i(j) = 0} Y_i \cdot (1 - Z_i)}{\sum_{i: B_i(j) = 0} (1 - Z_i)},
@@ -309,7 +309,7 @@ for a partition of the covariates $W_i = (W_i^p, W_i^r)$.
 $$
 Z_i \perp \!\!\! \perp (Y_i^\ast(1), Y_i^\ast(0)) | W_i^r.
 $$
-and $W_i^p$ is considered to be the proxiy to the potential outcome, such as the lagged outcomes.
+and $W_i^p$ is considered to be the proxy to the potential outcome, such as the lagged outcomes.
 - This is a design-stage method because the observation of the outcomes is not required.
 
 ## Estimating effects of pseudo-treatments

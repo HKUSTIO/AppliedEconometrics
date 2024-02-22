@@ -3348,10 +3348,10 @@ Z_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | b(W_i).
 </article></slide><slide class=""><hgroup><h2>Estimation strategies</h2></hgroup><article  id="estimation-strategies">
 
 <ul>
-<li>Model-based imputation: Imputing the missing potential outcomes by a model such as a linear regression function.</li>
-<li>Weighting estimator: Estimating the propensity score and then estimating the treatment effect as if a randomized experiment.</li>
-<li>Blocking estimator: Estimating the propensity score and then estimating the treatment effect as if a stratified randomized experiment.</li>
-<li>Matching estimator: Find a pair of treated and control units with a similar set of covariates.</li>
+<li><em>Model-based imputation</em>: Imputing the missing potential outcomes by a model such as a linear regression function.</li>
+<li><em>Weighting estimator</em>: Estimating the propensity score and then balance the covariate distribution by using the propensity score as a weight to estimate the treatment effect.</li>
+<li><em>Blocking estimator</em>: Estimating the propensity score and then balance the covariate distribution by using a blocked propensity score as a weight to estimate the treatment effect.</li>
+<li><em>Matching estimator</em>: Find a pair of treated and control units with a similar set of covariates.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Model-based imputation</h2></hgroup><article  id="model-based-imputation">
@@ -3398,10 +3398,10 @@ W_i \hat{\beta}_{1, ols} - Y_i^{obs} = \overline{Y}_1^{obs} - \overline{Y}_0^{ob
 <li>This is againg imprecise when the covariance distribution is unbalanced, i.e. either \(\hat{e}(W_i)\) or \(1 - \hat{e}(W_i)\) is close to zero.</li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>BLocking estimator</h2></hgroup><article  id="blocking-estimator">
+</article></slide><slide class=""><hgroup><h2>Blocking estimator</h2></hgroup><article  id="blocking-estimator">
 
 <ul>
-<li>To avoid extreme valeus in the propensity score, one may stratify samples according to the value of the propensity score: For \(j = 0, 1, \cdots, J\), \(b_0 = 0 \le \cdots \le b_j \le \cdots \le b_J = 1\), let \(B_i(j)\) be a binary indicator of \(b_{j - 1} &lt; \hat{e}(W_i) \le b_j\).</li>
+<li>To avoid extreme values in the propensity score, one may stratify samples according to the value of the propensity score: For \(j = 0, 1, \cdots, J\), \(b_0 = 0 \le \cdots \le b_j \le \cdots \le b_J = 1\), let \(B_i(j)\) be a binary indicator of \(b_{j - 1} &lt; \hat{e}(W_i) \le b_j\).</li>
 <li>Then, define the strata-level treatment effect: \[
 \hat{\tau}^{diff}(j) \equiv \frac{\sum_{i: B_i(j) = 1} Y_i \cdot Z_i}{\sum_{i: B_i(j) = 1} Z_i} - \frac{\sum_{i: B_i(j) = 0} Y_i \cdot (1 - Z_i)}{\sum_{i: B_i(j) = 0} (1 - Z_i)},
 \] to construct: \[
@@ -3441,7 +3441,7 @@ Z_i \perp \!\!\! \perp W_i^p | W_i^r,
 \] for a partition of the covariates \(W_i = (W_i^p, W_i^r)\).</li>
 <li>Testing this property makes sense if a stronger version of unconfoundedness, <strong>subset unconfoundedness</strong> , is supposed to hold \[
 Z_i \perp \!\!\! \perp (Y_i^\ast(1), Y_i^\ast(0)) | W_i^r.
-\] and \(W_i^p\) is considered to be the proxiy to the potential outcome, such as the lagged outcomes.</li>
+\] and \(W_i^p\) is considered to be the proxy to the potential outcome, such as the lagged outcomes.</li>
 <li>This is a design-stage method because the observation of the outcomes is not required.</li>
 </ul>
 
