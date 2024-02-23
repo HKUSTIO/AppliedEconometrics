@@ -2,7 +2,7 @@
 title: "Programming in R and Reporting in Quarto"
 format: 
   html:
-    self_contained: true
+    embed-resources: true
 editor: visual
 ---
 

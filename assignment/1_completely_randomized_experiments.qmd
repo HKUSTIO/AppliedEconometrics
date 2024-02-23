@@ -2,7 +2,7 @@
 title: "Completely randomized experiments"
 format: 
   html:
-    self_contained: true
+    embed-resources: true
 editor: visual
 ---
 
