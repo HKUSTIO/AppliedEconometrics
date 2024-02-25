@@ -3352,6 +3352,7 @@ Z_i \perp \!\!\! \perp Y_i^\ast(0), Y_i^\ast(1) | b(W_i).
 <li><em>Weighting estimator</em>: Estimating the propensity score and then balance the covariate distribution by using the propensity score as a weight to estimate the treatment effect.</li>
 <li><em>Blocking estimator</em>: Estimating the propensity score and then balance the covariate distribution by using a blocked propensity score as a weight to estimate the treatment effect.</li>
 <li><em>Matching estimator</em>: Find a pair of treated and control units with a similar set of covariates.</li>
+<li><em>Doubly-robust estimator</em>: Combine model-based imputation and weighting estimation.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Model-based imputation</h2></hgroup><article  id="model-based-imputation">
@@ -3401,12 +3402,12 @@ W_i \hat{\beta}_{1, ols} - Y_i^{obs} = \overline{Y}_1^{obs} - \overline{Y}_0^{ob
 <li>Similarly, we have: \[
 \mathbb{E}\Bigg[ \frac{Y_i^{obs} \cdot (1 - Z_i)}{1 - e(W_i)} \Bigg] = \mathbb{E}[Y_i^\ast(0)].
 \]</li>
-<li>Then, we can estiamte \(\tau_{sp}\) by: \[
+<li>Then, we can estimate \(\tau_{sp}\) by: \[
 \begin{split}
 \hat{\tau}_{weight} &amp;\equiv \frac{1}{N} \sum_{i = 1}^N \frac{Z_i \cdot Y_i^{obs}}{\hat{e}(W_i)} - \frac{1}{N} \sum_{i = 1}^N \frac{(1 - Z_i) \cdot Y_i^{obs}}{1 - \hat{e}(W_i)}.
 \end{split}
 \]</li>
-<li>This is againg imprecise when the covariance distribution is unbalanced, i.e. either \(\hat{e}(W_i)\) or \(1 - \hat{e}(W_i)\) is close to zero.</li>
+<li>This is again imprecise when the covariance distribution is unbalanced, i.e. either \(\hat{e}(W_i)\) or \(1 - \hat{e}(W_i)\) is close to zero.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Blocking estimator</h2></hgroup><article  id="blocking-estimator">
@@ -3430,6 +3431,59 @@ W_i \hat{\beta}_{1, ols} - Y_i^{obs} = \overline{Y}_1^{obs} - \overline{Y}_0^{ob
 \hat{Y}_i(1) = Z_i \cdot Y_i^{obs} + (1 - Z_i) \cdot \frac{1}{M} \sum_{j \in M(i)} Y_j,
 \] and construct: \[
 \hat{\tau}_{matching} \equiv \frac{1}{N} \sum_{i = 1}^N [\hat{Y}_i(1) - \hat{Y}_i(0)].
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Doubly-robust estimator</h2></hgroup><article  id="doubly-robust-estimator">
+
+<ul>
+<li>A model-based imputation requires a correctly-specified model of the conditional outcome: \[
+\mathbb{E}[Y_i^\ast(l)|W_i = w], l = 0, 1.
+\]</li>
+<li>A weighting estimator requires a correctly-specified model of the propensity score: \[
+\mathbb{E}\{Z_i|W_i = w\}.
+\]</li>
+<li>A doubly-robust estimator is consistent if either of them are correctly-specified.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Doubly-robust estimator</h2></hgroup><article  id="doubly-robust-estimator-1">
+
+<ul>
+<li>Estimate \(\mathbb{E}\{Y_i^\ast(1)\}\) by \[
+\frac{1}{N}\sum_{i = 1}^N \hat{g}_1(W_i) + \frac{1}{N} \sum_{i = 1}^N \frac{Z_i \hat{\epsilon}_i}{\hat{e}(W_i)},
+\] where \(\hat{g}_1\) is some estimator of \(\mathbb{E}[Y_i^\ast(1)|W_i = w]\) and \(\hat{e}\) is some estimator and \[
+\hat{\epsilon}_i = Y_i - \hat{g}_1(W_i).
+\] of \(\mathbb{E}\{Z_i = 1|W_i = w\}\) with \(\hat{g}_1 \to g_1\) and \(\hat{e} \to e\) in probability.</li>
+<li>If the conditional outcome is correctly specified, \(g_1(w) = \mathbb{E}[Y_i^\ast(1)|W_i = w]\).</li>
+<li>If the propensity score is correctly specified, \(e(w) = \mathbb{E}\{Z_i = 1|W_i = w\}\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Doubly-robust estimator</h2></hgroup><article  id="doubly-robust-estimator-2">
+
+<ul>
+<li>If the conditional outcome is correctly specified: \[
+\begin{split}
+ \frac{1}{N} \sum_{i = 1}^N \frac{Z_i \hat{\epsilon}_i}{\hat{e}(W_i)} 
+ &amp;\xrightarrow{p} \mathbb{E}\left[\frac{Z_i[Y_i - g_1(W_i)]}{e(W_i)}\right]\\
+ &amp;= \mathbb{E}\left[\frac{Z_i[Y_i - \mathbb{E}[Y_i^\ast(1)|W_i]]}{e(W_i)}\right]\\
+ &amp;= \mathbb{E}\left[\frac{Z_i[\mathbb{E}[Y_i|Z_i = 1, W_i] - \mathbb{E}[Y_i^\ast(1)|W_i]]}{e(W_i)}\right]\\
+ &amp;= 0,
+\end{split}
+\] regardless of whether \(e\) is correctly specified.</li>
+<li>So, the estimator converges to \(\mathbb{E}[\mathbb{E}[Y_i^\ast(1)|W_i]] = \mathbb{E}[Y_i^\ast(1)]\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Doubly-robust estimator</h2></hgroup><article  id="doubly-robust-estimator-3">
+
+<ul>
+<li>If the propensity score is correctly specified, the estimator converges to: \[
+\begin{split}
+&amp;\mathbb{E}\left[g_1(W_i) + \frac{Z_iY_i - Z_i g_1(W_i)}{e(W_i)} \right] \\
+&amp;= \mathbb{E}\left[g_1(W_i) + \frac{Z_iY_i - Z_i g_1(W_i)}{\mathbb{E}\{Z_i|W_i\}} \right]\\
+&amp;= \mathbb{E}\left[\frac{Z_iY_i}{\mathbb{E}\{Z_i|W_i\}} \right] + \mathbb{E}\left[\mathbb{E}\left[g_1(Z_i) - \frac{Z_i g_1(W_i)}{\mathbb{E}\{Z_i|W_i\}}|W_i\right] \right]\\
+&amp;= \mathbb{E}\left[\frac{Z_iY_i}{\mathbb{E}\{Z_i|W_i\}} \right]\\
+&amp;= \mathbb{E}[Y_i^\ast(1)].
+\end{split}
 \]</li>
 </ul>
 
