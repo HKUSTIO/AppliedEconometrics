@@ -1,5 +1,5 @@
 ---
-title: "Cluster-robust Standar Error"
+title: "Cluster-Robust Standard Errors"
 output: 
   html_document:
     css: style_do.css
@@ -17,104 +17,196 @@ output:
 date: 'Last Update: `r Sys.Date()`'
 ---
 
-To DO: Translate the Japanese below into English.
-
-Here, we introduce cluster-robust inference using the `clubSandwich` package and the `fwildclusterboot` package.
-
+We will introduce robust inference for cluster correlation using the `clubSandwich` package and the `fwildclusterboot` package.
 
 ```{r setup, include=FALSE}
 rm(list = ls())
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
-library(AppliedEconometrics)
 library(ggplot2)
-library(fwildclusterboot)
-library(clubSandwich)
-library(tictoc)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-In addition to `set.seed()`, it is necessary to fix the seed with `dqrng::dqset.seed()` in `fwildclusterboot`.
+In addition to `set.seed()`, you need to fix `dqrng::dqset.seed()` in `fwildclusterboot`.
 
-The function `return_dgp_cluster` generates `N_C` clusters, each with `N` observations, and generates     
-- `X` following the normal distribution `N(0,1)`
-- `e` following the normal distribution `N(0,0.1)` with cluster-specific normal distribution errors added
-from `N(0,0.1)` for each cluster
-and generates `Y = 0.5 + X * tau_C + e`. Here, `tau_C` is given a common value for each cluster, and the value is divided equally from `[-2,2]`.
+`function_inference`に定義した関数`return_dgp_cluster`は、`N_C`個のクラスターそれぞれに`N`個の観測を生成し、正規分布`N(0,1)`に従う`X`、正規分布`N(0,0.1)`に従う誤差項にクラスターごとの正規分布誤差を足した`e`、から、`Y = 0.5 + X * tau_C + e`を生成する。ここで、`tau_C`は`[-2,2]`を等分割した値を各クラスターに与える。
 
-Because the sample size is common for each cluster, the effect is `0` for the entire sample.
+The function `return_dgp_cluster` defined in `function_inference` generates `N` observations for `N_C` clusters, and generates `X` following the normal distribution `N(0,1)`, `e` following the normal distribution `N(0,0.1)`, and `Y = 0.5 + X * tau_C + e` by adding cluster-specific normal errors to `e`. Here, `tau_C` gives the value divided from `[-2,2]` to each cluster.
 
-# The case where the number of clusters is not small
+Because the sample size is common for each cluster, the average treatment effect for the entire population is `0`.
 
-First, set `N_C` to `100`. For the linear regression output of `lm`, using `clubSandwich::vcov` and `clubSandwich::coef_test`, we can obtain the inference statistics based on cluster-robust variance estimation.
+# The Case of Quite a Few Clusters
 
-When using `vcov`, you can choose the degree of freedom correction for variance estimation. `CR0` is the one without correction, and `CR3` is the one based on jackknife variance estimation.
+First, set `N_C` to `100`. Using `clubSandwich::vcov` and `clubSandwich::coef_test` for the linear regression output of `lm`, we can obtain the estimated statistics based on cluster-robust variance estimation.
+
+In this case, `vcov` can choose the degree of freedom correction for variance estimation. `CR0` is the one without correction, and `CR3` is the one by jackknife variance estimation.
 
 ```{r}
-rm(list=ls())
-N <- 50
-N_C <- 100
 set.seed(1)
 dqrng::dqset.seed(1)
-data <- return_dgp_cluster(N,N_C)
-
-lm_fit <- lm(
-    Y ~ X,
-    data = data
-)
-  
-cat("Heteroskedasticity-robust t-statistics", summary(lm_fit)$coefficients[2,3], "\n")
-
-vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
-vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
-
-cat("Cluster-robust t-statistics, CR0", coef_test(lm_fit,vc_cr0,coefs="X")$tstat, "\n")
-cat("Cluster-robust t-statistics, CR3", coef_test(lm_fit,vc_cr3,coefs="X")$tstat, "\n")
+N <- 50
+N_C <- 100
+N_M <- 5000
+N_B <- 9999
 ```
 
-On the other hand, the `boottest` function provides inferential statistics based on wild cluster-bootstrap.
+```{r}
+data <- 
+  AppliedEconometrics::return_dgp_cluster(
+    N = N,
+    N_C = N_C
+  )
+```
 
 ```{r}
-p_val_w <- boottest(
+lm_fit <- 
+  lm(
+    Y ~ X,
+    data = data
+  )
+```
+
+```{r}
+cat(
+  "Heteroskedasticity-robust t-statistics", 
+  summary(lm_fit)$coefficients[2,3], 
+  "\n"
+)
+
+vc_cr0 <- 
+  clubSandwich::vcovCR(
     lm_fit,
+    cluster = data$C,
+    type = "CR0"
+  )
+
+vc_cr3 <- 
+  clubSandwich::vcovCR(
+    lm_fit,
+    cluster = data$C,
+    type = "CR3"
+  )
+
+cat(
+  "Cluster-robust t-statistics, CR0", 
+  clubSandwich::coef_test(
+    lm_fit,
+    vc_cr0,
+    coefs = "X"
+  )$tstat, 
+  "\n"
+)
+
+cat(
+  "Cluster-robust t-statistics, CR3", 
+  clubSandwich::coef_test(
+    lm_fit,
+    vc_cr3,
+    coefs = "X"
+  )$tstat, 
+  "\n"
+)
+```
+
+The function `fwildclusterboot::boottest` gives the estimated statistics based on wild cluster-bootstrap.
+
+```{r}
+p_val_w <- 
+  fwildclusterboot::boottest(
+    object = lm_fit,
     clustid = "C",
     param = "X",
-    B = 9999,
+    B = N_B,
     type = "webb"
-)$p_val
+  )$p_val
 cat("Wild cluster-bootstrap p-value", p_val_w, "\n")
 ```
 
 When `N_C` is `100`, the result of `5000` simulations is as follows.
 
 ```{r}
-t_w <- rep(NA,5000)
-t_cr0 <- rep(NA,5000)
-t_cr3 <- rep(NA,5000)
-p_cr_w <- rep(NA,5000)
-for (i in seq(1:5000)) {
-  data <- return_dgp_cluster(N,N_C)
-
-  # model with interaction
-  lm_fit <- lm(
-    Y ~ X,
-    data = data
+t_w <- 
+  rep(
+    NA,
+    N_M
   )
+t_cr0 <- 
+  rep(
+    NA,
+    N_M
+  )
+t_cr3 <- 
+  rep(
+    NA,
+    N_M
+  )
+p_cr_w <- 
+  rep(
+    NA,
+    N_M
+  )
+for (
+  i in 1:N_M
+) {
+  data <- 
+    AppliedEconometrics::return_dgp_cluster(
+      N = N,
+      N_C = N_C
+    )
+
+  lm_fit <- 
+    lm(
+      Y ~ X,
+      data = data
+    )
+  
   t_w[i] <- summary(lm_fit)$coefficients[2,3]
 
-  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
-  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+  vc_cr0 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR0"
+    )
+  
+  vc_cr3 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR3"
+    )
 
-  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
-  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+  t_cr0[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr0,
+      coefs = "X"
+    )$tstat
+  
+  t_cr3[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr3,
+      coefs = "X"
+    )$tstat
 
-  invisible(capture.output(boot_lm <- boottest(
-    lm_fit,
-    clustid = "C",
-    param = "X",
-    B = 9999,
-    type = "webb"
-  )))
-  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+  invisible(
+    capture.output(
+      boot_lm <- 
+        fwildclusterboot::boottest(
+          object = lm_fit,
+          clustid = "C",
+          param = "X",
+          B = N_B,
+          type = "webb"
+        )
+      )
+    )
+    
+  invisible(
+    capture.output(
+      p_cr_w[i] <- boot_lm$p_val
+    )
+  )
 }
 ```
 
@@ -124,13 +216,13 @@ The (false) rejection probability based on heteroskedasticity-robust variance es
 mean(abs(t_w) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR0:
+The (false) rejection probability based on cluster-robust variance estimation, CR0:
 
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR3:
+The (false) rejection probability based on cluster-robust variance estimation, CR3:
 
 ```{r}
 mean(abs(t_cr3) >= 1.965)
@@ -142,69 +234,139 @@ The (false) rejection probability based on wild-cluster bootstrap:
 mean(p_cr_w < 0.05)
 ```
 
-# The case where the number of clusters is small
+# The Case of Quite a Few Clusters
 
-When `N_C` is `10` and `N` is `100`, the number of clusters is not sufficient for cluster-robust estimation.
+When `N_C` is `10`, it is difficult to say that the number of clusters is sufficient for cluster-robust estimation.
 
-The default `type=rademacher` of `boottest` issues a warning when the number of clusters is small, around `10`, because there are limited values for the statistics. Instead, using `type=webb` resolves this issue by giving weights of  `-1/2^{1/2}`, `-3/2^{1/2}`, `1/2^{1/2}`, and `3/2^{1/2}`, in addition to `-1` and `1`.
-(Webb, M. D. 2014. Reworking wild bootstrap based inference for clustered errors.
-Queen’s University, Department of Economics, Working Paper No. 1315. 
-https://ideas.repec.org/p/qed/wpaper/1315.html)
+なお、`boottest`のデフォルトである`type=rademacher`では、クラスターの数が`10`程度まで少なくなると、とり得る統計量の値に限りがあるとして警告が出る。
+`type=webb`を用いると、これは`-1`と`1`に加えて、`-(1/2)^{1/2}`,`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`の6点をウェイトとして与える
+In addition, the default `type=rademacher` of `boottest` gives a warning that there are limited values of the statistics when the number of clusters is around `10`. If you use `type=webb`, it gives weights of  `-(1/2)^{1/2}`,`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`, in addition to `-1` and `1`.
 
-
+[Webb, M. D. 2014. Reworking wild bootstrap based inference for clustered errors.
+Queen’s University, Department of Economics, Working Paper No. 1315](https://ideas.repec.org/p/qed/wpaper/1315.html)
 
 ```{r}
-rm(list=ls())
-N <- 50
-N_C <- 10
 set.seed(1)
 dqrng::dqset.seed(1)
-
-data <- return_dgp_cluster(N,N_C)
-lm_fit <- lm(
-    Y ~ X,
-    data = data
-)
-boot_lm <- boottest(
-  lm_fit, 
-  clustid = "C",
-  param = "X",
-  B = 9999
-)
-summary(boot_lm)$statistic
+N <- 50
+N_C <- 10
+N_M <- 5000
+N_B <- 9999
 ```
 
+```{r}
+data <- 
+  AppliedEconometrics::return_dgp_cluster(
+    N = N,
+    N_C = N_C
+  )
+```
+
+```{r}
+lm_fit <- 
+  lm(
+    Y ~ X,
+    data = data
+  )
+
+boot_lm <- 
+  fwildclusterboot::boottest(
+    object = lm_fit, 
+    clustid = "C",
+    param = "X",
+    B = N_B
+  )
+
+summary(boot_lm)$statistic
+```
+。
 When `N_C` is `10`, the result of `5000` simulations is as follows.
 
 ```{r}
-t_w <- rep(NA,5000)
-t_cr0 <- rep(NA,5000)
-t_cr3 <- rep(NA,5000)
-p_cr_w <- rep(NA,5000)
-for (i in seq(1:5000)) {
-  data <- return_dgp_cluster(N,N_C)
-
-  # model with interaction
-  lm_fit <- lm(
-    Y ~ X,
-    data = data
+t_w <- 
+  rep(
+    NA,
+    N_M
   )
+t_cr0 <- 
+  rep(
+    NA,
+    N_M
+  )
+t_cr3 <- 
+  rep(
+    NA,
+    N_M
+  )
+p_cr_w <- 
+  rep(
+    NA,
+    N_M
+  )
+
+for (
+  i in 1:N_M
+  ) {
+
+  data <- 
+    AppliedEconometrics::return_dgp_cluster(
+      N = N,
+      N_C = N_C
+    )
+
+  lm_fit <- 
+    lm(
+      Y ~ X,
+      data = data
+    )
+
   t_w[i] <- summary(lm_fit)$coefficients[2,3]
 
-  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
-  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+  vc_cr0 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR0"
+    )
 
-  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
-  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+  vc_cr3 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR3"
+    )
 
-  invisible(capture.output(boot_lm <- boottest(
-    lm_fit,
-    clustid = "C",
-    param = "X",
-    B = 9999,
-    type = "webb"
-  )))
-  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+  t_cr0[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr0,
+      coefs = "X"
+    )$tstat
+
+  t_cr3[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr3,
+      coefs = "X"
+    )$tstat
+
+  invisible(
+    capture.output(
+      boot_lm <- 
+        fwildclusterboot::boottest(
+          object = lm_fit,
+          clustid = "C",
+          param = "X",
+          B = N_B,
+          type = "webb"
+        )
+      )
+    )
+  invisible(
+    capture.output(
+      p_cr_w[i] <- boot_lm$p_val
+    )
+  )
 }
 ```
 
@@ -214,13 +376,13 @@ The (false) rejection probability based on heteroskedasticity-robust variance es
 mean(abs(t_w) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR0:
+The (false) rejection probability based on cluster-robust variance estimation, CR0:
 
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR3:
+The (false) rejection probability based on cluster-robust variance estimation, CR3:
 
 ```{r}
 mean(abs(t_cr3) >= 1.965)
@@ -232,45 +394,104 @@ The (false) rejection probability based on wild-cluster bootstrap:
 mean(p_cr_w < 0.05)
 ```
 
-# When the number of clusters is extremely small
+# The Case of Extremely Few Clusters
 
 When `N_C` is `5`, the result of `5000` simulations is as follows.
 
 ```{r}
-rm(list=ls())
-N <- 100
-N_C <- 5
 set.seed(1)
 dqrng::dqset.seed(1)
+N <- 100
+N_C <- 5
+N_M <- 5000
+N_B <- 9999
+```
 
-t_w <- rep(NA,5000)
-t_cr0 <- rep(NA,5000)
-t_cr3 <- rep(NA,5000)
-p_cr_w <- rep(NA,5000)
-for (i in seq(1:5000)) {
-  data <- return_dgp_cluster(N,N_C)
-
-  # model with interaction
-  lm_fit <- lm(
-    Y ~ X,
-    data = data
+```{r}
+t_w <- 
+  rep(
+    NA,
+    N_M
   )
+t_cr0 <- 
+  rep(
+    NA,
+    N_M
+  )
+t_cr3 <- 
+  rep(
+    NA,
+    N_M
+  )
+p_cr_w <-
+  rep(
+    NA,
+    N_M
+  )
+
+for (
+  i in 1:N_M
+  ) {
+  
+  data <- 
+    AppliedEconometrics::return_dgp_cluster(
+      N = N,
+      N_C = N_C
+    )
+
+  lm_fit <- 
+    lm(
+      Y ~ X,
+      data = data
+    )
+
   t_w[i] <- summary(lm_fit)$coefficients[2,3]
 
-  vc_cr0 <- vcovCR(lm_fit,cluster=data$C,type="CR0")
-  vc_cr3 <- vcovCR(lm_fit,cluster=data$C,type="CR3")
+  vc_cr0 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR0"
+    )
 
-  t_cr0[i] <- coef_test(lm_fit,vc_cr0,coefs="X")$tstat
-  t_cr3[i] <- coef_test(lm_fit,vc_cr3,coefs="X")$tstat
+  vc_cr3 <- 
+    clubSandwich::vcovCR(
+      lm_fit,
+      cluster = data$C,
+      type = "CR3"
+    )
 
-  invisible(capture.output(boot_lm <- boottest(
-    lm_fit,
-    clustid = "C",
-    param = "X",
-    B = 9999,
-    type = "webb"
-  )))
-  invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
+  t_cr0[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr0,
+      coefs = "X"
+    )$tstat
+  
+  t_cr3[i] <- 
+    clubSandwich::coef_test(
+      lm_fit,
+      vc_cr3,
+      coefs = "X"
+    )$tstat
+
+  invisible(
+    capture.output(
+      boot_lm <- 
+        fwildclusterboot::boottest(
+          object = lm_fit,
+          clustid = "C",
+          param = "X",
+          B = N_B,
+          type = "webb"
+        )
+      )
+    )
+  invisible(
+    capture.output(
+      p_cr_w[i] <- boot_lm$p_val
+    )
+  )
 }
 ```
 
@@ -280,13 +501,13 @@ The (false) rejection probability based on heteroskedasticity-robust variance es
 mean(abs(t_w) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR0:
+The (false) rejection probability based on cluster-robust variance estimation, CR0:
 
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
 
-The (false) rejection probability based on cluster-robust variance estimation with CR3:
+The (false) rejection probability based on cluster-robust variance estimation, CR3:
 
 ```{r}
 mean(abs(t_cr3) >= 1.965)
