@@ -2953,7 +2953,6 @@ border-radius: 0px;
 package.</p>
 <p>In addition to <code>set.seed()</code>, you need to fix
 <code>dqrng::dqset.seed()</code> in <code>fwildclusterboot</code>.</p>
-<p><code>function_inference</code>に定義した関数<code>return_dgp_cluster</code>は、<code>N_C</code>個のクラスターそれぞれに<code>N</code>個の観測を生成し、正規分布<code>N(0,1)</code>に従う<code>X</code>、正規分布<code>N(0,0.1)</code>に従う誤差項にクラスターごとの正規分布誤差を足した<code>e</code>、から、<code>Y = 0.5 + X * tau_C + e</code>を生成する。ここで、<code>tau_C</code>は<code>[-2,2]</code>を等分割した値を各クラスターに与える。</p>
 <p>The function <code>return_dgp_cluster</code> defined in
 <code>function_inference</code> generates <code>N</code> observations
 for <code>N_C</code> clusters, and generates <code>X</code> following
@@ -3167,14 +3166,10 @@ bootstrap:</p>
 Clusters</h1>
 <p>When <code>N_C</code> is <code>10</code>, it is difficult to say that
 the number of clusters is sufficient for cluster-robust estimation.</p>
-<p>なお、<code>boottest</code>のデフォルトである<code>type=rademacher</code>では、クラスターの数が<code>10</code>程度まで少なくなると、とり得る統計量の値に限りがあるとして警告が出る。
-<code>type=webb</code>を用いると、これは<code>-1</code>と<code>1</code>に加えて、<code>-(1/2)^{1/2}</code>,<code>-(3/2)^{1/2}</code>,
-<code>(1/2)^{1/2}</code>,
-<code>(3/2)^{1/2}</code>の6点をウェイトとして与える In addition, the
-default <code>type=rademacher</code> of <code>boottest</code> gives a
-warning that there are limited values of the statistics when the number
-of clusters is around <code>10</code>. If you use
-<code>type=webb</code>, it gives weights of
+<p>In addition, the default <code>type=rademacher</code> of
+<code>boottest</code> gives a warning that there are limited values of
+the statistics when the number of clusters is around <code>10</code>. If
+you use <code>type=webb</code>, it gives weights of
 <code>-(1/2)^{1/2}</code>,<code>-(3/2)^{1/2}</code>,
 <code>(1/2)^{1/2}</code>, <code>(3/2)^{1/2}</code>, in addition to
 <code>-1</code> and <code>1</code>.</p>

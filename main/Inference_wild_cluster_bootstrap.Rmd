@@ -28,8 +28,6 @@ color_main <- scales::viridis_pal(option = "C")(1)
 
 In addition to `set.seed()`, you need to fix `dqrng::dqset.seed()` in `fwildclusterboot`.
 
-`function_inference`に定義した関数`return_dgp_cluster`は、`N_C`個のクラスターそれぞれに`N`個の観測を生成し、正規分布`N(0,1)`に従う`X`、正規分布`N(0,0.1)`に従う誤差項にクラスターごとの正規分布誤差を足した`e`、から、`Y = 0.5 + X * tau_C + e`を生成する。ここで、`tau_C`は`[-2,2]`を等分割した値を各クラスターに与える。
-
 The function `return_dgp_cluster` defined in `function_inference` generates `N` observations for `N_C` clusters, and generates `X` following the normal distribution `N(0,1)`, `e` following the normal distribution `N(0,0.1)`, and `Y = 0.5 + X * tau_C + e` by adding cluster-specific normal errors to `e`. Here, `tau_C` gives the value divided from `[-2,2]` to each cluster.
 
 Because the sample size is common for each cluster, the average treatment effect for the entire population is `0`.
@@ -238,8 +236,6 @@ mean(p_cr_w < 0.05)
 
 When `N_C` is `10`, it is difficult to say that the number of clusters is sufficient for cluster-robust estimation.
 
-なお、`boottest`のデフォルトである`type=rademacher`では、クラスターの数が`10`程度まで少なくなると、とり得る統計量の値に限りがあるとして警告が出る。
-`type=webb`を用いると、これは`-1`と`1`に加えて、`-(1/2)^{1/2}`,`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`の6点をウェイトとして与える
 In addition, the default `type=rademacher` of `boottest` gives a warning that there are limited values of the statistics when the number of clusters is around `10`. If you use `type=webb`, it gives weights of  `-(1/2)^{1/2}`,`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`, in addition to `-1` and `1`.
 
 [Webb, M. D. 2014. Reworking wild bootstrap based inference for clustered errors.
