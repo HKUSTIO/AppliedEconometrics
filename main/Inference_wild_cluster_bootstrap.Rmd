@@ -1,10 +1,8 @@
 ---
-title: "推測統計の諸問題 Inference Issues"
-subtitle: "クラスターブートストラップ: Cluster bootstrap"
+title: "Cluster-robust Standar Error"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -16,11 +14,13 @@ output:
                  # "espresso", "zenburn", "haddock", "textmate"
     df_print: paged
     code_folding: show
-#date: '2022-04-19'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
-ここでは、クラスター相関に頑健な推測を`clubSandwich`パッケージ及び`fwildclusterboot`パッケージを用いて紹介する。
+To DO: Translate the Japanese below into English.
+
+Here, we introduce cluster-robust inference using the `clubSandwich` package and the `fwildclusterboot` package.
+
 
 ```{r setup, include=FALSE}
 rm(list = ls())
@@ -33,24 +33,22 @@ library(tictoc)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-なお、`fwildclusterboot`では`set.seed()`に加えて、`dqrng::dqset.seed()`を固定する
-必要がある。
+In addition to `set.seed()`, it is necessary to fix the seed with `dqrng::dqset.seed()` in `fwildclusterboot`.
 
-`function_inference`に定義してある関数`return_dgp_cluster`は、
-`N_C`個のクラスターそれぞれに`N`個の観測を生成し、
-- 正規分布`N(0,1)`に従う`X`
-- 正規分布`N(0,0.1)`に従う誤差項にクラスターごとの正規分布誤差を足した`e`
-から、`Y = 0.5 + X * tau_C + e`を生成する。ここで、`tau_C`はクラスターごとに共通
-な値を与え、`[-2,2]`を等分割した値を与える。
+The function `return_dgp_cluster` generates `N_C` clusters, each with `N` observations, and generates     
+- `X` following the normal distribution `N(0,1)`
+- `e` following the normal distribution `N(0,0.1)` with cluster-specific normal distribution errors added
+from `N(0,0.1)` for each cluster
+and generates `Y = 0.5 + X * tau_C + e`. Here, `tau_C` is given a common value for each cluster, and the value is divided equally from `[-2,2]`.
 
-クラスターごとの標本サイズは共通であるので、この時、標本全体として効果は`0`である。
+Because the sample size is common for each cluster, the effect is `0` for the entire sample.
 
-# クラスターの数が少なくないケース
-まずは`N_C`を`100`とする。`lm`の線形回帰出力について、``clubSandwich::vcov``
-及び``clubSandwich::coef_test``を用いれば、クラスター頑健分散推定に基づく推測統計が得られる。
+# The case where the number of clusters is not small
 
+First, set `N_C` to `100`. For the linear regression output of `lm`, using `clubSandwich::vcov` and `clubSandwich::coef_test`, we can obtain the inference statistics based on cluster-robust variance estimation.
 
-この時、`vcov`では分散推定の自由度補正を選択できる。`CR0`は補正がないもの、`CR3`はジャックナイフ分散推定によるものである。
+When using `vcov`, you can choose the degree of freedom correction for variance estimation. `CR0` is the one without correction, and `CR3` is the one based on jackknife variance estimation.
+
 ```{r}
 rm(list=ls())
 N <- 50
@@ -73,7 +71,8 @@ cat("Cluster-robust t-statistics, CR0", coef_test(lm_fit,vc_cr0,coefs="X")$tstat
 cat("Cluster-robust t-statistics, CR3", coef_test(lm_fit,vc_cr3,coefs="X")$tstat, "\n")
 ```
 
-一方で、boottest関数はwild cluster-bootstrapによる推測統計を与える。
+On the other hand, the `boottest` function provides inferential statistics based on wild cluster-bootstrap.
+
 ```{r}
 p_val_w <- boottest(
     lm_fit,
@@ -85,7 +84,8 @@ p_val_w <- boottest(
 cat("Wild cluster-bootstrap p-value", p_val_w, "\n")
 ```
 
-`N_C`が100の時、`5000`回のシミュレーションの結果は以下のようになった。
+When `N_C` is `100`, the result of `5000` simulations is as follows.
+
 ```{r}
 t_w <- rep(NA,5000)
 t_cr0 <- rep(NA,5000)
@@ -118,34 +118,40 @@ for (i in seq(1:5000)) {
 }
 ```
 
-Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+The (false) rejection probability based on heteroskedasticity-robust variance estimation:
+
 ```{r}
 mean(abs(t_w) >= 1.965)
 ```
-CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR0:
+
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
-CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR3:
+
 ```{r}
 mean(abs(t_cr3) >= 1.965)
 ```
-Wild-cluster bootstrapに基づく(偽)棄却確率：
+
+The (false) rejection probability based on wild-cluster bootstrap:
+
 ```{r}
 mean(p_cr_w < 0.05)
 ```
 
-# クラスターの数が少ないケース
-`N_C`が`10`で、`N`が`100`であるとき、クラスターの数はクラスター頑健推定を行うに
-は十分にとは言い難い。
+# The case where the number of clusters is small
 
-なお、`boottest`のデフォルトである`type=rademacher`では、クラスターの数が`10`程度
-まで少なくなると、とり得る統計量の値に限りがあるとして警告が出る。
-代わりに、`type=webb`を用いると、これは`-1`と`1`に加えて、`-(1/2)^{1/2}`,
-`-(3/2)^{1/2}`, `(1/2)^{1/2}`, `(3/2)^{1/2}`の6点をウェイトとして与える
+When `N_C` is `10` and `N` is `100`, the number of clusters is not sufficient for cluster-robust estimation.
+
+The default `type=rademacher` of `boottest` issues a warning when the number of clusters is small, around `10`, because there are limited values for the statistics. Instead, using `type=webb` resolves this issue by giving weights of  `-1/2^{1/2}`, `-3/2^{1/2}`, `1/2^{1/2}`, and `3/2^{1/2}`, in addition to `-1` and `1`.
 (Webb, M. D. 2014. Reworking wild bootstrap based inference for clustered errors.
 Queen’s University, Department of Economics, Working Paper No. 1315. 
 https://ideas.repec.org/p/qed/wpaper/1315.html)
+
+
 
 ```{r}
 rm(list=ls())
@@ -168,7 +174,8 @@ boot_lm <- boottest(
 summary(boot_lm)$statistic
 ```
 
-`N_C`が10の時、`5000`回のシミュレーションの結果は以下のようになった。
+When `N_C` is `10`, the result of `5000` simulations is as follows.
+
 ```{r}
 t_w <- rep(NA,5000)
 t_cr0 <- rep(NA,5000)
@@ -200,25 +207,35 @@ for (i in seq(1:5000)) {
   invisible(capture.output(p_cr_w[i] <- boot_lm$p_val))
 }
 ```
-Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on heteroskedasticity-robust variance estimation:
+
 ```{r}
 mean(abs(t_w) >= 1.965)
 ```
-CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR0:
+
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
-CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR3:
+
 ```{r}
 mean(abs(t_cr3) >= 1.965)
 ```
-Wild-cluster bootstrapに基づく(偽)棄却確率：
+
+The (false) rejection probability based on wild-cluster bootstrap:
+
 ```{r}
 mean(p_cr_w < 0.05)
 ```
 
-# クラスターの数が極端なケース
-`N_C`が`5`の時、`5000`回のシミュレーションの結果は以下のようになった。
+# When the number of clusters is extremely small
+
+When `N_C` is `5`, the result of `5000` simulations is as follows.
+
 ```{r}
 rm(list=ls())
 N <- 100
@@ -257,19 +274,26 @@ for (i in seq(1:5000)) {
 }
 ```
 
-Heteroskedasiticyt-robust分散推定に基づく(偽)棄却確率：
+The (false) rejection probability based on heteroskedasticity-robust variance estimation:
+
 ```{r}
 mean(abs(t_w) >= 1.965)
 ```
-CR0によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR0:
+
 ```{r}
 mean(abs(t_cr0) >= 1.965)
 ```
-CR3によるクラスター頑健分散推定に基づく(偽)棄却確率：
+
+The (false) rejection probability based on cluster-robust variance estimation with CR3:
+
 ```{r}
 mean(abs(t_cr3) >= 1.965)
 ```
-Wild-cluster bootstrapに基づく(偽)棄却確率：
+
+The (false) rejection probability based on wild-cluster bootstrap:
+
 ```{r}
 mean(p_cr_w < 0.05)
 ```
