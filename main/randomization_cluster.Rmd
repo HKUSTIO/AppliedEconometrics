@@ -4,7 +4,6 @@ subtitle: "Clustered Randomized Experiments"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
