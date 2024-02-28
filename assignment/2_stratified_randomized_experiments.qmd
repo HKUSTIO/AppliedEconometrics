@@ -17,57 +17,12 @@ library(kableExtra)
 
 Write the solution in Rmd with html output. Submit both the Rmd and html files.
 
-1.  Replicate simulation of regression methods in `4_regression_methods.html`.
+1.  Replicate simulation of regression methods in `randomization_regression.html`.
 
-2.  Simulate data according to the following setting for a stratified randomized experiments and
+2.  Simulate data according to the code in `randomization_stratified.html` and
 
     a.  Calculate a consistent ols estimator for $\tau_{sp}$. You can use `lm` for this.
     b.  Manually calculate the standard error. Remember to adjust the degree of freedom when estimating the standard deviation of the residuals $\sigma_{tg}$ and $\sigma_{cg}$.
-
-    ```{r}
-    set.seed(1)
-    G <- 2
-    N <- 1000
-    R <- 1000
-    q <- c(0.6, 0.4)
-    e <- c(0.3, 0.7)
-    N_t <- N * q * e
-    tau_fs <- c(0.2, 0.3)
-    ```
-
-```{r}
-outcome <-
-  foreach (
-    g = 1:G, .combine = "rbind"
-  ) %do% {
-    outcome_g <-
-      data.frame(
-        g = g,
-        y_0 = rnorm(N * q[g], mean = 0, sd = 1),
-        y_1 = rnorm(N * q[g], mean = tau_fs[g], sd = 1)
-        )
-    return(outcome_g)
-  } 
-head(outcome)
-```
-
-```{r}
-outcome <-
-  foreach (
-    l = 1:G, .combine = "rbind"
-  ) %do% {
-    outcome_g <-
-      outcome %>%
-      dplyr::filter(
-        g == l
-      ) %>%
-      dplyr::sample_n(
-        size = N_t[l]
-      )
-    return(outcome_g)
-  }
-head(outcome)
-```
 
 3.  Critically read Banerjee, Abhijit V., Shawn Cole, Esther Duflo, and Leigh Linden. 2007. “Remedying Education: Evidence from Two Randomized Experiments in India.” The Quarterly Journal of Economics 122 (3): 1235–64.
 
