@@ -118,7 +118,7 @@ data_realized %>%
 
 ## Regression Analysis
 
-We conduct regression analysis based on the above data. In the first formulation, we ignore the information of the covariates. Next, we consider a model that is linear in `x` but not correctly formulated. Finally, we consider a correctly formulated model, `exp(x) + z:exp(x)`.
+We conduct regression analysis based on the above data. In the first formulation, we ignore the information of the covariates. Next, we consider a model that is linear in `x` but not correctly formulated. Finally, we consider a correctly formulated model, `exp(x)`.
 
 
 ```{r}
@@ -126,8 +126,7 @@ result_ols <-
   c(
     "y ~ z",
     "y ~ z + x",
-    "y ~ z + exp(x)",
-    "y ~ z + exp(x) + z:exp(x)"
+    "y ~ z + exp(x)"
   ) %>%
   purrr::map(as.formula) %>%
   purrr::map(
@@ -192,7 +191,7 @@ se_hetero <-
 
 ```{r}
 data.frame(
-  model = c("No", "Linear", "Exponential", "Correct"),
+  model = c("No", "Linear", "Exponential"),
   "Heteroskedasticity-robust standard error" = se_hetero$v
   ) %>%
   kbl() %>%
