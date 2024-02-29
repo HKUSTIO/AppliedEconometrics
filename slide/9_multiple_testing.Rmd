@@ -10,3 +10,79 @@ output:
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+## Multiple Hypotheses
+
+- There are $M$ null hypotheses: $H_0^m$, $m = 1, \cdots, M$.
+- Suppose that $H_0^m$, $m = 1, \cdots, M$ are all true.
+- The piece-wise type-I error of a test: $\mathbb{P}\{\text{Reject   }H_0^m|H_0^m\}$, $m = 1, \cdots, M$. 
+- Even if the piece-wise type-I error is $\alpha$, the probability that at least one of the null hypotheses is rejected is greater than $\alpha$:
+$$
+\begin{split}
+&\mathbb{P}\{\exists m = 1, \cdots, M, H_0^m \text{ is rejected}|\forall m = 1, \cdots, M, H_0^m\} \\
+&= 1 - (1 - \alpha)^M.
+\end{split}
+$$
+- For example, if $\alpha = 0.05$ and $M = 100$, then the probability that at least one of the null hypotheses is rejected is $1 - (1 - 0.05)^{100} \approx$ `r 1 - (1 - 0.05)^{100}`.
+
+## Family-Wise Error Rate (FWER)
+
+- __Definition__: _Family-wise error rate_: The probability of rejecting at least one null hypotheses when all null hypotheses are true:
+$$
+\text{FWER} = \mathbb{P}\{\exists m = 1, \cdots, M, H_0^m \text{ is rejected}|\forall m = 1, \cdots, M, H_0^m\}.
+$$
+
+## Bonferroni Correction
+
+- __Bonferroni correction__: The most conservative method to control FWER.
+- Depends on the followig inequality:
+$$
+\begin{split}
+&\mathbb{P}\{\exists m = 1, \cdots, M, H_0^m \text{ is rejected}|\forall m = 1, \cdots, M, H_0^m\}\\
+&\leq \sum_{m=1}^M \mathbb{P}\{H_0^m \text{ is rejected}|H_0^m\} = M \alpha.
+\end{split}
+$$
+- Therefore, for each hypothesis, if you consider a test with a significance level $\alpha/M$, then the FWER is no greater than $\alpha$.
+- The above inequality holds regardless of the dependence structure among the tests.
+- The Bonferrorni correction: Reject $H_0^m$ if the piece-wise p-value for $H_0^m$ is $p^m \le \alpha/M$.
+
+## Why Bonferroni Correction is Conservative?
+
+- Bonferrorni correction controls for the false rejection when all null hypotheses are true.
+- However, in reality, only $m \le M$ null hypotheses may be true.
+- Indeed, some p-values may be smaller than others.
+- How about rejecting the null hypothesis with the smallest p-value first?
+- Then, considering a multiple testing of smaller number of hypotheses?
+
+## Bonferroni-Holm Correction
+
+1. Order the p-values: $p^{(1)} \le p^{(2)} \le \cdots \le p^{(M)}$.
+2. For $l = 1, \cdots, M$:
+    1. If $p^{(l)} \le \alpha/(M - l + 1)$, reject $H_0^{(l)}$ and move to $l + 1$.
+    2. If $p^{(l)} > \alpha/(M - l + 1)$ accept $H_0^{(l)}$ and accept the remaining null hypotheses.
+- If none of the null hypotheses is rejected by the Bonferroni correction, then none of the null hypotheses is rejected by the Bonferroni-Holm correction, either.
+- If a null hypothesis is rejected by the Bonferroni correction, then it is also rejected by the Bonferroni-Holm correction because $p^m \le \alpha/M \le \alpha/(M - m + 1)$.
+
+## Bonferroni-Holm Correction
+
+- The Bonferroni-Holm correction controls for the FWER.
+- Suppose that there are $1 \le M_0\le M$ null hypotheses that are true.
+- Let $l$ be the first rejected true null hypothesis in the Bonferroni-Holm correction.
+- By definition, $H_0^{(1)}, \cdots, H_0^{(l-1)}$ were correctly rejected hypotheses that are false.
+- Therefore, $l - 1 \le M - M_0 \Leftrightarrow 1/(M - l + 1) \le 1 / M_0$.
+- Because $l$ is rejected, $p^{(l)} \le \alpha/(M - l + 1) \le \alpha/M_0$.
+- Therefore, if there is at least one true hypothesis that is rejected, then its p-value is no greater than $\alpha/M_0$.
+
+## Bonferroni-Holm Correction
+
+$$
+\begin{split}   
+\text{FWER} &= \mathbb{P}\{\exists m = 1, \cdots, M_0, H_0^m \text{ is rejected}|\forall m = 1, \cdots, M_0, H_0^m\} \\
+&= \mathbb{P}\left\{\bigcup_{l = 1}^{M_0} \{l \text{   is first rejected}\}||\forall m = 1, \cdots, M_0, H_0^m \right\}\\
+&\le \sum_{l = 1}^{M_0} \mathbb{P}\{l \text{   is first rejected}|\forall m = 1, \cdots, M_0, H_0^m\}\\
+&\le \sum_{l = 1}^{M_0} \mathbb{P}\left\{p^l \le \frac{\alpha}{M_0}|\forall m = 1, \cdots, M_0, H_0^m\right\}\\
+&= \sum_{l = 1}^{M_0} \frac{\alpha}{M_0}\\
+&= \alpha.
+\end{split}
+$$
+
+
