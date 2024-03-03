@@ -3194,7 +3194,7 @@ ul.task-list{list-style: none;}
 
 <ol>
 <li>Order the p-values: \(p^{(1)} \le p^{(2)} \le \cdots \le p^{(M)}\).</li>
-<li>For \(l = 1, \cdots, M\):
+<li>For \(l = 1, \cdots, M\) (starting with the smallest p-value):
 
 <ol>
 <li>If \(p^{(l)} \le \alpha/(M - l + 1)\), reject \(H_0^{(l)}\) and move to \(l + 1\).</li>
@@ -3257,6 +3257,43 @@ ul.task-list{list-style: none;}
 <li><strong>Definition</strong>: <em>False Discovery Rate</em>: The expected proportion of null hypotheses that are mistakenly rejected when all null hypotheses are true: \[
 FDR = \mathbb{E}\left\{\frac{\sum_{m = 1}^M1\{H_0^m \text{   is rejected}\}}{M} | \forall m = 1, \cdots, M, H_0^m\right\}
 \]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Benjamin-Hotchberg Correction</h2></hgroup><article  id="benjamin-hotchberg-correction">
+
+<ol>
+<li>Order the p-values: \(p^{(1)} \le p^{(2)} \le \cdots \le p^{(M)}\).</li>
+<li>For \(l = M, \cdots, 1\) (starting with the highest p-value):
+
+<ol>
+<li>If \(p^{(l)} \le \alpha l/M\), reject \(H_0^{(l)}, l, \cdots, 1\).</li>
+<li>If \(p^{(l)} &gt; \alpha l/M\), accept \(H_0^{(l)}\) and move to \(l - 1\).</li>
+</ol></li>
+</ol>
+
+</article></slide><slide class=""><hgroup><h2>Positive regression dependence</h2></hgroup><article  id="positive-regression-dependence">
+
+<ul>
+<li>If the test statistics are <em>independent</em>, then the Benjamin-Hotchberg correction controls for the FDR.</li>
+<li>If the test statistics are <em>dependent</em>, then the Benjamin-Hotchberg correction controls for the FDR under the <em>positive regression dependence</em> assumption.</li>
+<li><strong>Definition</strong>: _Increasing set__: A set \(D\) is said to be increasing if \(x \in D\) and \(y \ge x\) implies \(y \in D\).</li>
+<li><strong>Definition</strong>: <em>Positive regression dependence</em>: For test statistics \(X^m\), \(m = 1, \cdots, M\), for any increasing set \(D\), and for any \(\mathcal{M}_0 \subset \mathcal{M}\), \(\mathbb{p}\{\{X^m\} \in D| X^m = x\}\) is non-decreasing in \(x\).</li>
+<li>If the joint distribution of the test statistics satisfies positive regression dependence for the set of true null hypothesis \(\mathcal{M}_0 \subset \mathcal{M}\), then the Benjamin-Hotchberg correction controls for the FDR no greater than \(\alpha M_0/M\).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>General case</h2></hgroup><article  id="general-case">
+
+<ul>
+<li>In general, the Benjamin-Hotchberg correction may not control for the FDR.</li>
+<li>In this case, we can use the bootstrap method to control for the FDR (Romano et al., 2008).</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>References</h2></hgroup><article  id="references">
+
+<ul>
+<li>Benjamini, Yoav, and Yosef Hochberg (1995). &ldquo;Controlling the false discovery rate: a practical and powerful approach to multiple testing.&rdquo; <em>Journal of the Royal Statistical Society. Series B (Methodological)</em>, 57(1), 289-300.</li>
+<li>Romano, J. P., and Wolf, M. (2010). &ldquo;Efficient computation of adjusted p-values for resampling-based stepdown multiple testing.&rdquo; <em>Statistics and Probability Letters</em>, 80(9-10), 915-920.</li>
+<li>Romano, J. P., Shaikh, A. M., and Wolf, M. (2008). &ldquo;Control of the false discovery rate under dependence using the bootstrap and subsampling.&rdquo; <em>Test</em>, 17(3), 417-442.</li>
 </ul></article></slide>
 
 
