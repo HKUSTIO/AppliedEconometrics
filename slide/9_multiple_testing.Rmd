@@ -85,4 +85,31 @@ $$
 \end{split}
 $$
 
+## Remarks
+
+- Neither Bonferroni correction or Bonferroni-Holm correction exploit the correlation among test statistics.
+- We can improve the power by exploiting the correlation using a bootstrap method (Romano and Wolf, 2010).
+
+
+## False Discovery Rate (FDR)
+
+- FWER is required when making a single type-I error can cause a problem.
+   - e.g. The inspection of parts of a car
+   - e.g. Validation checks for identification assumptions
+- In some situations, as long as there are some true rejections, it is not a problem of having a few false rejections.
+   - e.g. The inspection of a car assembly line
+   - e.g. Multiple conditional average treatment effects
+- __Definition__: _False Discovery Rate_: The expected proportion of null hypotheses that are mistakenly rejected when all null hypotheses are true:
+$$
+FDR = \mathbb{E}\left\{\frac{\sum_{m = 1}^M1\{H_0^m \text{   is rejected}\}}{M} | \forall m = 1, \cdots, M, H_0^m\right\}
+$$ 
+
+## Benjamin-Hotchberg Correction
+
+- 
+
+
+
+
+
 
