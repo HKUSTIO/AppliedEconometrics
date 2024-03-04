@@ -3254,9 +3254,15 @@ ul.task-list{list-style: none;}
 <li>e.g. The inspection of a car assembly line</li>
 <li>e.g. Multiple conditional average treatment effects</li>
 </ul></li>
-<li><strong>Definition</strong>: <em>False Discovery Rate</em>: The expected proportion of null hypotheses that are mistakenly rejected when all null hypotheses are true: \[
-FDR = \mathbb{E}\left\{\frac{\sum_{m = 1}^M1\{H_0^m \text{   is rejected}\}}{M} | \forall m = 1, \cdots, M, H_0^m\right\}
-\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>False Discovery Rate (FDR)</h2></hgroup><article  id="false-discovery-rate-fdr-1">
+
+<ul>
+<li><strong>Definition</strong>: <em>False Discovery Rate</em>: The proportion of null hypotheses that are mistakenly rejected among rejected null hypotheses: \[
+FDR = \frac{\sum_{m = 1}^{M_0} 1\{H_0^m \text{   is rejected}\}}{\sum_{m = 1}^M 1\{H_0^m \text{   is rejected}\}},
+\] where \(m = 1, \cdots, M_0\) are true null hypotheses and \(M_0\) is the number of true null hypotheses.</li>
+<li>We consider a procedure that controls for the expected FDR: \(\mathbb{E}[FDR]\).</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Benjamin-Hotchberg Correction</h2></hgroup><article  id="benjamin-hotchberg-correction">
