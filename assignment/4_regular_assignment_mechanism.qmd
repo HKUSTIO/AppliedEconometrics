@@ -1,6 +1,9 @@
 ---
 title: "Regular Assignment Mechanism"
-output: html_document
+format: 
+  html:
+    embed-resources: true
+editor: visual
 ---
 
 ```{r setup, include=FALSE}
@@ -14,11 +17,14 @@ library(kableExtra)
 
 Write the solution in Rmd with html output. Submit both the Rmd and html files.
 
-1. Replicate simulation of regression methods in `7_regular_assignment_mechanism.html`.
+1. Replicate simulation of regression methods in `regular_assignment_mechanism.html`.
 
 1. Critically read Imbens, Guido W., Donald B. Rubin, and Bruce I. Sacerdote. 2001. “Estimating the Effect of Unearned Income on Labor Earnings, Savings, and Consumption: Evidence from a Survey of Lottery Players.” The American Economic Review 91 (4): 778–94.
-  a. List up the causal claims made in the paper as many as possible.
-  a. For each of the causal claims, explain what kind of variables are used and what kind of statistical methods are applied to support the claim.
-  a. For each of the causal inferences, explain the assumptions needed to validate the methods.
-  a. Describe how each of the assumptions are justified (or not justified) in the paper.
+
+    a.  What is the research question?
+    b.  How is this question motivated?
+    c.  What identification strategy is used to answer the research question?
+    d.  What are the main findings of the paper?
+    e.  What are the policy implications of the findings?
+    f.  Can you criticize the identification strategy?
   
