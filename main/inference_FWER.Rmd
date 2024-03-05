@@ -1,10 +1,9 @@
 ---
-title: "推測統計の諸問題 Inference Issues"
-subtitle: "多重検定: FWER制御"
+title: "Multiple Testing"
+subtitle: "FWER Control"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -16,8 +15,7 @@ output:
                  # "espresso", "zenburn", "haddock", "textmate"
     df_print: paged
     code_folding: show
-#date: '2022-04-19'
-date: '最終更新: `r Sys.Date()`'
+date: 'Lastu pdate: `r Sys.Date()`'
 ---
 
 ここでは、多重検定問題における問題の例と、FWER制御手法を紹介する。
@@ -25,7 +23,7 @@ date: '最終更新: `r Sys.Date()`'
 ```{r setup, include=FALSE}
 rm(list = ls())
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
-library(CausalInferenceTextbook)
+library(AppliedEconometrics)
 library(foreach)
 library(magrittr)
 library(ggplot2)
