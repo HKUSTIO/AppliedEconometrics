@@ -84,38 +84,38 @@ $(document).ready(function() {
 
 - To describe this situation, we introduce variables representing treatment assignment and treatment receipt status.
 - Treatment assignment status: $Z_i$ takes value $1$ if assigned and $0$ otherwise.
-- Treatment receipt status: $W_i^{obs}$ takes value $1$ if received and $0$ otherwise.
+- Treatment receipt status: $D_i$ takes value $1$ if received and $0$ otherwise.
 - The key is that individual treatment receipt status is a function of the individual's treatment assignment status.
   - A subject may never take the treatment, or always take.
   - A subject may take the treatment only when assigned treatment, or only when not assigned.
 - This relation is described by the following potential outcome model:
 $$
-W_i^{obs} = W_i(Z_i) =
+D_i = D_i^\ast(Z_i) =
 \begin{cases}
-W_i(0) & \text{   if   } Z_i = 0\\
-W_i(1) & \text{   if   } Z_i = 1.
+D_i^\ast(0) & \text{   if   } Z_i = 0\\
+D_i^\ast(1) & \text{   if   } Z_i = 1.
 \end{cases} 
 $$
 
 ## Observed and missing treatment status
 
-- We can observe $W_i(Z_i)$, the treatment receipt status under the observed treatment assignment status.
-- However, we never observe $W_i(1 - Z_i)$, the treatment receipt status under the missing treatment assignment status.
+- We can observe $D_i^\ast(Z_i)$, the treatment receipt status under the observed treatment assignment status.
+- However, we never observe $D_i^\ast(1 - Z_i)$, the treatment receipt status under the missing treatment assignment status.
 
 
 ## Extension of the potential outcome model
 
 - The potential outcome is now a function of both treatment assignment and receipt status.
 $$
-Y_i^{obs} = Y_i^\ast(Z_i, W_i).
+Y_i = Y_i^\ast(Z_i, D_i).
 $$
 - We observe:
 $$
-Y_i[Z_i, W_i(Z_i)] = Y_i[1, W_i(1)], Y_i[0, W_i(0)].
+Y_i^\ast[Z_i, D_i^\ast(Z_i)] = Y_i^\ast[1, D_i^\ast(1)], Y_i^\ast[0, D_i^\ast(0)].
 $$
 - However, we never observe:
 $$
-Y_i[Z_i, W_i(1 - Z_i)] = Y_i[1, W_i(0)], Y_i[0, W_i(1)].
+Y_i^\ast[Z_i, D_i^\ast(1 - Z_i)] = Y_i^\ast[1, D_i^\ast(0)], Y_i^\ast[0, D_i^\ast(1)].
 $$
 
 ## Random assignment of $Z_i$
@@ -125,7 +125,10 @@ $$
 - We have to justify this in observational studies.
 - __Assumption: Random assignment of $Z_i$__
 $$
-\mathbb{P}[Z_i = 1 | W_i(0), W_i(1), Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1)] = \mathbb{P}(Z_i = 1).
+\begin{split}
+&\mathbb{P}[Z_i = 1 | D_i^\ast(0), D_i^\ast(1), Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1)]\\
+&= \mathbb{P}(Z_i = 1).
+\end{split}
 $$
 
 ## Notations
@@ -136,52 +139,52 @@ N_0 \equiv \sum_{i = 1}^N (1 - Z_i), N_1 \equiv \sum_{i = 1}^N Z_i.
 $$
 - The subsample sizes by treatment receipt status:
 $$
-N_c \equiv \sum_{i = 1}^N (1 - W_i^{obs}), N_t \equiv \sum_{i = 1}^N W_i^{obs}.
+N_c \equiv \sum_{i = 1}^N (1 - D_i), N_t \equiv \sum_{i = 1}^N D_i.
 $$
 
 ## Notations
 
 - The subsample sizes by both treatment assignment and receipt status:
 $$
-N_{0c} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot (1 - W_i^{obs}), N_{0t} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}.
+N_{0c} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot (1 - D_i), N_{0t} \equiv \sum_{i = 1}^N (1 - Z_i) \cdot D_i.
 $$
 $$
-N_{1c} \equiv \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}), N_{1t} \equiv \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
+N_{1c} \equiv \sum_{i = 1}^N Z_i \cdot (1 - D_i), N_{1t} \equiv \sum_{i = 1}^N Z_i \cdot D_i.
 $$
 
 ## Notations
 
 - The average outcomes by treatment assignment status:
 $$
-\overline{Y}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot Y_i^{obs}, \overline{Y}_1^{obs} \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot Y_i^{obs}.
+\overline{Y}_0 \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot Y_i, \overline{Y}_1 \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot Y_i.
 $$
 
 - The average treatment receipt by treatment assignment status:
 $$
-\overline{W}_0^{obs} \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs}, \overline{W}_1^{obs} \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot W_i^{obs}.
+\overline{D}_0 \equiv \frac{1}{N_0} \sum_{i = 1}^N (1 - Z_i) \cdot D_i, \overline{D}_1 \equiv \frac{1}{N_1} \sum_{i = 1}^N Z_i \cdot D_i.
 $$
 
 ## Notations
 
 - The average outcomes by treatment receipt status:
 $$
-\overline{Y}_c^{obs} \equiv \frac{1}{N_c} \sum_{i = 1}^N (1 - W_i^{obs}) \cdot Y_i^{obs}, \overline{Y}_t^{obs} \equiv \frac{1}{N_t} \sum_{i = 1}^N W_i^{obs} \cdot Y_i^{obs}.
+\overline{Y}_c \equiv \frac{1}{N_c} \sum_{i = 1}^N (1 - D_i) \cdot Y_i, \overline{Y}_t \equiv \frac{1}{N_t} \sum_{i = 1}^N D_i \cdot Y_i.
 $$
 
 ## Notations
 
 - The average outcomes by both treatment assignment and receipt status:
 $$
-\overline{Y}_{0c}^{obs} \equiv \frac{1}{N_{0c}} \sum_{i = 1}^N (1 - Z_i) \cdot (1 - W_i^{obs}) \cdot Y_i^{obs}.
+\overline{Y}_{0c} \equiv \frac{1}{N_{0c}} \sum_{i = 1}^N (1 - Z_i) \cdot (1 - D_i) \cdot Y_i.
 $$
 $$
-\overline{Y}_{0t}^{obs} \equiv \frac{1}{N_{0t}} \sum_{i = 1}^N (1 - Z_i) \cdot W_i^{obs} \cdot Y_i^{obs}.
+\overline{Y}_{0t} \equiv \frac{1}{N_{0t}} \sum_{i = 1}^N (1 - Z_i) \cdot D_i \cdot Y_i.
 $$
 $$
-\overline{Y}_{1c}^{obs} \equiv \frac{1}{N_{1c}} \sum_{i = 1}^N Z_i \cdot (1 - W_i^{obs}) \cdot Y_i^{obs}.
+\overline{Y}_{1c} \equiv \frac{1}{N_{1c}} \sum_{i = 1}^N Z_i \cdot (1 - D_i) \cdot Y_i.
 $$
 $$
-\overline{Y}_{1t}^{obs} \equiv \frac{1}{N_{1t}} \sum_{i = 1}^N Z_i \cdot W_i^{obs} \cdot Y_i^{obs}.
+\overline{Y}_{1t} \equiv \frac{1}{N_{1t}} \sum_{i = 1}^N Z_i \cdot D_i \cdot Y_i.
 $$
 
 # One-sided noncompliers
@@ -190,18 +193,18 @@ $$
 
 - Assume that subject never receives treatment unless assigned treatment:
 $$
-W_i(0) = 0, \forall i.
+D_i^\ast(0) = 0, \forall i.
 $$
 - This holds in most of experiment: subjects will not take new supplements if not supplied.
 
 ## Compliance status
 
-- Subjects are divided into latent compliance status according to their value of $W_i(z)$.
+- Subjects are divided into latent compliance status according to their value of $D_i^\ast(z)$.
 $$
 G_i \equiv 
 \begin{cases}
-\text{co if   } W_i(1) = 1 \\
-\text{nc if   } W_i(1) = 0.
+\text{co if   } D_i^\ast(1) = 1 \\
+\text{nc if   } D_i^\ast(1) = 0.
 \end{cases}
 $$
 
@@ -209,8 +212,8 @@ $$
 
 | | $Z_i = 0$ | $Z_i = 1$ |
 |-|-----------|-----------|
-| $W_i^{obs} = 0$ | nc or co | nc |
-| $W_i^{obs} = 1$ | - | co | 
+| $D_i = 0$ | nc or co | nc |
+| $D_i = 1$ | - | co | 
 
 
 ## Compliance status share
@@ -229,11 +232,11 @@ $$
 
 - The ITT for the receipt of treatment:
 $$
-ITT_W \equiv \frac{1}{N}\sum_{i = 1}^N[W_i(1) - W_i(0)],
+ITT_W \equiv \frac{1}{N}\sum_{i = 1}^N[D_i^\ast(1) - D_i^\ast(0)],
 $$
 can be estimated unbiasedly by the average difference in treatment status:
 $$
-\widehat{ITT}_W \equiv \overline{W}_1^{obs} - \overline{W}_0^{obs} = \overline{W}_1^{obs}.
+\widehat{ITT}_W \equiv \overline{D}_1 - \overline{D}_0 = \overline{D}_1.
 $$
 - The standard error is also estimated by:
 $$
@@ -244,11 +247,11 @@ $$
 
 - The ITT for the outcome:
 $$
-ITT_Y \equiv \frac{1}{N}\sum_{i = 1}^N\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\},
+ITT_Y \equiv \frac{1}{N}\sum_{i = 1}^N\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\},
 $$
 can be estimated unbiasedly by the average difference in treatment status:
 $$
-\widehat{ITT}_Y \equiv \overline{Y}_1^{obs} - \overline{Y}_0^{obs}.
+\widehat{ITT}_Y \equiv \overline{Y}_1 - \overline{Y}_0.
 $$
 - The standard error is also estimated by:
 $$
@@ -260,11 +263,11 @@ $$
 
 - Using the ITT effect for the outcome by compliance status:
 $$
-ITT_{Y, co} \equiv \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\}, 
+ITT_{Y, co} \equiv \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\}, 
 $$
 and:
 $$
-ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\},
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\},
 $$
 we can decompose $ITT_Y$ as:
 $$
@@ -283,18 +286,18 @@ $$
 
 ## Latent unconfoundedness
 
-- Randomized experiment ensures that the unconfoundedness of $Z_i$, but not $W_i^{obs}$
-- However, randomized experiment at least ensures the _latent_ unconfoundedness of $W_i^{obs}$.
-- __Lemma: Latent unconfoundedness of $W_i^{obs}$__
+- Randomized experiment ensures that the unconfoundedness of $Z_i$, but not $D_i$
+- However, randomized experiment at least ensures the _latent_ unconfoundedness of $D_i$.
+- __Lemma: Latent unconfoundedness of $D_i$__
   - The random assignment of $Z_i$ implies for $g \in G$:
 $$
 \begin{split}
-&\mathbb{P}[W_i^{obs} = 1 | Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1), G_i = g]\\
-&= \mathbb{P}(W_i^{obs} = 1 | G_i = g).
+&\mathbb{P}[D_i = 1 | Y_i^\ast(0, 0), Y_i^\ast(0, 1), Y_i^\ast(1, 0), Y_i^\ast(1, 1), G_i = g]\\
+&= \mathbb{P}(D_i = 1 | G_i = g).
 \end{split}
 $$
-- For $g = nc$, $W_i^{obs}$ is always $0$. Therefore, the equation trivially holds
-- For $g = co$, $W_i^{obs} = Z_i$. Therefore, the random assignment of $Z_i$ implies the unconfoundedness of $W_i^{obs}$ for compliers.
+- For $g = nc$, $D_i$ is always $0$. Therefore, the equation trivially holds
+- For $g = co$, $D_i = Z_i$. Therefore, the random assignment of $Z_i$ implies the unconfoundedness of $D_i$ for compliers.
 
 ## Exclusion restriction for noncompliers
 
@@ -328,7 +331,7 @@ which is purely the effect of changing the treatment receipt status.
 
 - The exclusion restriction for noncompliers implies:
 $$
-ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)]\} = 0.
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\} = 0.
 $$
 - Therefore:
 $$
@@ -381,9 +384,9 @@ Y_i^\ast(w) = \alpha + \tau_{late} \cdot w + \epsilon_i + w \cdot \nu_i.
 $$
 - Then, for observations, we have:
 $$
-Y_i^{obs} = Y_i^\ast(W_i^{obs}) = \alpha + \tau_{late} \cdot W_i^{obs} + \epsilon_i + W_i^{obs} \cdot \nu_i.
+Y_i = Y_i^\ast(D_i) = \alpha + \tau_{late} \cdot D_i + \epsilon_i + D_i \cdot \nu_i.
 $$
-- The OLS estimator does not consistently estimate $\tau_{late}$, because $\epsilon_i + W_i^{obs} \cdot \nu_i$ is potentially correlated with $W_i^{obs}$.
+- The OLS estimator does not consistently estimate $\tau_{late}$, because $\epsilon_i + D_i \cdot \nu_i$ is potentially correlated with $D_i$.
 
 
 ## Conditionam mean zero
@@ -394,7 +397,7 @@ $$
 $$
 - The one-sided compliance implies:
 $$
-\mathbb{E}[W_i^{obs} \cdot \nu_i| Z_i = 0] = \mathbb{E}[0 \cdot \nu_i| Z_i = 0] = 0.
+\mathbb{E}[D_i \cdot \nu_i| Z_i = 0] = \mathbb{E}[0 \cdot \nu_i| Z_i = 0] = 0.
 $$
 
 
@@ -403,10 +406,10 @@ $$
 - Moreover, the one-sided noncompliers and the random assignment of $Z_i$ implies:
 $$
 \begin{split}
-&\mathbb{E}[W_i^{obs} \cdot \nu_i| Z_i = 1]\\
-&= \mathbb{E}[0 \cdot \nu_i | Z_i = 1, W_i = 0] \mathbb{P}(W_i^{obs} = 0| Z_i = 1)\\
-&+ \mathbb{E}[1 \cdot \nu_i | Z_i = 1, W_i = 1] \mathbb{P}(W_i^{obs} = 1 | Z_i = 1)\\
-&= \mathbb{E}[\nu_i | Z_i = 1, W_i^{obs} = 1, G_i = co] \pi_{co}\\
+&\mathbb{E}[D_i \cdot \nu_i| Z_i = 1]\\
+&= \mathbb{E}[0 \cdot \nu_i | Z_i = 1, D_i = 0] \mathbb{P}(D_i = 0| Z_i = 1)\\
+&+ \mathbb{E}[1 \cdot \nu_i | Z_i = 1, D_i = 1] \mathbb{P}(D_i = 1 | Z_i = 1)\\
+&= \mathbb{E}[\nu_i | Z_i = 1, D_i = 1, G_i = co] \pi_{co}\\
 &= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) - \tau_{late} | Z_i = 1, G_i = co] \pi_{co}\\
 &= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) - \tau_{late} | G_i = co] \pi_{co}\\
 &= 0.
@@ -414,7 +417,7 @@ $$
 $$
 - Therefore, we have the conditional mean zero property:
 $$
-\mathbb{E}[\epsilon_i + W_i^{obs} \cdot \nu_i| Z_i] = 0.
+\mathbb{E}[\epsilon_i + D_i \cdot \nu_i| Z_i] = 0.
 $$
 
 ## Reduced-form equation
@@ -422,20 +425,20 @@ $$
 - We can rewrite the structural equation as:
 $$
 \begin{split}
-Y_i^{obs} 
-&= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] - \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \tau_{late} \cdot W_i^{obs}\\
-&+ \epsilon_i +  W_i^{obs} \cdot \nu_i\\
-&= \alpha + \tau_{late} \cdot \mathbb{E}[W_i^{obs}|Z_i] + \eta_i \\
+Y_i 
+&= \alpha + \tau_{late} \cdot \mathbb{E}[D_i|Z_i] - \tau_{late} \cdot \mathbb{E}[D_i|Z_i] + \tau_{late} \cdot D_i\\
+&+ \epsilon_i +  D_i \cdot \nu_i\\
+&= \alpha + \tau_{late} \cdot \mathbb{E}[D_i|Z_i] + \eta_i \\
 &= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,\\
 &= \alpha + \tau_{late} \cdot \{\pi_0 + \pi_1 \cdot Z_i \} + \eta_i,
 \end{split}
 $$
 where:
 $$
-\pi_0 \equiv \mathbb{E}[W_i^{obs}|Z_i = 0] = 0,
+\pi_0 \equiv \mathbb{E}[D_i|Z_i = 0] = 0,
 $$
 $$
-\pi_1 \equiv \mathbb{E}[W_i^{obs}|Z_i = 1] - \mathbb{E}[W_i^{obs}|Z_i = 0] = \mathbb{E}[W_i^{obs}|Z_i = 1] = \pi_{co}.
+\pi_1 \equiv \mathbb{E}[D_i|Z_i = 1] - \mathbb{E}[D_i|Z_i = 0] = \mathbb{E}[D_i|Z_i = 1] = \pi_{co}.
 $$
 under the one-sided noncompliers.
 
@@ -443,11 +446,11 @@ under the one-sided noncompliers.
 
 - Therefore, we have the reduced-form equation:
 $$
-Y_i^{obs} = \alpha + \gamma \cdot Z_i + \eta_i, \gamma \equiv \pi_{co} \cdot \tau_{late}.
+Y_i = \alpha + \gamma \cdot Z_i + \eta_i, \gamma \equiv \pi_{co} \cdot \tau_{late}.
 $$
 - We know:
 $$
-\hat{\gamma}_{ols} = \overline{Y}_1^{obs} - \overline{Y}_0^{obs} = \widehat{ITT}_Y.
+\hat{\gamma}_{ols} = \overline{Y}_1 - \overline{Y}_0 = \widehat{ITT}_Y.
 $$
 - Therefore, the instrumental variable estimator for $\tau_{late}$, which is $\hat{\gamma}_{ols}/\hat{\pi}_{co}$, is numerically the same with $\widehat{ITT}_{Y, co}$.
 
@@ -466,21 +469,21 @@ $$
 $$
 G_i =
 \begin{cases}
-nt &\text{   if   } W_i(0) = 0, W_i(1) = 0,\\
-co &\text{   if   } W_i(0) = 0, W_i(1) = 1,\\
-df &\text{   if   } W_i(0) = 1, W_i(1) = 0,\\
-at &\text{   if   } W_i(0) = 1, W_i(1) = 1.
+nt &\text{   if   } D_i^\ast(0) = 0, D_i^\ast(1) = 0,\\
+co &\text{   if   } D_i^\ast(0) = 0, D_i^\ast(1) = 1,\\
+df &\text{   if   } D_i^\ast(0) = 1, D_i^\ast(1) = 0,\\
+at &\text{   if   } D_i^\ast(0) = 1, D_i^\ast(1) = 1.
 \end{cases}
 $$
 
 ## Underlying compliance status
 
-- The are two underlying compliance status for each pair of $Z_i$ and $W_i^{obs}$:<footnote> Table 24.3 of Imbens and Rubin (2015) </footnote>
+- The are two underlying compliance status for each pair of $Z_i$ and $D_i$:<footnote> Table 24.3 of Imbens and Rubin (2015) </footnote>
 
 | | $Z_i = 0$ | $Z_i = 1$ |
 |-|-----------|-----------|
-| $W_i^{obs} = 0$ | nt/co | nt/df |
-| $W_i^{obs} = 1$ | at/df | at/co |
+| $D_i = 0$ | nt/co | nt/df |
+| $D_i = 1$ | at/df | at/co |
 
 ## ITT effects 
 
@@ -516,7 +519,7 @@ $$
 
 $$
 \begin{split}
-ITT_{Y, nt} & = \frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+ITT_{Y, nt} & = \frac{1}{N_{nt}} \sum_{i: G_i = nt}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)] \}\\
 &=\frac{1}{N_{nt}} \sum_{i: G_i = 
 nt}\{Y_i^\ast(1, 0) - Y_i^\ast(0, 0) \}\\
 &=0.
@@ -525,7 +528,7 @@ $$
 
 $$
 \begin{split}
-ITT_{Y, at} & = \frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i[1, W_i(1)] - Y_i[0, W_i(0)] \}\\
+ITT_{Y, at} & = \frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)] \}\\
 &=\frac{1}{N_{at}} \sum_{i: G_i = at}\{Y_i^\ast(1, 1) - Y_i^\ast(0, 1) \}\\
 &=0.
 \end{split}
@@ -538,12 +541,12 @@ $$
 - This is a substantive assumption that needs to be justified from the contextual knowledge.
 - For example, suppose that:
   - $Z_i$: draft to the Vietnam war.
-  - $W_i^{obs}$: go to the Vietnam war.
+  - $D_i$: go to the Vietnam war.
   - Compliers: goes to the Vietnam war if drafted, while does not if not drafted.
   - Defiers: volunteers to the Vietnam war if not drafted, while does not go if drafted.
 - Formally:
 - __Asumption: Monotonicity__
-  - For all subjects $W_i(1) \ge W_i(0)$.
+  - For all subjects $D_i^\ast(1) \ge D_i^\ast(0)$.
 
 
 ## Identification of $ITT_{Y, co}$
@@ -556,10 +559,10 @@ $$
 $$
 \begin{split}
 ITT_W 
-&= \mathbb{E}[W_i(1) - W_i(0)| G_i = nt] \cdot \pi_{nt}\\
-&+ \mathbb{E}[W_i(1) - W_i(0)| G_i = at] \cdot \pi_{at}\\
-&+ \mathbb{E}[W_i(1) - W_i(0)| G_i = co] \cdot \pi_{co}\\
-&+ \mathbb{E}[W_i(1) - W_i(0)| G_i = df] \cdot \pi_{df}\\
+&= \mathbb{E}[D_i^\ast(1) - D_i^\ast(0)| G_i = nt] \cdot \pi_{nt}\\
+&+ \mathbb{E}[D_i^\ast(1) - D_i^\ast(0)| G_i = at] \cdot \pi_{at}\\
+&+ \mathbb{E}[D_i^\ast(1) - D_i^\ast(0)| G_i = co] \cdot \pi_{co}\\
+&+ \mathbb{E}[D_i^\ast(1) - D_i^\ast(0)| G_i = df] \cdot \pi_{df}\\
 &=\pi_{co}.
 \end{split}
 $$
@@ -596,7 +599,7 @@ $$
 $$
 D = 1\{\mu_D(Z, X) \ge V\}.
 $$
-- We observe $Y^{obs} = Y^\ast(1) \cdot D + Y^\ast(0) \cdot (1 - D)$.
+- We observe $Y = Y^\ast(1) \cdot D + Y^\ast(0) \cdot (1 - D)$.
 
 ## About the additive separability
 
@@ -703,154 +706,13 @@ $$
 $$
 
 
-# Simulation
-
-## Set simulation parameters
-
-```{r}
-set.seed(1)
-N <- 1000
-e <- 0.5
-tau <- c(1, 2)
-```
-
-## Generate potential outcomes
-
-```{r}
-df_latent <-
-  dplyr::bind_rows(
-    tibble::tibble(
-      g = "nc",
-      y_0 = rnorm(N),
-      y_1 = tau[1] + rnorm(N)
-    ),
-    tibble::tibble(
-      g = "co",
-      y_0 = rnorm(N),
-      y_1 = tau[2] + rnorm(N)
-    )   
-  )
-df_latent
-```
-
-## Check the estimand
-
-```{r}
-df_latent %>%
-  dplyr::filter(g == "co") %>%
-  dplyr::summarise(mean(y_1) - mean(y_0))
-```
-
-
-
-## Assign treatment 
-
-```{r}
-df_latent <-
-  df_latent %>%
-  dplyr::mutate(z = (runif(length(g)) < e))
-df_latent
-```
-
-
-## Treatment receipt status
-
-```{r}
-df_latent <-
-  df_latent %>%
-  dplyr::mutate(
-    w = ifelse(
-      g == "nc",
-      FALSE,
-      z
-    )
-  )
-df_latent
-```
-
-
-
-## Generate observed outcome and assignment
-
-```{r}
-df_observed <-
-  df_latent %>%
-  dplyr::mutate(y = y_0 * (1 - w) + y_1 * w) %>%
-  dplyr::select(y, z, w)
-head(df_observed)
-```
-
-## Estimate $ITT_W$ manually
-
-```{r}
-itt_w <-
-  df_observed %>%
-  dplyr::filter(z == 1) %>%
-  dplyr::summarise(w = sum(w) / length(w)) %>%
-  dplyr::pull(w)
-itt_w
-```
-
-## Estimate $ITT_W$ by a least squares method
-
-```{r}
-df_observed %>%
-  lm(
-    data = .,
-    formula = w ~ z
-  ) %>%
-  modelsummary(fmt = 6)
-```
-
-## Estimate $ITT_Y$ manually
-
-```{r}
-itt_y <-
-  df_observed %>%
-  dplyr::group_by(z) %>%
-  dplyr::summarise(y = mean(y)) %>%
-  dplyr::ungroup() %>%
-  dplyr::summarise(y = sum(y * z) - sum(y * (1 - z))) %>%
-  dplyr::pull(y)
-itt_y
-```
-
-## Estimate $ITT_Y$ by a least squares method
-
-```{r}
-df_observed %>%
-  lm(
-    data = .,
-    formula = y ~ z
-  ) %>%
-  modelsummary(fmt = 6)
-```
-
-## Estimate $ITT_{Y, co} = \tau_{late}$ manually
-
-```{r}
-tau_late <-
-  itt_y / itt_w
-tau_late
-```
-
-## Estimate $ITT_{Y, co} = \tau_{late}$ by 2SLS
-
-```{r}
-df_observed %>%
-  estimatr::iv_robust(
-    data = .,
-    formula = y ~ w | z
-  ) %>%
-  modelsummary(fmt = 6)
-```
-
 
 ## Reference 
 
 - Chapter 23-24, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.
 - Section 9, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. http://arxiv.org/abs/1607.00698.
-
+- Vytlacil, Edward J. 2002. “Independence, Monotonicity, and Latent Index Models: An Equivalence Result”, Econometrica 70 (1): 331–41.
+- Heckman and Vytlacil (2005) "Structural Equations, Treatment Effects, and Econometric Policy Evaluation", Econometrica 73 (3): 669-738. 
 
 
 
