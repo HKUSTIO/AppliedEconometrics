@@ -121,7 +121,7 @@ compute_t_statistics_alternative_effect <-
 
     df_list <- c(
       df_list,
-      seq(M-1,M) %>%
+      seq(M, M) %>%
         purrr::map(
           ~ tibble::tibble(
             z = z,
