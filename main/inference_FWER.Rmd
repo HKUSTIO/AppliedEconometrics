@@ -25,150 +25,1089 @@ date: '最終更新: `r Sys.Date()`'
 ```{r setup, include=FALSE}
 rm(list = ls())
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(CausalInferenceTextbook)
 library(foreach)
 library(magrittr)
 library(ggplot2)
 library(kableExtra)
 library(modelsummary)
-library(plm)
-library(did)
-library(bacondecomp)
-library(clubSandwich)
 color_main <- scales::viridis_pal(option = "C")(1)
-```
-
-# データの生成
-
-はじめに、シードを固定し、擬似的な無作為実験標本を生成する。
-一様乱数から処置ダミーを生成し、25個の独立な正規乱数を顕在結果とする。
-
-```{r}
-rm(list=ls())
 set.seed(1)
-N <- 300
-
-df <- data.frame(
-  Z = (stats::runif(N) >= 0.5),
-  Y = matrix(stats::rnorm(n=N*25),N,25)
-)
 ```
 
-このとき、処置`Z`と顕在結果`Y`は無関係であり、回帰係数は`0`となるべきである。
+# 定数の設定
+
+標本サイズ`N`の標本に対して処置を無作為に割り当てて、`M`個の顕在結果への平均処置効果の存在を検定する問題を考える。以下では、二種類のデータ生成過程を考える。まず、全ての帰無仮説が正しい場合を考え、FWERの制御を行う。次に、`M`個の帰無仮説のうち、`M_F`個の帰無仮説が誤っており、`M-M_F`個の帰無仮説が正しい場合において、FWERと検出力を計算する。検定のサイズは`alpha`とする。また、FWERと検出力を計算するためのシミュレーション回数を`L`とする。
+
+
 ```{r}
-vec_coefs <- rep(NA,25)
-vec_se <- rep(NA,25)
-vec_t <- rep(NA,25)
-for (i in seq(1,25)) {
-  fml <- paste0('Y.',i,' ~ Z')
-  res_lm <- summary(stats::lm(formula=fml, data=df))
-  vec_coefs[i] <- res_lm$coefficients[2,1]
-  vec_se[i] <- res_lm$coefficients[2,2]
-  vec_t[i] <- vec_coefs[i]/vec_se[i]
-}
+N <- 300
+M <- 25
+M_F <- 10
+L <- 100
+alpha <- 0.05
 ```
+
 
 # 第一種の過誤の制御失敗
-しかしながら、`25`個のうち、二個が棄却されてしまう。これは、仮説検定が
-「帰無仮説が正しいが、誤って棄却する」第一種の過誤を完全には排除できず、
-正規分布に従う統計量の両側検定で閾値を`1.96`とするときは、5\%'の第一種の過誤が
-発生するためである。このように、処置効果が一切生じなくとも、異なる顕在結果に
-ついて検定を繰り返せば、いつかは偶然棄却することになるのである。
+
+## データの生成
+
+このとき、`M`個の顕在結果は、処置の割り当てと独立に標準正規分布から生成する。そのため、顕在結果$m$に対する処置効果が0だという帰無仮説を考えると、それらの帰無仮説はすべて真だということになる。
+
 ```{r}
-id <- seq(1,25)
-abs.t.stats <- sort(abs(vec_t))
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=rep(qnorm(1-0.025),25),colour="red"))
-print(g)
+z <-
+  (
+    runif(N) >= 0.5
+  )
+df_list <-
+  seq_len(M) %>%
+  purrr::map(
+    ~ tibble::tibble(
+      z = z,
+      y = rnorm(N)
+    )
+  )
 ```
 
-# FWER補正
-## Bonferroni補正
-この時、Bonferroni補正は、各検定の第一種の過誤確率を検定の数で割って評価する。
-```{r}
-# 通常の2.5%閾値
-print(qnorm(1-0.025))
+## 検定
 
-# 25個の検定を行う場合の閾値
-crit_Bonfe <- qnorm(1-0.025/25)
-print(crit_Bonfe)
-```
-この閾値であれば、全ての検定が棄却されなくなった。
+これらの帰無仮説を検定するために、それぞれの顕在結果に対して独立なt検定を行うことを考える。
+
 ```{r}
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=rep(crit_Bonfe,25),colour="red"))
-print(g)
+result_list <-
+  df_list %>%
+  purrr::map(
+    ~ lm(
+        formula = y ~ z,
+        data = .
+      )
+  )
 ```
 
-しかし、この検定は保守的であり、効果がある場合でも棄却しづらくなってしまう。
+そのt統計量を取得する。
+
 ```{r}
-Z <- (stats::runif(N) >= 0.5)
-Y <- matrix(stats::rnorm(n=N*25),N,25) + 0.2*Z
-df_effect <- data.frame(
-  Z = Z,
-  Y = Y
+t_list <-
+  result_list %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "t value"
+      ]
+  ) %>%
+  purrr::reduce(c)
+```
+
+各統計量のp値も取得しておく。
+
+```{r}
+p_list <-
+  result_list %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "Pr(>|t|)"
+      ]
+  ) %>%
+  purrr::reduce(c)
+```
+
+## 多重検定
+
+各検定統計量の値を小さいものから大きいものに並べて、その値と`r alpha`水準の臨界値をプロットすると、以下のようになる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(t_list),
+        y = t_list %>% abs() %>% sort()
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = abs(
+      qt(
+        1 - alpha / 2,
+        df = N - 2
+      )
+    ),
+    color = "red"
+  ) +
+  labs(
+    x = "検定統計量の順位",
+    y = "検定統計量の絶対値"
+  ) +
+  theme_classic()
+```
+
+p値についても同様にプロットすると、以下のようになる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(p_list),
+        y = p_list %>% sort()
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = alpha,
+    color = "red"
+  ) +
+  labs(
+    x = "検定統計量の順位",
+    y = "p値"
+  ) +
+  theme_classic()
+```
+
+このt検定のうち、`r alpha`の水準で帰無仮説を棄却しているものは以下のとおりである。
+
+```{r}
+t_rejected <-
+  t_list %>%
+  abs() %>%
+  .[
+    . > 
+      abs(
+        qt(
+          1 - alpha / 2,
+          df = N - 2
+          )
+      )
+  ]
+t_rejected
+```
+
+このように、全ての帰無仮説が正しい場合であっても、異なる顕在結果について検定を繰り返すと、第一種の過誤が生じやすくなる。
+
+# Bonferroni補正
+
+## p値の有意水準の補正
+
+Bonferroni補正では、各検定の有意水準を$\alphda=$`r alpha`から$\alpha/M$`r alpha/M`に下げることで、第一種の過誤の制御を行う。この補正を行った場合、各検定の統計量の値を小さいものから大きいものに並べて、その値と補正された優位水準をプロットすると、以下のようになる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(p_list),
+        y = p_list %>% sort()
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = alpha / M,
+    color = "red"
+  ) +
+  labs(
+    x = "検定統計量の順位",
+    y = "p値"
+  ) +
+  theme_classic()
+```
+
+このt検定のうち、`r alpha/M`の水準で帰無仮説を棄却しているものは以下のとおりである。
+
+```{r}
+p_rejected_bonferonni <-
+  p_list %>%
+  .[
+    . < alpha / M 
+  ]
+p_rejected_bonferonni
+```
+同じことは、Rの`p.adjust`関数を使っても実現できる。この関数にp値のリストを与え、`method`オプションに`bonferrorni`を指定すると、p値に`M`をかけた数字（が1を超えるなら1）が返ってくる。この値が有意水準`r alpha`を下回っているか見るかを確認すればよい。
+
+
+```{r}
+p_adjusted_bonferroni <-
+  p.adjust(
+    p = p_list,
+    method = "bonferroni"
+  )
+p_adjusted_bonferroni
+
+p_adjusted_bonferroni -
+  ifelse(
+    p_list * M > 1,
+    1,
+    p_list * M
+  )
+```
+
+## 検定統計量の棄却域の補正
+
+同じことは、棄却域を直接補正しても達成できる。このとき、自由度補正済みのt分布の上側`r alpha/M`点を求める必要がある。
+
+まず、プロットは以下のようになる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(t_list),
+        y = t_list %>% abs() %>% sort()
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = abs(
+      qt(
+        1 - alpha / (2 * M),
+        df = N - 2
+      )
+    ),
+    color = "red"
+  ) +
+  labs(
+    x = "検定統計量の順位",
+    y = "検定統計量の絶対値"
+  ) +
+  theme_classic()
+```
+
+帰無仮説を棄却する検定統計量の値は以下のとおりである。
+
+```{r}
+t_rejected_bonferonni_direct <-
+  t_list %>%
+  abs() %>%
+  .[
+    . > 
+      abs(
+        qt(
+          1 - alpha / (2 * M),
+          df = N - 2
+          )
+      )
+  ]
+t_rejected_bonferonni_direct
+```
+
+## FWERの計算
+
+それでは、Bonferroni補正によってFEWRが本当に制御できているのか確認しよう。その点を検証するため、以上のプロセスを`r L`回繰り返すために、そのプロセスを関数化し、`r L`回のシミュレーションを行う。
+
+
+```{r}
+t_list_all <-
+  seq_len(L) %>%      
+  purrr::map(
+    ~ compute_t_statistics_null_effect(
+        N = N,
+        M = M,
+        alpha = alpha,
+        seed = .
+      ) 
+  )
+```
+
+その結果、`r L`回のシミュレーションにおいて、少なくとも一つの帰無仮説を誤って棄却したものの割合を求める。まずは、補正なしの場合は以下の通りである。
+
+```{r}
+t_rejected_all <-
+  t_list_all %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / 2,
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected > 0)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+fwer <-
+  sum(t_rejected_all) / 
+  length(t_rejected_all)
+
+fwer
+```
+
+このFWERは、有意水準`r alpha`よりもはるかに高い値になっている。
+
+次に、Bonferonni補正をかけた場合のFWERを求める。
+
+```{r}
+t_rejected_bonferonni_all <-
+  t_list_all %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / (2 * M),
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected > 0)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+fwer_bonferonni <-
+  sum(t_rejected_bonferonni_all) / 
+  length(t_rejected_bonferonni_all)
+
+fwer_bonferonni
+```
+
+このFWERは、理論通り、優位水準`r alpha`以下になっている。
+
+## 偽である帰無仮説を含むデザイン
+
+
+しかし、この検定は保守的であり、仮に帰無仮説が偽であってもまったく棄却できないことがある。
+
+その点を検証するために、今度は`M - M_F`個の帰無仮説が偽であるようなデータを生成し、仮説検定を行い、その検定統計量を計算する。
+
+```{r}
+z <-
+  (
+    runif(N) >= 0.5
+  )
+df_list_null <-
+  seq_len(M-M_F) %>%
+  purrr::map(
+    ~ tibble::tibble(
+      z = z,
+      y = rnorm(N)
+    )
+  )
+df_list_alternative <- 
+  seq_len(M_F-2) %>%
+  purrr::map(
+    ~ tibble::tibble(
+      z = z,
+      y = rnorm(N) + 0.3*z
+    )
+  )
+
+df_list_alternative <- c(
+  df_list_alternative,
+  seq(M_F-1,M_F) %>%
+  purrr::map(
+    ~ tibble::tibble(
+      z = z,
+      y = rnorm(N) + 0.5*z
+    )
+  )
 )
-
-vec_coefs <- rep(NA,25)
-vec_se <- rep(NA,25)
-vec_t <- rep(NA,25)
-for (i in seq(1,25)) {
-  fml <- paste0('Y.',i,' ~ Z')
-  res_lm <- summary(stats::lm(formula=fml, data=df_effect))
-  vec_coefs[i] <- res_lm$coefficients[2,1]
-  vec_se[i] <- res_lm$coefficients[2,2]
-  vec_t[i] <- vec_coefs[i]/vec_se[i]
-}
-abs.t.stats_effect <- sort(abs(vec_t))
-
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=rep(qnorm(1-0.025),25),colour="red"))
-print(g)
-
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=rep(crit_Bonfe,25),colour="red"))
-print(g)
 ```
 
-## Bonferroni-Holm
-この時、Bonferroni-Holm検定を用いれば、理論上は、
-より多くの帰無仮説を棄却できるようになる。しかしながら、必ずしも改善されるとは
-限らない。
 ```{r}
-crit_Bonfe_Holm <- rep(NA,25)
-for (i in seq(1,25)) {
- crit_Bonfe_Holm[i] <- qnorm(1-0.025/i)
-}
+result_list_null <-
+  df_list_null %>%
+  purrr::map(
+    ~ lm(
+        formula = y ~ z,
+        data = .
+      )
+  )
 
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=crit_Bonfe_Holm,colour="red")) +
-  geom_line(mapping = aes(x=id,y=crit_Bonfe,colour="gray"))
-print(g)
+result_list_alternative <-
+  df_list_alternative %>%
+  purrr::map(
+    ~ lm(
+        formula = y ~ z,
+        data = .
+      )
+  )
 ```
-例えばここで共通要素`U`を導入し、顕在結果間の相関を作ると、
+
 ```{r}
-U <- stats::rnorm(n=N)
-Y <- 0.7*U + 0.3*Y + 0.2*Z
-df_effect_cor <- data.frame(
-  Z = Z,
-  Y = Y
+t_list_null <-
+  result_list_null %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "t value"
+      ]
+  ) %>%
+  purrr::reduce(c)
+
+t_list_alternative <-
+  result_list_alternative %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "t value"
+      ]
+  ) %>%
+  purrr::reduce(c)
+
+t_list <- c(
+  t_list_null,
+  t_list_alternative
 )
-print(cov(df_effect$Y.1,df_effect$Y.2))
-print(cov(df_effect_cor$Y.1,df_effect_cor$Y.2))
-
-vec_coefs <- rep(NA,25)
-vec_se <- rep(NA,25)
-vec_t <- rep(NA,25)
-for (i in seq(1,25)) {
-  fml <- paste0('Y.',i,' ~ Z')
-  res_lm <- summary(stats::lm(formula=fml, data=df_effect_cor))
-  vec_coefs[i] <- res_lm$coefficients[2,1]
-  vec_se[i] <- res_lm$coefficients[2,2]
-  vec_t[i] <- vec_coefs[i]/vec_se[i]
-}
-abs.t.stats_effect_cor <- sort(abs(vec_t))
-
-g <- ggplot(mapping = aes(x=id,y=abs.t.stats_effect_cor)) + geom_point() +
-  geom_line(mapping = aes(x=id,y=crit_Bonfe_Holm,color="Bonferroni-Holm")) +
-  geom_line(mapping = aes(x=id,y=crit_Bonfe,color="Bonferroni"))
-print(g)
+null_list <- c(
+  rep(
+    "null", 
+    length = length(t_list_null)
+  ),
+  rep(
+    "alternative", 
+    length = length(t_list_alternative)
+  )
+)
 ```
+
+```{r}
+p_list_null <-
+  result_list_null %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "Pr(>|t|)"
+      ]
+  ) %>%
+  purrr::reduce(c)
+
+p_list_alternative <-
+  result_list_alternative %>%
+  purrr::map(
+    ~ summary(.) %>%
+      coef() %>%
+      .[
+        "zTRUE",
+        "Pr(>|t|)"
+      ]
+  ) %>%
+  purrr::reduce(c)
+p_list <- c(
+  p_list_null,
+  p_list_alternative
+)
+```
+
+この検定統計量の値を小さいものから大きいものに並べて、その値と`r alpha`水準の臨界値をプロットすると、以下のようになる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(t_list),
+        y = t_list[t_list %>% abs() %>% order()] %>% abs(),
+        color = null_list[t_list %>% abs() %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = abs(
+      qt(
+        1 - alpha / 2,
+        df = N - 2
+      )
+    ),
+    color = "red"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "検定統計量の絶対値",
+    color = "帰無仮説であるか否か"
+  ) + 
+  theme_classic()
+```
+
+p値でみると、以下の通りとなる。
+
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(p_list),
+        y = p_list[p_list %>% order()],
+        color = null_list[p_list %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = alpha,
+    color = "red"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "p値",
+    color = "帰無仮説であるか否か"
+  ) +
+  theme_classic()
+```
+
+このp値のうち、`r alpha`の水準で帰無仮説を正しく棄却しているものは以下のとおりである。
+
+```{r}
+p_rejected <-
+  p_list_alternative %>%
+  abs() %>%
+  .[
+    . < alpha
+  ]
+p_rejected
+```
+
+一方で、本来棄却すべきでない真の帰無仮説のうち、誤って棄却されているものは以下の通りである。
+
+```{r}
+p_rejected_false <-
+  p_list_null %>%
+  abs() %>%
+  .[
+    . < alpha
+  ]
+p_rejected_false
+```
+
+
+一方、Bonferroni補正をかけた棄却域を比較してみると、以下の通りとなる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(t_list),
+        y = t_list[t_list %>% abs() %>% order()] %>% abs(),
+        color = null_list[t_list %>% abs() %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = abs(
+      qt(
+        1 - alpha / (2 * M),
+        df = N - 2
+      )
+    ),
+    color = "red"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "検定統計量の絶対値",
+    color = "帰無仮説であるか否か"
+  ) +
+  theme_classic()
+```
+
+この補正した検定において、`r alpha/M`の水準で正しく棄却しているものは以下のとおりである。
+
+```{r}
+t_rejected_bonferonni <-
+  t_list_alternative %>%
+  abs() %>%
+  .[
+    . > 
+      abs(
+        qt(
+          1 - alpha / (2 * M),
+          df = N - 2
+          )
+      )
+  ]
+t_rejected_bonferonni
+```
+
+p値でみると、以下の通りとなる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(p_list),
+        y = p_list[p_list %>% order()],
+        color = null_list[p_list %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = alpha / M,
+    color = "red"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "p値",
+    color = "帰無仮説であるか否か"
+  ) +
+  theme_classic()
+```
+
+この補正された検定において、`r alpha/M`の水準で帰無仮説を正しく棄却しているものは以下のとおりである。
+
+```{r}
+p_rejected_bonferonni <-
+  p_list_alternative %>%
+  abs() %>% sort() %>%
+  .[
+    . < alpha / M
+  ]
+p_rejected_bonferonni
+```
+
+一方で、本来棄却すべきでない真の帰無仮説のうち、誤って棄却されているものは以下の通りである。
+
+```{r}
+p_rejected_false_bonferonni <-
+  p_list_null %>%
+  abs() %>%
+  .[
+    . < alpha / M
+  ]
+p_rejected_false_bonferonni
+```
+
+
+### FWERの計算
+
+上の例では補正を行うことで誤った棄却を防ぐことができたが、FEWR自体はどのようになっているだろうか。その点を検証するため、以上のプロセスを`r L`回繰り返すために、そのプロセスを関数化し、`r L`回のシミュレーションを行う。
+
+
+```{r}
+t_list_null <-
+  seq_len(L) %>%      
+  purrr::map(
+    ~ compute_t_statistics_null_effect(
+        N = N,
+        M = M - M_F,
+        alpha = alpha,
+        seed = .
+      ) 
+  )
+t_list_alternative <- 
+  seq_len(L) %>%      
+  purrr::map(
+    ~ compute_t_statistics_alternative_effect(
+        N = N,
+        M = M_F,
+        alpha = alpha,
+        seed = .
+      ) 
+  )
+```
+
+その結果、`r L`回のシミュレーションにおいて、少なくとも一つの帰無仮説を誤って棄却したものの割合を求める。まずは、補正なしの場合は以下の通りである。
+
+```{r}
+t_rejected_null <-
+  t_list_null %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / 2,
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected > 0)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+fwer <-
+  sum(t_rejected_null) / 
+  length(t_rejected_null)
+
+fwer
+```
+
+このFWERは、優位水準`r alpha`よりもはるかに高い値になっている。したがって、やはり補正がない場合はFEWRを適切に制御することができていない。
+
+次に、Bonferonni補正をかけた場合のFWERを求める。
+
+```{r}
+t_rejected_bonferonni_null <-
+  t_list_null %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / (2 * M),
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected > 0)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+fwer_bonferonni <-
+  sum(t_rejected_bonferonni_null) / 
+  length(t_rejected_bonferonni_null)
+
+fwer_bonferonni
+```
+
+### 検出力の計算
+
+次に、このデザインにおいて、検出力を比較してみよう。
+
+その結果、`r L`回のシミュレーションにおいて、対立仮説である帰無仮説を棄却できた割合を求める。まずは、補正なしの場合は以下の通りである。
+
+```{r}
+t_rejected_alternative <-
+  t_list_alternative %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / 2,
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+power <-
+  sum(t_rejected_alternative) / 
+  (
+    length(t_list_alternative) * 
+      length(t_list_alternative[[1]])
+  )
+
+power
+```
+
+次に、Bonferonni補正をかけた場合の検出力を求める。
+
+```{r}
+t_rejected_bonferonni_alternative <-
+  t_list_alternative %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        .[
+          . > 
+            abs(
+              qt(
+                1 - alpha / (2 * M),
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+power_bonferonni <-
+  sum(t_rejected_bonferonni_alternative) / 
+  (
+    length(t_list_alternative) * 
+      length(t_list_alternative[[1]])
+  )
+
+power_bonferonni
+```
+
+この検出力は当然補正をかけない場合の`r power`よりも低くなるが、補正をかけていないとFWERが`r fwer`となり、全く持って制御できていなかったことを思い出そう。
+
+# Bonferroni-Holm補正
+
+この時、Bonferroni-Holm検定を用いれば、理論上は、より多くの帰無仮説を棄却できるはずである。この点を確認しておこう。
+
+## p値の有意水準の補正
+
+p値と補正された優位水準を比較すると、以下の通りとなる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(p_list),
+        y = p_list[p_list %>% order()],
+        color = null_list[p_list %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = alpha,
+    color = "red"
+  ) +
+  geom_line(
+    mapping = 
+      aes(
+        x = seq_along(p_list),
+        y = alpha / (M - seq_along(p_list) + 1)
+      ),
+    color = "blue"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "p値",
+    color = "帰無仮説であるか否か"
+  ) +
+  theme_classic()
+```
+
+この補正された検定において、`r alpha/M`の水準で正しく棄却しているものは以下のとおりである。
+
+```{r}
+p_rejected_bonferonni_holm <-
+  p_list_alternative %>%
+  abs() %>%
+  sort() 
+
+index <-
+  (
+    p_rejected_bonferonni_holm <=
+      alpha / (M - seq_along(p_rejected_bonferonni_holm) + 1)
+  )
+
+index <-
+  index %>%
+  cummin() %>%
+  as.logical()
+
+p_rejected_bonferonni_holm <-
+  p_rejected_bonferonni_holm[
+    index
+  ]
+
+p_rejected_bonferonni_holm
+```
+
+一方で、本来棄却すべきでない真の帰無仮説のうち、誤って棄却されているものは以下の通りである。
+
+```{r}
+p_rejected_false_bonferonni_holm <-
+  p_list_null %>%
+  abs() %>%
+  sort() 
+
+index <-
+  (
+    p_rejected_false_bonferonni_holm <=
+      alpha / (M - seq_along(p_rejected_false_bonferonni_holm) + 1)
+  )
+
+index <-
+  index %>%
+  cummin() %>%
+  as.logical()
+
+p_rejected_false_bonferonni_holm <-
+  p_rejected_false_bonferonni_holm[
+    index
+  ]
+
+p_rejected_false_bonferonni_holm
+```
+
+これらの棄却判定は、Bonferroni補正の場合と同じになった。
+
+同じことはやはりRの`p.adjust`関数を使っても実現できる。この関数にp値のリストを与え、`method`オプションに`holm`を指定すると修正されたp値が返ってくる。この値が有意水準`r alpha`を下回っているか見るかを確認すればよい。
+
+```{r}
+p_adjusted_bonferonni_holm <-
+  p.adjust(
+    p = p_list,
+    method = "holm"
+  )
+p_adjusted_bonferonni_holm
+
+check <-
+  p_list %>%
+  sort() 
+
+check <-
+  check * (M - seq_along(check) + 1)
+
+check <-
+  ifelse(
+    check > 1,
+    1,
+    check
+  )
+
+check <-
+  cummax(
+    check
+  )
+
+p_adjusted_bonferonni_holm %>% sort() - check
+```
+
+## t値での比較
+
+一般には`p`値について手順が示されているが、この場合は全て`t`値での検定を行なっているため、`t`値でも同じ結果を得ることができる。
+
+```{r}
+ggplot(
+  mapping = 
+    aes(
+        x = seq_along(t_list),
+        y = t_list[t_list %>% abs() %>% order()] %>% abs(),
+        color = null_list[t_list %>% abs() %>% order()]
+    )
+  ) + 
+  geom_point() +
+  geom_hline(
+    yintercept = abs(
+      qt(
+        1 - alpha / (2 * M),
+        df = N - 2
+      )
+    ),
+    color = "red"
+  ) +
+  geom_line(
+    mapping = 
+      aes(
+        x = seq_along(t_list),
+        y = abs(
+          qt(
+            1 - alpha / (2 * seq_along(t_list)),
+            df = N - 2
+          )
+        )
+      ),
+    color = "blue"
+  ) +
+  scale_color_viridis_d() +
+  labs(
+    x = "検定統計量の順位",
+    y = "検定統計量の絶対値",
+    color = "帰無仮説であるか否か"
+  ) +
+  theme_classic()
+```
+
+## FWERと検出力の比較
+
+上の例ではBonferroni補正とBonferroni=Holm補正は同じ結果を与えた。それでは、FWERと検出力は同じだろうか。
+
+Bonferroni検定についてみたように、Bonferroni=Holm検定についても、そのFWERと検出力を確認しておこう。
+
+```{r}
+t_rejected_bonferonni_holm_null <-
+  t_list_null %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        sort(decreasing = TRUE) %>% 
+        .[
+          . >
+            abs(
+              qt(
+                1 - alpha / (2 * (M - seq_along(t_list) + 1)),
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected > 0)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+FWER_bonferonni_holm <-
+  sum(t_rejected_bonferonni_holm_null) / 
+  length(t_rejected_bonferonni_holm_null)
+
+FWER_bonferonni_holm
+```
+
+```{r}
+t_rejected_bonferonni_holm_alternative <-
+  t_list_alternative %>%
+  purrr::map(
+    function(t_list) {
+      length_rejected <-
+        p_rejected_bonferonni_holm[
+          index
+        ] %>% length()
+
+      length_rejected <-
+        t_list %>%
+        abs() %>%
+        sort(decreasing = TRUE) %>% 
+        .[
+          . >
+            abs(
+              qt(
+                1 - alpha / (2 * (M - seq_along(t_list) + 1)),
+                df = N - 2
+                )
+            )
+        ] %>%
+        length()
+      return(length_rejected)
+    }
+  ) %>%
+  purrr::reduce(c)
+
+power_bonferonni_holm <-
+  sum(t_rejected_bonferonni_holm_alternative) / 
+  (
+    length(t_list_alternative) * 
+      length(t_list_alternative[[1]])
+  )
+
+power_bonferonni_holm
+```
+
+以上のように、Bonferroni-Holm修正においてもFWERを`r alpha`以下に抑えることができた。さらに、Bonferroni補正の検出力`r power_bonferonni`に比べ、少しではあるがより良い検出力が得られている。
+
+
+
