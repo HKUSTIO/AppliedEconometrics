@@ -42,7 +42,7 @@ because $\sum_{i = 1}^N X_i \hat{u}_i = 0$ by construction of an OLS estimator.
 $$
 \widehat{\mathbb{V}}_{homo}[\hat{\beta}] = \sigma^2 (\sum_{i = 1}^N X_i X_i')^{-1}.
 $$
-- Heteroskedasticity: $\mathbb{E}[u_i u_j] = 0$ if $i \neq j.
+- Heteroskedasticity: $\mathbb{E}[u_i u_j] = 0$ if $i \neq j$.
 $$
 \widehat{\mathbb{V}}_{hetero}[\hat{\beta}] = (\sum_{i = 1}^N X_i X_i')^{-1} \sum_{i = 1}^N X_i \hat{u}_i \hat{u}_i X_i' (\sum_{i = 1}^N X_i X_i')^{-1}.
 $$
