@@ -18,7 +18,7 @@ output:
 date: 'Lastu pdate: `r Sys.Date()`'
 ---
 
-ここでは、多重検定問題における問題の例と、FWER制御手法を紹介する。
+In this report, we introduce the problem of multiple testing and methods to control FWER.
 
 ```{r setup, include=FALSE}
 rm(list = ls())
@@ -33,10 +33,9 @@ color_main <- scales::viridis_pal(option = "C")(1)
 set.seed(1)
 ```
 
-# 定数の設定
+# Setting constants
 
-標本サイズ`N`の標本に対して処置を無作為に割り当てて、`M`個の顕在結果への平均処置効果の存在を検定する問題を考える。以下では、二種類のデータ生成過程を考える。まず、全ての帰無仮説が正しい場合を考え、FWERの制御を行う。次に、`M`個の帰無仮説のうち、`M_F`個の帰無仮説が誤っており、`M-M_F`個の帰無仮説が正しい場合において、FWERと検出力を計算する。検定のサイズは`alpha`とする。また、FWERと検出力を計算するためのシミュレーション回数を`L`とする。
-
+We consider the problem of testing the existence of the average treatment effect for `M` latent outcomes for a sample of size `N` with random assignment of treatment. We consider two data generating processes. First, we consider the case where all null hypotheses are true and control FWER. Second, we consider the case where `M_F` null hypotheses are false and `M-M_F` null hypotheses are true, and calculate FWER and power. The size of the test is `alpha`. We also set the number of simulations to calculate FWER and power to `L`.
 
 ```{r}
 N <- 300
@@ -46,12 +45,11 @@ L <- 100
 alpha <- 0.05
 ```
 
+# The failure of type I error control
 
-# 第一種の過誤の制御失敗
+## Generating data
 
-## データの生成
-
-このとき、`M`個の顕在結果は、処置の割り当てと独立に標準正規分布から生成する。そのため、顕在結果$m$に対する処置効果が0だという帰無仮説を考えると、それらの帰無仮説はすべて真だということになる。
+We generate `M` latent outcomes, each of which is generated from a standard normal distribution independently of the treatment assignment. Therefore, if we consider the null hypothesis that the treatment effect for latent outcome `m` is zero, all of these null hypotheses are true.
 
 ```{r}
 z <-
@@ -68,9 +66,9 @@ df_list <-
   )
 ```
 
-## 検定
+## Hypothesis testing
 
-これらの帰無仮説を検定するために、それぞれの顕在結果に対して独立なt検定を行うことを考える。
+We consider an independent t-test for each observed outcome to test these null hypotheses.
 
 ```{r}
 result_list <-
@@ -83,7 +81,7 @@ result_list <-
   )
 ```
 
-そのt統計量を取得する。
+Obtain the t-statistics.
 
 ```{r}
 t_list <-
@@ -99,7 +97,7 @@ t_list <-
   purrr::reduce(c)
 ```
 
-各統計量のp値も取得しておく。
+Obtain the p-values.
 
 ```{r}
 p_list <-
@@ -115,9 +113,9 @@ p_list <-
   purrr::reduce(c)
 ```
 
-## 多重検定
+## Multiple testing
 
-各検定統計量の値を小さいものから大きいものに並べて、その値と`r alpha`水準の臨界値をプロットすると、以下のようになる。
+As we order the t-statistics from the smallest to the largest, we can plot the t-statistics and the critical value at the `r alpha` level.
 
 ```{r}
 ggplot(
@@ -138,13 +136,13 @@ ggplot(
     color = "red"
   ) +
   labs(
-    x = "検定統計量の順位",
-    y = "検定統計量の絶対値"
+    x = "Rank of the test statistic",
+    y = "Absolute value of the test statistic"
   ) +
   theme_classic()
 ```
 
-p値についても同様にプロットすると、以下のようになる。
+We can also plot the p-values and the critical value at the `r alpha` level.
 
 ```{r}
 ggplot(
@@ -160,13 +158,13 @@ ggplot(
     color = "red"
   ) +
   labs(
-    x = "検定統計量の順位",
-    y = "p値"
+    x = "Rank of the test statistic",
+    y = "p value"
   ) +
   theme_classic()
 ```
 
-このt検定のうち、`r alpha`の水準で帰無仮説を棄却しているものは以下のとおりである。
+Among these t-tests, the following null hypotheses are rejected at the `r alpha` level.
 
 ```{r}
 t_rejected <-
@@ -184,13 +182,13 @@ t_rejected <-
 t_rejected
 ```
 
-このように、全ての帰無仮説が正しい場合であっても、異なる顕在結果について検定を繰り返すと、第一種の過誤が生じやすくなる。
+As we can see, even if all null hypotheses are true, repeating the test for different latent outcomes makes it more likely to commit a type I error.
 
-# Bonferroni補正
+# Bonferroni correction
 
-## p値の有意水準の補正
+## Correcting the threshold for the p-values
 
-Bonferroni補正では、各検定の有意水準を$\alphda=$`r alpha`から$\alpha/M$`r alpha/M`に下げることで、第一種の過誤の制御を行う。この補正を行った場合、各検定の統計量の値を小さいものから大きいものに並べて、その値と補正された優位水準をプロットすると、以下のようになる。
+In Bonferroni correction, we control the type I error by lowering the significance level of each test from $\alpha=$`r alpha` to $\alpha/M$`r alpha/M`. When we correct the threshold for the p-values, we can plot the p-values and the corrected threshold at the `r alpha/M` level.
 
 ```{r}
 ggplot(
@@ -206,13 +204,13 @@ ggplot(
     color = "red"
   ) +
   labs(
-    x = "検定統計量の順位",
-    y = "p値"
+    x = "Rank of the test statistic",
+    y = "p value"
   ) +
   theme_classic()
 ```
 
-このt検定のうち、`r alpha/M`の水準で帰無仮説を棄却しているものは以下のとおりである。
+Among these t-tests, the following null hypotheses are rejected at the `r alpha/M` level.
 
 ```{r}
 p_rejected_bonferonni <-
@@ -241,11 +239,11 @@ p_adjusted_bonferroni -
   )
 ```
 
-## 検定統計量の棄却域の補正
+## Correcting the threshold for the t-statistics
 
-同じことは、棄却域を直接補正しても達成できる。このとき、自由度補正済みのt分布の上側`r alpha/M`点を求める必要がある。
+The same correction can be achieved by directly correcting the rejection region. In this case, we need to find the upper `r alpha/M` point of the t-distribution with the corrected degrees of freedom.
 
-まず、プロットは以下のようになる。
+The plot is as follows.
 
 ```{r}
 ggplot(
@@ -266,13 +264,13 @@ ggplot(
     color = "red"
   ) +
   labs(
-    x = "検定統計量の順位",
-    y = "検定統計量の絶対値"
+    x = "Rank of the test statistic",
+    y = "Absolute value of the test statistic"
   ) +
   theme_classic()
 ```
 
-帰無仮説を棄却する検定統計量の値は以下のとおりである。
+The following null hypotheses are rejected at the `r alpha` level.
 
 ```{r}
 t_rejected_bonferonni_direct <-
@@ -290,10 +288,9 @@ t_rejected_bonferonni_direct <-
 t_rejected_bonferonni_direct
 ```
 
-## FWERの計算
+## Calculating the FWER
 
-それでは、Bonferroni補正によってFEWRが本当に制御できているのか確認しよう。その点を検証するため、以上のプロセスを`r L`回繰り返すために、そのプロセスを関数化し、`r L`回のシミュレーションを行う。
-
+Now, we confirm that Bonferroni correction controls the FWER by repeating the above process `L` times. To do so, we define a function to calculate the t-statistics and then repeat the process `L` times.
 
 ```{r}
 t_list_all <-
@@ -308,7 +305,9 @@ t_list_all <-
   )
 ```
 
-その結果、`r L`回のシミュレーションにおいて、少なくとも一つの帰無仮説を誤って棄却したものの割合を求める。まずは、補正なしの場合は以下の通りである。
+Then, we calculate the proportion of the simulations in which at least one null hypothesis is falsely rejected.
+
+The resutl without Bonferroni correction is as follows.
 
 ```{r}
 t_rejected_all <-
@@ -340,9 +339,9 @@ fwer <-
 fwer
 ```
 
-このFWERは、有意水準`r alpha`よりもはるかに高い値になっている。
+We can see that the FWER is much higher than the significance level `r alpha`. 
 
-次に、Bonferonni補正をかけた場合のFWERを求める。
+Next, we calculate the FWER when Bonferroni correction is applied.
 
 ```{r}
 t_rejected_bonferonni_all <-
@@ -374,14 +373,13 @@ fwer_bonferonni <-
 fwer_bonferonni
 ```
 
-このFWERは、理論通り、優位水準`r alpha`以下になっている。
+As we can see, Bonferroni correction controls the FWER at the `r alpha` level.
 
-## 偽である帰無仮説を含むデザイン
+## Design with false null hypotheses
 
+However, this test is conservative and may fail to reject any null hypothesis even if it is false.
 
-しかし、この検定は保守的であり、仮に帰無仮説が偽であってもまったく棄却できないことがある。
-
-その点を検証するために、今度は`M - M_F`個の帰無仮説が偽であるようなデータを生成し、仮説検定を行い、その検定統計量を計算する。
+To confirm this, we generate data where `M - M_F` null hypotheses are false and `M_F` null hypotheses are true, and calculate the t-statistics.
 
 ```{r}
 z <-
@@ -508,7 +506,7 @@ p_list <- c(
 )
 ```
 
-この検定統計量の値を小さいものから大きいものに並べて、その値と`r alpha`水準の臨界値をプロットすると、以下のようになる。
+As we order the t-statistics from the smallest to the largest, we can plot the t-statistics and the critical value at the `r alpha` level.
 
 ```{r}
 ggplot(
@@ -531,15 +529,14 @@ ggplot(
   ) +
   scale_color_viridis_d() +
   labs(
-    x = "検定統計量の順位",
-    y = "検定統計量の絶対値",
-    color = "帰無仮説であるか否か"
+    x = "Rank of the test statistic",
+    y = "Absolute value of the test statistic",
+    color = "True or false null hypothesis"
   ) + 
   theme_classic()
 ```
 
-p値でみると、以下の通りとなる。
-
+The p values are as follows.
 
 ```{r}
 ggplot(
@@ -557,14 +554,14 @@ ggplot(
   ) +
   scale_color_viridis_d() +
   labs(
-    x = "検定統計量の順位",
-    y = "p値",
-    color = "帰無仮説であるか否か"
+    x = "Rank of the test statistic",
+    y = "p value",
+    color = "True or false null hypothesis"
   ) +
   theme_classic()
 ```
 
-このp値のうち、`r alpha`の水準で帰無仮説を正しく棄却しているものは以下のとおりである。
+Among these p values, the following null hypotheses are rejected at the `r alpha` level.
 
 ```{r}
 p_rejected <-
@@ -576,7 +573,7 @@ p_rejected <-
 p_rejected
 ```
 
-一方で、本来棄却すべきでない真の帰無仮説のうち、誤って棄却されているものは以下の通りである。
+On the contrary, the following null hypotheses are falsely rejected at the `r alpha` level.
 
 ```{r}
 p_rejected_false <-
@@ -588,8 +585,7 @@ p_rejected_false <-
 p_rejected_false
 ```
 
-
-一方、Bonferroni補正をかけた棄却域を比較してみると、以下の通りとなる。
+As we compare it with the corrected rejection regtion, it is as follows.
 
 ```{r}
 ggplot(
@@ -612,14 +608,14 @@ ggplot(
   ) +
   scale_color_viridis_d() +
   labs(
-    x = "検定統計量の順位",
-    y = "検定統計量の絶対値",
-    color = "帰無仮説であるか否か"
+    x = "Rank of the test statistic",
+    y = "Absolute value of the test statistic",
+    color = "True or false null hypothesis"
   ) +
   theme_classic()
 ```
 
-この補正した検定において、`r alpha/M`の水準で正しく棄却しているものは以下のとおりである。
+Among these corrected testing, the following null hypotheses are rejected.
 
 ```{r}
 t_rejected_bonferonni <-
@@ -637,7 +633,7 @@ t_rejected_bonferonni <-
 t_rejected_bonferonni
 ```
 
-p値でみると、以下の通りとなる。
+The p values are as follows.
 
 ```{r}
 ggplot(
@@ -655,14 +651,14 @@ ggplot(
   ) +
   scale_color_viridis_d() +
   labs(
-    x = "検定統計量の順位",
-    y = "p値",
-    color = "帰無仮説であるか否か"
+    x = "Rank of the test statistic",
+    y = "p value",
+    color = "True or false null hypothesis"
   ) +
   theme_classic()
 ```
 
-この補正された検定において、`r alpha/M`の水準で帰無仮説を正しく棄却しているものは以下のとおりである。
+Among the corrected testing, the following null hypotheses are rejected.
 
 ```{r}
 p_rejected_bonferonni <-
@@ -674,7 +670,7 @@ p_rejected_bonferonni <-
 p_rejected_bonferonni
 ```
 
-一方で、本来棄却すべきでない真の帰無仮説のうち、誤って棄却されているものは以下の通りである。
+On the contrary, the following null hypotheses are falsely rejected.
 
 ```{r}
 p_rejected_false_bonferonni <-
@@ -686,11 +682,9 @@ p_rejected_false_bonferonni <-
 p_rejected_false_bonferonni
 ```
 
+### Calculating the FWER
 
-### FWERの計算
-
-上の例では補正を行うことで誤った棄却を防ぐことができたが、FEWR自体はどのようになっているだろうか。その点を検証するため、以上のプロセスを`r L`回繰り返すために、そのプロセスを関数化し、`r L`回のシミュレーションを行う。
-
+In the above example, we were able to prevent false rejection by correcting the rejection region, but what about the FWER itself? To verify this, we will functionize the process and repeat it `r L` times.
 
 ```{r}
 t_list_null <-
@@ -715,7 +709,9 @@ t_list_alternative <-
   )
 ```
 
-その結果、`r L`回のシミュレーションにおいて、少なくとも一つの帰無仮説を誤って棄却したものの割合を求める。まずは、補正なしの場合は以下の通りである。
+We calculate the proportion of the simulations in which at least one null hypothesis is falsely rejected. 
+
+First, we calculate the FWER without Bonferonni correction.
 
 ```{r}
 t_rejected_null <-
@@ -747,9 +743,9 @@ fwer <-
 fwer
 ```
 
-このFWERは、優位水準`r alpha`よりもはるかに高い値になっている。したがって、やはり補正がない場合はFEWRを適切に制御することができていない。
+This FWER is much higher than the significance level `r alpha`. Therefore, without correction, we cannot control the FWER properly.
 
-次に、Bonferonni補正をかけた場合のFWERを求める。
+Then, we calculate the FWER when Bonferroni correction is applied.
 
 ```{r}
 t_rejected_bonferonni_null <-
@@ -781,11 +777,13 @@ fwer_bonferonni <-
 fwer_bonferonni
 ```
 
-### 検出力の計算
+### Calculating the power
 
-次に、このデザインにおいて、検出力を比較してみよう。
+Next, we calculate the power without Bonferonni correction.
 
 その結果、`r L`回のシミュレーションにおいて、対立仮説である帰無仮説を棄却できた割合を求める。まずは、補正なしの場合は以下の通りである。
+
+The proportion of the simulation in which 
 
 ```{r}
 t_rejected_alternative <-
