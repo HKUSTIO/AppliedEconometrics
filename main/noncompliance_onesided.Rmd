@@ -1,10 +1,9 @@
 ---
-title: "非遵守者 Non-compliance"
-subtitle: "片側遵守者"
+title: "Non-compliance"
+subtitle: "One-sided compliance"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -17,7 +16,7 @@ output:
     df_print: paged
     code_folding: show
 #date: '2022-03-30'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
@@ -29,15 +28,15 @@ library(kableExtra)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-ここでは「非遵守者」の章の「2 片側非遵守者」のケースにおける処置割当効果と局所平均処置効果の推定方法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_noncompliance.R`に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。このとき、遵守タイプごとに平均処置効果が異なる状況を考える。その実現した処置割当ベクトル、処置受取ベクトルと顕在結果をもとに、処置受取と結果の処置割当効果を推定する。次に、それらの推定値をもちいて、局所平均処置効果を推定する。
+In this section, we implement the estimation of the intent-to-treat effect and the local average treatment effect in the case of one-sided compliance in the chapter "Non-compliance". The functions called from `AppliedEconometrics` are defined in `R/functions_noncompliance.R`. First, we generate the latent outcomes of the sample, and then generate the treatment vector and the realized outcomes. When doing so, we consider a situation where the average treatment effect differs for each compliance type. Based on the realized treatment assignment vector, the realized treatment receipt vector, and the realized outcomes, we estimate the treatment receipt and the treatment assignment effect. Next, using these estimated values, we estimate the local average treatment effect.
 
-非遵守者のケースでは局所平均処置効果を推定するためには処置の除外制約が必要である。この点について確認するために、除外制約が満たされているデータと満たされていないデータを生成し、推定結果を比較する。
+In the case of non-compliance, the exclusion restriction is necessary to estimate the local average treatment effect. To confirm this, we generate data that satisfies the exclusion restriction and data that does not satisfy the exclusion restriction, and compare the estimation results.
 
-# シミュレーションデータの生成
+# Generating simulation data
 
-## 定数とパラメータの設定
+## Setting constants and parameters
 
-はじめに、シードを固定して、個体数`N`、モンテカルロシミュレーションのドローの数`R`、処置群のサイズ`N_1`を設定する。遵守タイプの集合は`G`で与える。`bias`は処置割当の除外制約がみたされないときのバイアスの大きさである。
+First, fix the seed and set the number of individuals `N`, the number of draws in the Monte Carlo simulation `R`, and the size of the treatment group `N_1`. The set of compliance types is given by `G`. `bias` is the size of the bias when the exclusion restriction of the treatment assignment is not satisfied.
 
 ```{r}
 set.seed(1)
@@ -51,7 +50,7 @@ G <-
 bias <- 0.5 
 ```
 
-つぎに、母集団における平均処置効果`tau_population`を設定する。
+Next, set the average treatment effect `tau_population` in the population.
 
 ```{r}
 tau_population <- 
@@ -61,10 +60,9 @@ tau_population <-
   )
 ```
 
+## Generating data
 
-## データの生成
-
-以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。無作為抽出された標本における平均処置効果`tau`も計算する。遵守タイプは`g`であらわされる。`y_z`は、処置割当の除外制約が満たされていないときに処置の割当が`y_1`に与える変動である。
+Based on the above constants and parameters, we generate the latent outcomes of the sample. This operation corresponds to one random sampling. We also calculate the average treatment effect `tau` in the sample. The compliance type is represented by `g`. `y_z` is the variation in the treatment assignment to `y_1` when the exclusion restriction of the treatment assignment is not satisfied.
 
 ```{r}
 outcome_potential <-
@@ -116,8 +114,8 @@ outcome_potential %>%
 
 tau
 ```
-次に、観察されるデータを生成する。そのために、まず処置割当ベクトル`z`を生成する。この処置割当ベクトルと遵守タイプにもとづいて、処置受取ベクトル`d`を生成する。この操作が一回の無作為化実験にあたる。実現したデータには遵守タイプ`g`は含まれないことに注意しよう。
 
+Next, we generate the observed data. To do this, we first generate the treatment assignment vector `z`. Based on this treatment assignment vector and the compliance type, we generate the treatment receipt vector `d`. This operation corresponds to one randomization experiment. Note that the realized data does not include the compliance type `g`.
 
 ```{r}
 data_realized_excluded <-
@@ -152,13 +150,11 @@ data_realized_included %>%
   modelsummary::datasummary_skim()
 ```
 
+# Analysis
 
-# 分析
+## Manually calculating $\tilde{\tau}_D$
 
-
-## $\tilde{\tau}_D$の手計算
-
-観察されたデータにもとづいて、処置が割り当てられた時の処置の受取確率を計算する。これが処置受取の処置割当効果$\tilde{\tau}_D$の推定値となる。
+Based on the observed data, we calculate the probability of receiving treatment when treatment is assigned. This is the estimated value of the treatment assignment effect $\tilde{\tau}_D$.
 
 ```{r}
 tau_tilde_d_excluded <-
@@ -190,9 +186,9 @@ tau_tilde_d_included <-
 tau_tilde_d_included
 ```
 
-## 回帰分析による$\tilde{\tau}_D$の推定
+## Estimation of $\tilde{\tau}_D$ by regression analysis
 
-同値な推定量が回帰分析によって得られる。
+We obtain equivalent estimates by regression analysis.
 
 ```{r}
 data_realized_excluded %>%
@@ -216,9 +212,9 @@ data_realized_included %>%
   )
 ```
 
-## $\tilde{\tau}_Y$の手計算
+## Manually calculating $\tilde{\tau}_Y$
 
-観察されたデータにもとづいて、結果の平均の差を計算する。これが結果の処置割当効果$\tilde{\tau}_Y$の推定値となる。
+Based on the observed data, we calculate the difference in the average of the outcomes. This is the estimated value of the treatment assignment effect $\tilde{\tau}_Y$.
 
 ```{r}
 tau_tilde_y_excluded <-
@@ -254,9 +250,9 @@ tau_tilde_y_included <-
 tau_tilde_y_included
 ```
 
-## 回帰分析による$\tilde{\tau}_Y$の推定
+## Estimation of $\tilde{\tau}_Y$ by regression analysis
 
-同値な推定量が回帰分析によって得られる。
+We obtain equivalent estimates by regression analysis.
 
 ```{r}
 data_realized_excluded %>%
@@ -276,9 +272,9 @@ data_realized_included %>%
   modelsummary::modelsummary(fmt = 6)
 ```
 
-## $\tilde{\tau}_{Y, co} = \tau_{late}$の手計算
+## Manually calculating $\tilde{\tau}_{Y, co} = \tau_{late}$
 
-次に、結果の処置割当効果を処置受取の処置割当効果で割ることによって局所平均処置効果の推定値を得る。その結果が遵守者の平均処置効果に近しいことを確認する。
+Next, we obtain the estimated value of the local average treatment effect by dividing the intent-to-treat effect of the outcome by the treatment effect on the treatment receipt. We confirm that the result is close to the average treatment effect of the compliers.
 
 ```{r}
 tau_late_excluded <-
@@ -294,9 +290,9 @@ tau_late_included <-
 tau_late_included
 ```
 
-## 二段階最小二乗法による$\tilde{\tau}_{Y, co} = \tau_{late}$の推定
+## Estimation of $\tilde{\tau}_{Y, co} = \tau_{late}$ by two-stage least squares method
 
-同値な推定値が二段階最小二乗法によって得られる。推定誤差の推定は回帰分析を用いたほうが効率的である。
+Equivalent estimates are obtained by the two-stage least squares method. Estimating the estimation error is more efficient using regression analysis.
 
 ```{r}
 data_realized_excluded %>%
