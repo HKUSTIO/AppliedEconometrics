@@ -28,7 +28,7 @@ $$
 
 - Suppose that $H^m, m = 1, \cdots, M_0$ are true null hypotheses and $H^m, m = M_0 + 1, \cdots, M$ are false null hypotheses.
 
-- __Definition__: _Family-wise error rate_: The probability of rejecting at least one null hypotheses when all null hypotheses are true:
+- __Definition__: _Family-wise error rate_: The probability of rejecting at least one null hypotheses that are true:
 $$
 \text{FWER} = \mathbb{P}\{\exists m = 1, \cdots, M_0, H_0^m \text{ is rejected}|\forall m = 1, \cdots, M_0, H_0^m\}.
 $$
