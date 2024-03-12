@@ -47,6 +47,14 @@ $$
 - The above inequality holds regardless of the dependence structure among the tests.
 - The Bonferrorni correction: Reject $H_0^m$ if the piece-wise p-value for $H_0^m$ is $p^m \le \alpha/M$. Then, $FEWR \le \alpha M_0/M \le \alpha$.
 
+## Bonferonni correction
+
+- Equivalently, we can adjust the p values as
+$$
+\tilde{p}^m = M p^m, m = 1, \cdots, M,
+$$
+and reject $H_0^m$ if $\tilde{p}^m \le \alpha$.
+
 ## Why Bonferroni Correction is Conservative?
 
 - Bonferrorni correction controls for the false rejection when all null hypotheses are true.
@@ -86,6 +94,15 @@ $$
 &= \alpha.
 \end{split}
 $$
+
+## Bonferroni-Holm Correction
+
+- Equivalently, we can adjust the p values as
+$$
+\tilde{p}^{(m)} = \max_{l \le m} \min\{ \{ (M - l + 1)p^{(l)} \}, 1\},
+$$
+and reject $H_0^{(m)}$ if $\tilde{p}^{(m)} \le \alpha$.
+
 
 ## Remarks
 

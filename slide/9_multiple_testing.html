@@ -3181,6 +3181,14 @@ ul.task-list{list-style: none;}
 <li>The Bonferrorni correction: Reject \(H_0^m\) if the piece-wise p-value for \(H_0^m\) is \(p^m \le \alpha/M\). Then, \(FEWR \le \alpha M_0/M \le \alpha\).</li>
 </ul>
 
+</article></slide><slide class=""><hgroup><h2>Bonferonni correction</h2></hgroup><article  id="bonferonni-correction">
+
+<ul>
+<li>Equivalently, we can adjust the p values as \[
+\tilde{p}^m = M p^m, m = 1, \cdots, M,
+\] and reject \(H_0^m\) if \(\tilde{p}^m \le \alpha\).</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Why Bonferroni Correction is Conservative?</h2></hgroup><article  id="why-bonferroni-correction-is-conservative">
 
 <ul>
@@ -3232,6 +3240,14 @@ ul.task-list{list-style: none;}
 &amp;= \alpha.
 \end{split}
 \]</p>
+
+</article></slide><slide class=""><hgroup><h2>Bonferroni-Holm Correction</h2></hgroup><article  id="bonferroni-holm-correction-3">
+
+<ul>
+<li>Equivalently, we can adjust the p values as \[
+\tilde{p}^{(m)} = \max_{l \le m} \min\{ \{ (M - l + 1)p^{(l)} \}, 1\},
+\] and reject \(H_0^{(m)}\) if \(\tilde{p}^{(m)} \le \alpha\).</li>
+</ul>
 
 </article></slide><slide class=""><hgroup><h2>Remarks</h2></hgroup><article  id="remarks">
 

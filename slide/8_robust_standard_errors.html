@@ -3068,21 +3068,18 @@ var loadDeck = function(event) {
   });
 };
 
-if (!window.Shiny) {
-  // If Shiny is loaded, the slide deck is initialized in ioslides template
-
-  if (document.readyState !== "loading" &&
-      document.querySelector('slides') === null) {
-    // if the document is done loading but our element hasn't yet appeared, defer
-    // loading of the deck
-    window.setTimeout(function() {
-      loadDeck(null);
-    }, 0);
-  } else {
-    // still loading the DOM, so wait until it's finished
-    document.addEventListener("DOMContentLoaded", loadDeck);
-  }
+if (document.readyState !== "loading" &&
+    document.querySelector('slides') === null) { 
+  // if the document is done loading but our element hasn't yet appeared, defer
+  // loading of the deck
+  window.setTimeout(function() {
+    loadDeck(null);
+  }, 0);
+} else {
+  // still loading the DOM, so wait until it's finished
+  document.addEventListener("DOMContentLoaded", loadDeck);
 }
+
 
 
 </script>
@@ -3171,7 +3168,7 @@ Y_i = X_i&#39; \beta + u_i,
 <li>Homoskedasticity: \(\mathbb{E}[u_i u_j] = 0\) if \(i \neq j\) and \(\sigma^2\) if \(i = j\). \[
 \widehat{\mathbb{V}}_{homo}[\hat{\beta}] = \sigma^2 (\sum_{i = 1}^N X_i X_i&#39;)^{-1}.
 \]</li>
-<li>Heteroskedasticity: \(\mathbb{E}[u_i u_j] = 0\) if $i j. \[
+<li>Heteroskedasticity: \(\mathbb{E}[u_i u_j] = 0\) if \(i \neq j\). \[
 \widehat{\mathbb{V}}_{hetero}[\hat{\beta}] = (\sum_{i = 1}^N X_i X_i&#39;)^{-1} \sum_{i = 1}^N X_i \hat{u}_i \hat{u}_i X_i&#39; (\sum_{i = 1}^N X_i X_i&#39;)^{-1}.
 \]</li>
 <li>Heteroskedasticity and autocorrelation: \(corr(u_i, u_j) = \rho^{|j - i|}\). \[
@@ -3321,11 +3318,6 @@ Y_i = X_i&#39; \beta + u_i,
        window.jQuery(document).on('slideenter', function(e) {
          window.jQuery(e.target).trigger('shown');
       });
-    }
-    if (window.Shiny) {
-      // Initialize slides when this script appears on the page, since it
-      // indicates that the <slides> markup has been fully loaded.
-      window.loadDeck();
     }
   })();
 </script>
