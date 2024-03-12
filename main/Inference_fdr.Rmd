@@ -364,6 +364,7 @@ p_list_all <-
         N = N,
         M = M,
         M_0 = M_0,
+        tau_population = tau_population,
         seed = .
       )
   )
