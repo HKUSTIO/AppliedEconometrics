@@ -20,7 +20,7 @@ output:
 date: '最終更新: `r Sys.Date()`'
 ---
 
-In this report, we introduce an example of the multiple testing problem and the FDR control method.
+ここでは、多重検定問題における問題の例と、FDR制御手法を紹介する。
 
 ```{r setup, include=FALSE}
 rm(list = ls())
