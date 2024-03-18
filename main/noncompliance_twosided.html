@@ -11,7 +11,7 @@
 
 
 
-<title>非遵守者 Non-compliance</title>
+<title>Non-compliance</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -2893,7 +2893,7 @@ overflow: visible;
 </style>
 <style type="text/css" data-origin="pandoc">
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span { line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -2904,7 +2904,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
 { counter-reset: source-line 0; }
@@ -3166,23 +3166,39 @@ border-radius: 0px;
 
 
 
-<h1 class="title toc-ignore">非遵守者 Non-compliance</h1>
-<h3 class="subtitle">両側遵守者</h3>
-<h4 class="date">最終更新: 2023-08-01</h4>
+<h1 class="title toc-ignore">Non-compliance</h1>
+<h3 class="subtitle">Two-sided non-compliance</h3>
+<h4 class="date">Last update: 2024-03-18</h4>
 
 </div>
 
 
-<p>ここでは「非遵守者」の章の「3
-両側非遵守者」のケースにおける処置割当効果と局所平均処置効果の推定方法を実装する。<code>AppliedEconometrics</code>から呼び出している関数は<code>R/functions_noncompliance.R</code>に定義されている。まず標本の潜在結果を生成し、次に、処置ベクトルと顕在結果を生成する。このとき、遵守タイプごとに平均処置効果が異なる状況を考える。その実現した処置割当ベクトル、処置受取ベクトルと顕在結果をもとに、処置受取と結果の処置割当効果を推定する。次に、それらの推定値をもちいて、局所平均処置効果を推定する。</p>
-<p>両側非遵守者のケースでは局所平均処置効果を推定するためには反抗者の非存在が必要である。この点について確認するために、反抗者が存在するデータと存在しないデータを生成し、推定結果を比較する。</p>
-<div id="シミュレーションデータの生成" class="section level1" number="1">
-<h1><span class="header-section-number">1</span>
-シミュレーションデータの生成</h1>
-<div id="定数とパラメータの設定" class="section level2" number="1.1">
-<h2><span class="header-section-number">1.1</span>
-定数とパラメータの設定</h2>
-<p>はじめに、シードを固定して、個体数<code>N</code>、モンテカルロシミュレーションのドローの数<code>R</code>、処置群のサイズ<code>N_1</code>を設定する。遵守タイプの集合は<code>G</code>で与える。</p>
+<p>Here, we implement the method for estimating treatment assignment
+effects and local average treatment effects in the case of “Two-sided
+non-compliance” in the chapter on “Non-compliance”. The function called
+from <code>AppliedEconometrics</code> is defined in
+<code>R/functions_noncompliance.R</code>. First, we generate latent
+outcomes from the sample, and then we generate the treatment vector and
+observed outcomes. At this point, we consider a situation where the
+average treatment effect varies by compliance type. Based on the
+realized treatment assignment vector, treatment receipt vector, and
+observed outcomes, we estimate the treatment assignment effect on
+treatment receipt and outcomes. Subsequently, using these estimated
+values, we estimate the local average treatment effect.</p>
+<p>In case of two-sided non-compliance, it is necessary to have no
+defiers in order to estimate the local average treatment effect. To
+confirm this, we generate data with defiers and data without defiers,
+and compare the estimation results.</p>
+<div id="generating-simulation-data" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Generating simulation
+data</h1>
+<div id="setting-constants-and-parameters" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Setting constants and
+parameters</h2>
+<p>First, fix the seed and set the number of individuals <code>N</code>,
+the number of draws in the Monte Carlo simulation <code>R</code>, and
+the size of the treatment group <code>N_1</code>. The set of compliance
+types is given by <code>G</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>N_1 <span class="ot">&lt;-</span> <span class="dv">500</span></span>
@@ -3193,7 +3209,8 @@ border-radius: 0px;
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="st">&quot;at&quot;</span>,</span>
 <span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="st">&quot;df&quot;</span></span>
 <span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  )</span></code></pre></div>
-<p>つぎに、母集団における平均処置効果<code>tau_population</code>を設定する。</p>
+<p>Next, set the average treatment effect <code>tau_population</code> in
+the population.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>tau_population <span class="ot">&lt;-</span> </span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">c</span>(</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>    <span class="dv">1</span>, </span>
@@ -3202,9 +3219,12 @@ border-radius: 0px;
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    <span class="dv">4</span></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
-<div id="データの生成" class="section level2" number="1.2">
-<h2><span class="header-section-number">1.2</span> データの生成</h2>
-<p>以上の定数とパラメーターを元に標本の潜在結果を生成する。この操作が一回の無作為抽出にあたる。無作為抽出された標本における平均処置効果<code>tau</code>も計算する。遵守タイプは<code>g</code>であらわされる。</p>
+<div id="generating-data" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> Generating data</h2>
+<p>Generate latent outcomes from the sample based on the constants and
+parameters defined above. This operation corresponds to one random draw.
+Calculate the average treatment effect <code>tau</code> in the randomly
+drawn sample. Compliance types are represented by <code>g</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>outcome_potential <span class="ot">&lt;-</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(G) <span class="sc">%&gt;%</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(</span>
@@ -3336,10 +3356,10 @@ nt
 <th style="text-align:left;">
 </th>
 <th style="text-align:right;">
-Unique (#)
+Unique
 </th>
 <th style="text-align:right;">
-Missing (%)
+Missing Pct.
 </th>
 <th style="text-align:right;">
 Mean
@@ -3372,16 +3392,16 @@ y_0
 0
 </td>
 <td style="text-align:right;">
--0.0
+−0.0
 </td>
 <td style="text-align:right;">
 1.0
 </td>
 <td style="text-align:right;">
--3.2
+−3.2
 </td>
 <td style="text-align:right;">
--0.1
+−0.1
 </td>
 <td style="text-align:right;">
 3.2
@@ -3401,8 +3421,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="-0.22" y="11.62" width="3.49" height="0.039" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="3.27" y="11.43" width="3.49" height="0.24" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.76" y="10.84" width="3.49" height="0.82" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.25" y="9.70" width="3.49" height="1.96" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="13.74" y="7.81" width="3.49" height="3.85" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="17.23" y="6.16" width="3.49" height="5.50" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="20.72" y="3.22" width="3.49" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.21" y="5.18" width="3.49" height="6.48" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="27.70" y="5.97" width="3.49" height="5.70" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="31.19" y="8.28" width="3.49" height="3.38" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="34.68" y="9.78" width="3.49" height="1.89" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="38.17" y="10.80" width="3.49" height="0.86" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.66" y="11.58" width="3.49" height="0.079" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="45.15" y="11.62" width="3.49" height="0.039" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="-0.22" y="11.62" width="3.49" height="0.039" style="stroke-width: 0.38; fill: #000000;" /><rect x="3.27" y="11.43" width="3.49" height="0.24" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.76" y="10.84" width="3.49" height="0.82" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.25" y="9.70" width="3.49" height="1.96" style="stroke-width: 0.38; fill: #000000;" /><rect x="13.74" y="7.81" width="3.49" height="3.85" style="stroke-width: 0.38; fill: #000000;" /><rect x="17.23" y="6.16" width="3.49" height="5.50" style="stroke-width: 0.38; fill: #000000;" /><rect x="20.72" y="3.22" width="3.49" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.21" y="5.18" width="3.49" height="6.48" style="stroke-width: 0.38; fill: #000000;" /><rect x="27.70" y="5.97" width="3.49" height="5.70" style="stroke-width: 0.38; fill: #000000;" /><rect x="31.19" y="8.28" width="3.49" height="3.38" style="stroke-width: 0.38; fill: #000000;" /><rect x="34.68" y="9.78" width="3.49" height="1.89" style="stroke-width: 0.38; fill: #000000;" /><rect x="38.17" y="10.80" width="3.49" height="0.86" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.66" y="11.58" width="3.49" height="0.079" style="stroke-width: 0.38; fill: #000000;" /><rect x="45.15" y="11.62" width="3.49" height="0.039" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3423,7 +3443,7 @@ y_1
 1.5
 </td>
 <td style="text-align:right;">
--2.0
+−2.0
 </td>
 <td style="text-align:right;">
 2.5
@@ -3446,25 +3466,32 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="-3.16" y="11.63" width="4.98" height="0.032" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="1.82" y="11.40" width="4.98" height="0.26" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.80" y="10.24" width="4.98" height="1.42" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="11.77" y="7.83" width="4.98" height="3.84" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="16.75" y="5.35" width="4.98" height="6.32" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="21.73" y="3.22" width="4.98" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="26.71" y="5.41" width="4.98" height="6.25" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="31.69" y="7.50" width="4.98" height="4.16" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="36.67" y="10.41" width="4.98" height="1.26" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.65" y="11.40" width="4.98" height="0.26" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="-3.16" y="11.63" width="4.98" height="0.032" style="stroke-width: 0.38; fill: #000000;" /><rect x="1.82" y="11.40" width="4.98" height="0.26" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.80" y="10.24" width="4.98" height="1.42" style="stroke-width: 0.38; fill: #000000;" /><rect x="11.77" y="7.83" width="4.98" height="3.84" style="stroke-width: 0.38; fill: #000000;" /><rect x="16.75" y="5.35" width="4.98" height="6.32" style="stroke-width: 0.38; fill: #000000;" /><rect x="21.73" y="3.22" width="4.98" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="26.71" y="5.41" width="4.98" height="6.25" style="stroke-width: 0.38; fill: #000000;" /><rect x="31.69" y="7.50" width="4.98" height="4.16" style="stroke-width: 0.38; fill: #000000;" /><rect x="36.67" y="10.41" width="4.98" height="1.26" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.65" y="11.40" width="4.98" height="0.26" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>tau</span></code></pre></div>
-<img src="data:image/png;base64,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" width="672" style="display: block; margin: auto;" />
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["g"],"name":[1],"type":["chr"],"align":["left"]},{"label":["tau"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"at","2":"3.089228"},{"1":"co","2":"2.089579"},{"1":"df","2":"3.987363"},{"1":"nt","2":"1.000949"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
-<p>さて、この設定では反抗者が存在する。以下の分析で見るように、このデータでは平均処置効果はうまく推定できない。そこで、反逆者が存在しないデータも生成しよう。</p>
+<p>Now, in this setup, defiers exist. As seen in the following analysis,
+the average treatment effect cannot be estimated accurately with this
+data. Therefore, let’s also generate data where defiers do not
+exist.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>outcome_potential_nodefier <span class="ot">&lt;-</span></span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  outcome_potential <span class="sc">%&gt;%</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(g <span class="sc">!=</span> <span class="st">&quot;df&quot;</span>)</span></code></pre></div>
-<p>次に、観察されるデータを生成する。そのために、まず処置割当ベクトル<code>z</code>を生成する。この処置割当ベクトルと遵守タイプにもとづいて、処置受取ベクトル<code>d</code>を生成する。この操作が一回の無作為化実験にあたる。実現したデータには遵守タイプ<code>g</code>は含まれないことに注意しよう。反抗者が含まれるデータと含まれないデータをそれぞれ用意する。</p>
+<p>Next, generate the observed data. To do this, first generate the
+treatment assignment vector <code>z</code>. Based on this treatment
+assignment vector and compliance type, generate the treatment receipt
+vector <code>d</code>. This operation corresponds to one randomization
+experiment. Note that the realized data does not include the compliance
+type <code>g</code>. Prepare data with and without defiers.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>data_realized <span class="ot">&lt;-</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  AppliedEconometrics<span class="sc">::</span><span class="fu">generate_data_noncompliance_twoside</span>(</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    <span class="at">outcome_potential =</span> outcome_potential,</span>
@@ -3566,10 +3593,10 @@ y
 <th style="text-align:left;">
 </th>
 <th style="text-align:right;">
-Unique (#)
+Unique
 </th>
 <th style="text-align:right;">
-Missing (%)
+Missing Pct.
 </th>
 <th style="text-align:right;">
 Mean
@@ -3631,8 +3658,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3676,8 +3703,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.78" y="3.42" width="4.44" height="8.24" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.78" y="3.42" width="4.44" height="8.24" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3698,7 +3725,7 @@ y
 1.9
 </td>
 <td style="text-align:right;">
--3.0
+−3.0
 </td>
 <td style="text-align:right;">
 1.4
@@ -3721,8 +3748,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.65" y="11.01" width="4.62" height="0.65" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.27" y="8.46" width="4.62" height="3.20" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.90" y="3.22" width="4.62" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.52" y="3.59" width="4.62" height="8.07" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="20.15" y="4.47" width="4.62" height="7.19" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.77" y="3.64" width="4.62" height="8.03" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="29.39" y="5.49" width="4.62" height="6.17" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="34.02" y="8.04" width="4.62" height="3.62" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="38.64" y="10.78" width="4.62" height="0.88" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="43.26" y="11.52" width="4.62" height="0.14" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.65" y="11.01" width="4.62" height="0.65" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.27" y="8.46" width="4.62" height="3.20" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.90" y="3.22" width="4.62" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.52" y="3.59" width="4.62" height="8.07" style="stroke-width: 0.38; fill: #000000;" /><rect x="20.15" y="4.47" width="4.62" height="7.19" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.77" y="3.64" width="4.62" height="8.03" style="stroke-width: 0.38; fill: #000000;" /><rect x="29.39" y="5.49" width="4.62" height="6.17" style="stroke-width: 0.38; fill: #000000;" /><rect x="34.02" y="8.04" width="4.62" height="3.62" style="stroke-width: 0.38; fill: #000000;" /><rect x="38.64" y="10.78" width="4.62" height="0.88" style="stroke-width: 0.38; fill: #000000;" /><rect x="43.26" y="11.52" width="4.62" height="0.14" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3829,10 +3856,10 @@ y
 <th style="text-align:left;">
 </th>
 <th style="text-align:right;">
-Unique (#)
+Unique
 </th>
 <th style="text-align:right;">
-Missing (%)
+Missing Pct.
 </th>
 <th style="text-align:right;">
 Mean
@@ -3894,8 +3921,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="7.44" width="4.44" height="4.22" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="7.44" width="4.44" height="4.22" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3939,8 +3966,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="5.13" width="4.44" height="6.53" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.78" y="5.13" width="4.44" height="6.53" style="stroke-width: 0.38; fill: #000000;" /><rect x="6.22" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.67" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.11" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="19.56" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.00" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="28.44" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="32.89" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="37.33" y="11.66" width="4.44" height="0.00" style="stroke-width: 0.38; fill: #000000;" /><rect x="41.78" y="3.22" width="4.44" height="8.44" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3961,7 +3988,7 @@ y
 1.7
 </td>
 <td style="text-align:right;">
--2.9
+−2.9
 </td>
 <td style="text-align:right;">
 1.6
@@ -3984,8 +4011,8 @@ stroke-miterlimit: 10.00;
 white-space: pre;
 }
 </style>
-</defs><rect width="100%" height="100%" style="stroke: none; fill: none;"></rect><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
-</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12"></rect></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.26" y="11.31" width="4.66" height="0.35" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="5.92" y="9.43" width="4.66" height="2.24" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="10.59" y="4.96" width="4.66" height="6.71" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="15.25" y="5.55" width="4.66" height="6.11" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="19.92" y="5.50" width="4.66" height="6.16" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="24.58" y="3.22" width="4.66" height="8.44" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="29.25" y="6.89" width="4.66" height="4.77" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="33.91" y="9.63" width="4.66" height="2.04" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="38.57" y="11.26" width="4.66" height="0.40" style="stroke-width: 0.38; fill: #000000;"></rect><rect x="43.24" y="11.61" width="4.66" height="0.050" style="stroke-width: 0.38; fill: #000000;"></rect></g>
+</defs><rect width="100%" height="100%" style="stroke: none; fill: none;" /><defs><clipPath id="cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw"><rect x="0.00" y="0.00" width="48.00" height="12.00" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwwLjAwfDEyLjAw)">
+</g><defs><clipPath id="cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw"><rect x="0.00" y="2.88" width="48.00" height="9.12" /></clipPath></defs><g clip-path="url(#cpMC4wMHw0OC4wMHwyLjg4fDEyLjAw)"><rect x="1.26" y="11.31" width="4.66" height="0.35" style="stroke-width: 0.38; fill: #000000;" /><rect x="5.92" y="9.43" width="4.66" height="2.24" style="stroke-width: 0.38; fill: #000000;" /><rect x="10.59" y="4.96" width="4.66" height="6.71" style="stroke-width: 0.38; fill: #000000;" /><rect x="15.25" y="5.55" width="4.66" height="6.11" style="stroke-width: 0.38; fill: #000000;" /><rect x="19.92" y="5.50" width="4.66" height="6.16" style="stroke-width: 0.38; fill: #000000;" /><rect x="24.58" y="3.22" width="4.66" height="8.44" style="stroke-width: 0.38; fill: #000000;" /><rect x="29.25" y="6.89" width="4.66" height="4.77" style="stroke-width: 0.38; fill: #000000;" /><rect x="33.91" y="9.63" width="4.66" height="2.04" style="stroke-width: 0.38; fill: #000000;" /><rect x="38.57" y="11.26" width="4.66" height="0.40" style="stroke-width: 0.38; fill: #000000;" /><rect x="43.24" y="11.61" width="4.66" height="0.050" style="stroke-width: 0.38; fill: #000000;" /></g>
 </svg>
 </td>
 </tr>
@@ -3993,11 +4020,14 @@ white-space: pre;
 </table>
 </div>
 </div>
-<div id="分析" class="section level1" number="2">
-<h1><span class="header-section-number">2</span> 分析</h1>
-<div id="tildetau_dの手計算" class="section level2" number="2.1">
-<h2><span class="header-section-number">2.1</span> <span class="math inline">\(\tilde{\tau}_D\)</span>の手計算</h2>
-<p>観察されたデータにもとづいて、処置が割り当てられた時の処置の受取確率を計算する。これが処置受取の処置割当効果<span class="math inline">\(\tilde{\tau}_D\)</span>の推定値となる。</p>
+<div id="analysis" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Analysis</h1>
+<div id="manually-calculating-tildetau_d" class="section level2" number="2.1">
+<h2><span class="header-section-number">2.1</span> Manually calculating
+<span class="math inline">\(\tilde{\tau}_D\)</span></h2>
+<p>Calculate the probability of receiving treatment when treatment is
+assigned based on the observed data. This will be the estimated value of
+the treatment assignment effect <span class="math inline">\(\tilde{\tau}_D\)</span>.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>tau_tilde_d <span class="ot">&lt;-</span></span>
 <span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  data_realized <span class="sc">%&gt;%</span></span>
 <span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(</span>
@@ -4025,9 +4055,10 @@ white-space: pre;
 <span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>tau_tilde_d_nodefier</span></code></pre></div>
 <pre><code>## [1] 0.684</code></pre>
 </div>
-<div id="回帰分析によるtildetau_dの推定" class="section level2" number="2.2">
-<h2><span class="header-section-number">2.2</span> 回帰分析による<span class="math inline">\(\tilde{\tau}_D\)</span>の推定</h2>
-<p>同値な推定量が回帰分析によって得られる。</p>
+<div id="estimating-tildetau_d-by-regression-analysis" class="section level2" number="2.2">
+<h2><span class="header-section-number">2.2</span> Estimating <span class="math inline">\(\tilde{\tau}_D\)</span> by regression
+analysis</h2>
+<p>Equivalent estimates are obtained through regression analysis.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>data_realized <span class="sc">%&gt;%</span></span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="fu">lm</span>(</span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>    <span class="at">data =</span> .,</span>
@@ -4098,7 +4129,7 @@ R2
 R2 Adj.
 </td>
 <td style="text-align:center;">
--0.001
+−0.001
 </td>
 </tr>
 <tr>
@@ -4122,7 +4153,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--725.647
+−725.647
 </td>
 </tr>
 <tr>
@@ -4229,7 +4260,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--491.437
+−491.437
 </td>
 </tr>
 <tr>
@@ -4243,9 +4274,12 @@ RMSE
 </tbody>
 </table>
 </div>
-<div id="tildetau_yの手計算" class="section level2" number="2.3">
-<h2><span class="header-section-number">2.3</span> <span class="math inline">\(\tilde{\tau}_Y\)</span>の手計算</h2>
-<p>観察されたデータにもとづいて、結果の平均の差を計算する。これが結果の処置割当効果<span class="math inline">\(\tilde{\tau}_Y\)</span>の推定値となる。</p>
+<div id="manually-calculating-tildetau_y" class="section level2" number="2.3">
+<h2><span class="header-section-number">2.3</span> Manually calculating
+<span class="math inline">\(\tilde{\tau}_Y\)</span></h2>
+<p>Calculate the difference in the average outcome based on the observed
+data. This will be the estimated value of the treatment assignment
+effect <span class="math inline">\(\tilde{\tau}_Y\)</span>.</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>tau_tilde_y <span class="ot">&lt;-</span></span>
 <span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  data_realized <span class="sc">%&gt;%</span></span>
 <span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(z) <span class="sc">%&gt;%</span></span>
@@ -4277,9 +4311,10 @@ RMSE
 <span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>tau_tilde_y_nodefier</span></code></pre></div>
 <pre><code>## [1] 0.7682759</code></pre>
 </div>
-<div id="回帰分析によるtildetau_yの推定" class="section level2" number="2.4">
-<h2><span class="header-section-number">2.4</span> 回帰分析による<span class="math inline">\(\tilde{\tau}_Y\)</span>の推定</h2>
-<p>同値な推定量が回帰分析によって得られる。</p>
+<div id="estimating-tildetau_y-by-regression-analysis" class="section level2" number="2.4">
+<h2><span class="header-section-number">2.4</span> Estimating <span class="math inline">\(\tilde{\tau}_Y\)</span> by regression
+analysis</h2>
+<p>Equivalent estimates are obtained through regression analysis.</p>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>data_realized <span class="sc">%&gt;%</span></span>
 <span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">lm</span>(</span>
 <span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>    <span class="at">data =</span> .,</span>
@@ -4319,7 +4354,7 @@ RMSE
 z
 </td>
 <td style="text-align:center;">
--0.301537
+−0.301537
 </td>
 </tr>
 <tr>
@@ -4374,7 +4409,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--2031.266
+−2031.266
 </td>
 </tr>
 <tr>
@@ -4481,7 +4516,7 @@ BIC
 Log.Lik.
 </td>
 <td style="text-align:center;">
--1440.372
+−1440.372
 </td>
 </tr>
 <tr>
@@ -4495,10 +4530,14 @@ RMSE
 </tbody>
 </table>
 </div>
-<div id="tildetau_y-co-tau_lateの手計算" class="section level2" number="2.5">
-<h2><span class="header-section-number">2.5</span> <span class="math inline">\(\tilde{\tau}_{Y, co} =
-\tau_{late}\)</span>の手計算</h2>
-<p>次に、結果の処置割当効果を処置受取の処置割当効果で割ることによって局所平均処置効果の推定値を得る。その結果が遵守者の平均処置効果に近しいことを確認する。</p>
+<div id="manually-calculating-tildetau_y-co-tau_late" class="section level2" number="2.5">
+<h2><span class="header-section-number">2.5</span> Manually calculating
+<span class="math inline">\(\tilde{\tau}_{Y, co} =
+\tau_{late}\)</span></h2>
+<p>Next, we obtain an estimate of the local average treatment effect by
+dividing the treatment assignment effect of the outcome by the treatment
+assignment effect of the treatment receipt. We confirm that this result
+is close to the average treatment effect of the compliers.</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>tau_late <span class="ot">&lt;-</span></span>
 <span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  tau_tilde_y <span class="sc">/</span> </span>
 <span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  tau_tilde_d</span>
@@ -4510,11 +4549,11 @@ RMSE
 <span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>tau_late_nodefier</span></code></pre></div>
 <pre><code>## [1] 1.12321</code></pre>
 </div>
-<div id="二段階最小二乗法によるtildetau_y-co-tau_lateの推定" class="section level2" number="2.6">
-<h2><span class="header-section-number">2.6</span>
-二段階最小二乗法による<span class="math inline">\(\tilde{\tau}_{Y, co} =
-\tau_{late}\)</span>の推定</h2>
-<p>同値な推定値が二段階最小二乗法によって得られる。推定誤差の推定は回帰分析を用いたほうが効率的である。</p>
+<div id="estimating-tildetau_y-co-tau_late-by-two-stage-least-squares-method" class="section level2" number="2.6">
+<h2><span class="header-section-number">2.6</span> Estimating <span class="math inline">\(\tilde{\tau}_{Y, co} = \tau_{late}\)</span> by
+two-stage least squares method</h2>
+<p>Equivalent estimates are obtained through two-stage least squares
+method. Inference is more efficient using regression analysis.</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>data_realized <span class="sc">%&gt;%</span></span>
 <span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  estimatr<span class="sc">::</span><span class="fu">iv_robust</span>(</span>
 <span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>    <span class="at">data =</span> .,</span>
@@ -4554,7 +4593,7 @@ RMSE
 d
 </td>
 <td style="text-align:center;">
--25.128061
+−25.128061
 </td>
 </tr>
 <tr>
@@ -4577,7 +4616,7 @@ Num.Obs.
 R2
 </td>
 <td style="text-align:center;">
--56.939
+−56.939
 </td>
 </tr>
 <tr>
@@ -4585,7 +4624,7 @@ R2
 R2 Adj.
 </td>
 <td style="text-align:center;">
--56.997
+−56.997
 </td>
 </tr>
 </tbody>
