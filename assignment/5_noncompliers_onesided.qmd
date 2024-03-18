@@ -1,0 +1,29 @@
+---
+title: "One-sided Non-compliance"
+format: 
+  html:
+    embed-resources: true
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1.  Replicate simulation of regression methods in `noncompliance_onesided.html`.
+
+2.  Critically read Baird, Matthew D., John Engberg, and Italo A. Gutierrez. 2022. “RCT Evidence on Differential Impact of US Job Training Programmes by Pre-Training Employment Status.” Labour Economics 75.
+
+    a.  What is the research question?
+    b.  How is this question motivated?
+    c.  What identification strategy is used to answer the research question?
+    d.  What are the main findings of the paper?
+    e.  What are the policy implications of the findings?
+    f.  Can you criticize the identification strategy?

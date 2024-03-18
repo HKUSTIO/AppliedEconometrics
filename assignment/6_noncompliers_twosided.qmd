@@ -1,0 +1,30 @@
+---
+title: "Two-sided Non-compliance"
+format: 
+  html:
+    embed-resources: true
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1.  Replicate simulation of regression methods in `noncompliance_twosided.html`.
+
+2.  Critically read Galiani, Sebastian, Martín A. Rossi, and Ernesto Schargrodsky. 2011. “Conscription and Crime: Evidence from the Argentine Draft Lottery.” American Economic Journal: Applied Economics 3, no. 2.
+
+
+    a.  What is the research question?
+    b.  How is this question motivated?
+    c.  What identification strategy is used to answer the research question?
+    d.  What are the main findings of the paper?
+    e.  What are the policy implications of the findings?
+    f.  Can you criticize the identification strategy?
