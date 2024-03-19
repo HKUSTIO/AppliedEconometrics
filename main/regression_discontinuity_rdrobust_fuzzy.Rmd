@@ -1,10 +1,9 @@
 ---
-title: "回帰非連続分析 Regression Discontinuity"
-subtitle: "ファジーRD推定"
+title: "Regression Discontinuity"
+subtitle: "Fuzzy RD Design"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -16,8 +15,7 @@ output:
                  # "espresso", "zenburn", "haddock", "textmate"
     df_print: paged
     code_folding: show
-#date: '2022-04-19'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
@@ -32,27 +30,27 @@ library(rdrobust)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-ここでは`rdrobust`パッケージを用いたファジー回帰非連続デザインの推定手法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_rdrobust.R`に定義されている。以下では、Lee (2008) に基づく標本を生成し、`rdrobust`パッケージのオプションの設定、結果の解釈を解説する。
+Here, we implement the estimation method for fuzzy regression discontinuity design using the `rdrobust` package. The functions called from `AppliedEconometrics` are defined in `R/functions_rdrobust.R`. Below, we generate samples based on Lee (2008), set options for the `rdrobust` package, and explain the interpretation of the results.
 
-# シミュレーションデータの生成
+# Generating Simulation Data
 
-## 定数とパラメータの設定
+## Setting Constants and Parameters
 
-はじめに、シードを固定して、個体数`N`を設定する。
+First, fix the seed and set the number of individuals `N`.
 
 ```{r}
 set.seed(1)
 N <- 1000
 ```
 
-## データの生成
+## Generating Data
 
-次に、ファジーRDデザインの標本を生成する。データの生成に用いる条件付き期待値関数は`rdrobust`用のシミュレーションと同じくLee (2008) と同様の関数を用いる。シャープデザインとの違いは二点あり、
+Next, we generate samples for the fuzzy RD design. The conditional expectation function used for data generation is the same as the one used in the `rdrobust` simulations, similar to Lee (2008). There are two differences from the sharp design:
 
-- 潜在結果関数が操作変数`z`ではなく、非服従を伴う処置変数`d`に基づいて定義される
-- 非服従をともなっても効果が検出できるように効果量を大きくしている
+- The potential outcome function is defined based on the treatment variable `d` with noncompliance, not the instrumental variable `z`.
+- The effect size is increased to detect effects even with noncompliance.
 
-である。大きくした誘導系モデルの効果量、すなわちITTは`0.24`であり、服従者割合は`0.6`であるから、LATEは`0.4`である。ここで、処置変数はプロビットモデルに従うとしている。
+The increased effect size of the induced model, i.e., ITT, is `0.24`, and since the compliance rate is `0.6`, the LATE is `0.4`. Here, the treatment variable is assumed to follow a probit model.
 
 ```{=latex}
 \begin{align*}
@@ -61,9 +59,8 @@ N <- 1000
  y =& y^*(1)d + y^*(0)(1 - d)
 \end{align*}
 ```
-を考える。
 
-Leeデータを生成し、`dgp_lee`とする。
+Generate Lee data and name it `dgp_lee`.
 
 ```{r}
 dgp_lee <- 
@@ -72,11 +69,11 @@ dgp_lee <-
   )
 ```
 
-# 分析
+# Analysis
 
-## rdrobustパッケージによる推定
+## Estimation with the `rdrobust` package
 
-シャープデザインの場合と同様に、`rdrobust`関数に結果変数`y`とスコア変数`x`を指定すれば、ITT効果について結果のリストが得られる。
+Similar to the sharp design, by specifying the outcome variable `y` and the score variable `x` to the `rdrobust` function, a list of results for the ITT effect can be obtained.
 
 ```{r}
 result <- 
@@ -88,7 +85,7 @@ result <-
 summary(result)
 ```
 
-同様に、結果変数の代わりに非服従を伴う処置`d`を用いれば、操作変数の処置への効果を得ることができる。
+Similarly, by using the treatment variable `d` with noncompliance instead of the outcome variable, the effect of the instrumental variable on the treatment can be obtained.
 
 ```{r}
 result <- 
@@ -101,7 +98,7 @@ summary(result)
 
 ```
 
-このとき、`fuzzy`オプションに非服従をともなう処置変数`d`を指定すると、ファジーRDデザインの出力が得られる。
+When specifying the treatment variable `d` with noncompliance in the `fuzzy` option, the output for the fuzzy RD design can be obtained.
 
 ```{r}
 result <- 
@@ -114,6 +111,6 @@ result <-
 summary(result)
 ```
 
-ITTが`0.24`、服従者割合は`0.6`であったため、LATEは`0.4`であった。結果として、データ生成過程と矛盾しない結果が得られた。
+The ITT was `0.24`, and the compliance rate was `0.6`, resulting in a LATE of `0.4`. Consequently, the results obtained were consistent with the data generation process.
 
 

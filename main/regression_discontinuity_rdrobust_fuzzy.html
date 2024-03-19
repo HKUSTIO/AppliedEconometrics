@@ -11,7 +11,7 @@
 
 
 
-<title>回帰非連続分析 Regression Discontinuity</title>
+<title>Regression Discontinuity</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -2942,56 +2942,69 @@ border-radius: 0px;
 
 
 
-<h1 class="title toc-ignore">回帰非連続分析 Regression
-Discontinuity</h1>
-<h3 class="subtitle">ファジーRD推定</h3>
-<h4 class="date">最終更新: 2024-03-19</h4>
+<h1 class="title toc-ignore">Regression Discontinuity</h1>
+<h3 class="subtitle">Fuzzy RD Design</h3>
+<h4 class="date">Last update: 2024-03-19</h4>
 
 </div>
 
 
-<p>ここでは<code>rdrobust</code>パッケージを用いたファジー回帰非連続デザインの推定手法を実装する。<code>AppliedEconometrics</code>から呼び出している関数は<code>R/functions_rdrobust.R</code>に定義されている。以下では、Lee
-(2008)
-に基づく標本を生成し、<code>rdrobust</code>パッケージのオプションの設定、結果の解釈を解説する。</p>
-<div id="シミュレーションデータの生成" class="section level1" number="1">
-<h1><span class="header-section-number">1</span>
-シミュレーションデータの生成</h1>
-<div id="定数とパラメータの設定" class="section level2" number="1.1">
-<h2><span class="header-section-number">1.1</span>
-定数とパラメータの設定</h2>
-<p>はじめに、シードを固定して、個体数<code>N</code>を設定する。</p>
+<p>Here, we implement the estimation method for fuzzy regression
+discontinuity design using the <code>rdrobust</code> package. The
+functions called from <code>AppliedEconometrics</code> are defined in
+<code>R/functions_rdrobust.R</code>. Below, we generate samples based on
+Lee (2008), set options for the <code>rdrobust</code> package, and
+explain the interpretation of the results.</p>
+<div id="generating-simulation-data" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Generating Simulation
+Data</h1>
+<div id="setting-constants-and-parameters" class="section level2" number="1.1">
+<h2><span class="header-section-number">1.1</span> Setting Constants and
+Parameters</h2>
+<p>First, fix the seed and set the number of individuals
+<code>N</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">1000</span></span></code></pre></div>
 </div>
-<div id="データの生成" class="section level2" number="1.2">
-<h2><span class="header-section-number">1.2</span> データの生成</h2>
-<p>次に、ファジーRDデザインの標本を生成する。データの生成に用いる条件付き期待値関数は<code>rdrobust</code>用のシミュレーションと同じくLee
-(2008) と同様の関数を用いる。シャープデザインとの違いは二点あり、</p>
+<div id="generating-data" class="section level2" number="1.2">
+<h2><span class="header-section-number">1.2</span> Generating Data</h2>
+<p>Next, we generate samples for the fuzzy RD design. The conditional
+expectation function used for data generation is the same as the one
+used in the <code>rdrobust</code> simulations, similar to Lee (2008).
+There are two differences from the sharp design:</p>
 <ul>
-<li>潜在結果関数が操作変数<code>z</code>ではなく、非服従を伴う処置変数<code>d</code>に基づいて定義される</li>
-<li>非服従をともなっても効果が検出できるように効果量を大きくしている</li>
+<li>The potential outcome function is defined based on the treatment
+variable <code>d</code> with noncompliance, not the instrumental
+variable <code>z</code>.</li>
+<li>The effect size is increased to detect effects even with
+noncompliance.</li>
 </ul>
-<p>である。大きくした誘導系モデルの効果量、すなわちITTは<code>0.24</code>であり、服従者割合は<code>0.6</code>であるから、LATEは<code>0.4</code>である。ここで、処置変数はプロビットモデルに従うとしている。</p>
+<p>The increased effect size of the induced model, i.e., ITT, is
+<code>0.24</code>, and since the compliance rate is <code>0.6</code>,
+the LATE is <code>0.4</code>. Here, the treatment variable is assumed to
+follow a probit model.</p>
 <span class="math display">\[\begin{align*}
 d =&amp; 1\{\Psi^{-1}(0.3(1 + 0.5 s) + 0.4z) \leq \epsilon_i\},
 \epsilon_i \sim N(0,1)\\
 z =&amp; 1\{s \geq 0\}, \Psi(x) = P(\epsilon_i \leq x),\\
 y =&amp; y^*(1)d + y^*(0)(1 - d)
 \end{align*}\]</span>
-<p>を考える。</p>
-<p>Leeデータを生成し、<code>dgp_lee</code>とする。</p>
+<p>Generate Lee data and name it <code>dgp_lee</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>dgp_lee <span class="ot">&lt;-</span> </span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">generate_dgp_lee_fuzzy</span>(</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>    <span class="at">N =</span> N</span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
 </div>
-<div id="分析" class="section level1" number="2">
-<h1><span class="header-section-number">2</span> 分析</h1>
-<div id="rdrobustパッケージによる推定" class="section level2" number="2.1">
-<h2><span class="header-section-number">2.1</span>
-rdrobustパッケージによる推定</h2>
-<p>シャープデザインの場合と同様に、<code>rdrobust</code>関数に結果変数<code>y</code>とスコア変数<code>x</code>を指定すれば、ITT効果について結果のリストが得られる。</p>
+<div id="analysis" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Analysis</h1>
+<div id="estimation-with-the-rdrobust-package" class="section level2" number="2.1">
+<h2><span class="header-section-number">2.1</span> Estimation with the
+<code>rdrobust</code> package</h2>
+<p>Similar to the sharp design, by specifying the outcome variable
+<code>y</code> and the score variable <code>x</code> to the
+<code>rdrobust</code> function, a list of results for the ITT effect can
+be obtained.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> </span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  rdrobust<span class="sc">::</span><span class="fu">rdrobust</span>(</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>    <span class="at">y =</span> dgp_lee<span class="sc">$</span>y,</span>
@@ -3022,7 +3035,9 @@ rdrobustパッケージによる推定</h2>
 ## Bias-Corrected     0.171     0.042     4.106     0.000     [0.090 , 0.253]     
 ##         Robust     0.171     0.048     3.581     0.000     [0.078 , 0.265]     
 ## =============================================================================</code></pre>
-<p>同様に、結果変数の代わりに非服従を伴う処置<code>d</code>を用いれば、操作変数の処置への効果を得ることができる。</p>
+<p>Similarly, by using the treatment variable <code>d</code> with
+noncompliance instead of the outcome variable, the effect of the
+instrumental variable on the treatment can be obtained.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> </span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  rdrobust<span class="sc">::</span><span class="fu">rdrobust</span>(</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="at">y =</span> dgp_lee<span class="sc">$</span>d,</span>
@@ -3053,7 +3068,9 @@ rdrobustパッケージによる推定</h2>
 ## Bias-Corrected     0.488     0.099     4.935     0.000     [0.294 , 0.682]     
 ##         Robust     0.488     0.119     4.112     0.000     [0.255 , 0.721]     
 ## =============================================================================</code></pre>
-<p>このとき、<code>fuzzy</code>オプションに非服従をともなう処置変数<code>d</code>を指定すると、ファジーRDデザインの出力が得られる。</p>
+<p>When specifying the treatment variable <code>d</code> with
+noncompliance in the <code>fuzzy</code> option, the output for the fuzzy
+RD design can be obtained.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> </span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  rdrobust<span class="sc">::</span><span class="fu">rdrobust</span>(</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    <span class="at">y =</span> dgp_lee<span class="sc">$</span>y,</span>
@@ -3097,7 +3114,10 @@ rdrobustパッケージによる推定</h2>
 ## Bias-Corrected     0.305     0.078     3.897     0.000     [0.151 , 0.458]     
 ##         Robust     0.305     0.093     3.279     0.001     [0.123 , 0.487]     
 ## =============================================================================</code></pre>
-<p>ITTが<code>0.24</code>、服従者割合は<code>0.6</code>であったため、LATEは<code>0.4</code>であった。結果として、データ生成過程と矛盾しない結果が得られた。</p>
+<p>The ITT was <code>0.24</code>, and the compliance rate was
+<code>0.6</code>, resulting in a LATE of <code>0.4</code>. Consequently,
+the results obtained were consistent with the data generation
+process.</p>
 </div>
 </div>
 
