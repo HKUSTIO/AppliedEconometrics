@@ -352,7 +352,10 @@ where $f$ is the density at $x = 0$.
 - If the density is low, i.e., if the observations are few around the cutoff, the variance is larger.
 - They depend on the variance of the potential outcome:
 $$
-\sigma_+^2 \equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x].
+\begin{split}
+\sigma_+^2 &\equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x],\\
+\sigma_-^2 &\equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x]
+\end{split}
 $$
 - We can estimate them with the data.
 
@@ -772,10 +775,6 @@ df_sub <- df %>% dplyr::filter(abs(x) >= 0.3)
 result <- rdrobust::rdrobust(y = df_sub$y, x = df_sub$x, c = 0, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
 result %>% modelsummary::modelsummary()
 ```
-
-## Sensitivity to the bandwidth choice
-
-- We should also try multiple bandwidth and check the robustness of the results.
 
 
 ## Reference

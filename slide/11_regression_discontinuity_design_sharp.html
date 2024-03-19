@@ -4919,7 +4919,10 @@ Bias^2(\hat{\tau}_{srd}) = h^{2(p + 1)}\mathcal{B}^2, Variance(\hat{\tau}_{srd})
 \] where \(f\) is the density at \(x = 0\).</li>
 <li>If the density is low, i.e., if the observations are few around the cutoff, the variance is larger.</li>
 <li>They depend on the variance of the potential outcome: \[
-\sigma_+^2 \equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x].
+\begin{split}
+\sigma_+^2 &amp;\equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x],\\
+\sigma_-^2 &amp;\equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x]
+\end{split}
 \]</li>
 <li>We can estimate them with the data.</li>
 </ul>
@@ -7640,9 +7643,9 @@ summary(result_permtest)</pre>
 ## 
 ## Estimates:
 ##                 T(Sn)  Pr(&gt;|z|)  q    
-## lpop1994        0.03   0.49      10   
-## vshr_islam1994  0.03   0.54      10   
-## Joint.Test      0.05   0.59      10   
+## lpop1994        0.03   0.48      10   
+## vshr_islam1994  0.03   0.46      10   
+## Joint.Test      0.05   0.57      10   
 ## ---
 ## Signif. codes:   0.01 &#39;***&#39; 0.05 &#39;**&#39; 0.1 &#39;*&#39;</pre>
 
@@ -8270,12 +8273,6 @@ mserd
 </tbody>
 
 </table>
-
-</article></slide><slide class=""><hgroup><h2>Sensitivity to the bandwidth choice</h2></hgroup><article  id="sensitivity-to-the-bandwidth-choice">
-
-<ul>
-<li>We should also try multiple bandwidth and check the robustness of the results.</li>
-</ul>
 
 </article></slide><slide class=""><hgroup><h2>Reference</h2></hgroup><article  id="reference">
 
