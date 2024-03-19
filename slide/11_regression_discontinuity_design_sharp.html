@@ -4301,8 +4301,8 @@ $(document).ready(function() {
 <ul>
 <li>There are \(n\) units, indexed by \(i = 1, \cdots, n\).</li>
 <li>Each unit has a score \(X_i\).</li>
-<li>\(c\) is a known cutoff.</li>
-<li>The treatment \(Z_i\) follows \(Z_i = 1\{X_i \ge c\}\).</li>
+<li>\(c = 0\) is a known cutoff.</li>
+<li>The treatment \(Z_i\) follows \(Z_i = 1\{X_i \ge 0\}\).</li>
 <li>Assume that the compliance is perfect, i.e., the assignment of treatment is equal to the receipt of the treatment.</li>
 </ul>
 
@@ -4314,7 +4314,7 @@ $(document).ready(function() {
 
 <ul>
 <li>Each unit has potential outcomes \(Y_i^\ast(1)\) and \(Y_i^\ast(0)\).</li>
-<li>The observed outcome is \(Y_i^{obs} = Z_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)\).</li>
+<li>The observed outcome is \(Y_i = Z_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)\).</li>
 <li>Assume that \(\{Y_i^\ast(0), Y_i^\ast(1), X_i\}_{i = 1}^n\) is a random sample from a super population.</li>
 </ul>
 
@@ -4322,7 +4322,7 @@ $(document).ready(function() {
 
 <ul>
 <li>We are interested in the <em>shartp RD treatment effect</em>:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote> \[
-\tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = c].
+\tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = 0].
 \]</li>
 </ul>
 
@@ -4331,12 +4331,41 @@ $(document).ready(function() {
 </article></slide><slide class=""><hgroup><h2>Continuity at the cuttoff</h2></hgroup><article  id="continuity-at-the-cuttoff">
 
 <ul>
-<li>Assume that the regression functions \(\mathbb{E}[Y_i^\ast(1) | X_i = x]\) and \(\mathbb{E}[Y_i^\ast(0)| X_i = x]\) are continuous at \(x = c\).</li>
+<li>Assume that the regression functions \(\mathbb{E}[Y_i^\ast(1) | X_i = x]\) and \(\mathbb{E}[Y_i^\ast(0)| X_i = x]\) are continuous at \(x = 0\).</li>
 <li>Then, we have: \[
-\mathbb{E}[Y_i^\ast(1) | X_i = c] = \lim_{x \downarrow c} \mathbb{E}[Y_i^\ast(1) | X_i = x] = \lim_{x \downarrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(1) | X_i = 0] = \lim_{x \downarrow 0} \mathbb{E}[Y_i^\ast(1) | X_i = x] = \lim_{x \downarrow 0} \mathbb{E}[Y_i | X_i = x],
 \] \[
-\mathbb{E}[Y_i^\ast(0) | X_i = c] = \lim_{x \uparrow c} \mathbb{E}[Y_i^\ast(0) | X_i = x] = \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(0) | X_i = 0] = \lim_{x \uparrow 0} \mathbb{E}[Y_i^\ast(0) | X_i = x] = \lim_{x \uparrow 0} \mathbb{E}[Y_i | X_i = x],
 \] and identify from data.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Local randomization</h2></hgroup><article  id="local-randomization">
+
+<ul>
+<li>Let \(U\) be some unobserved type regarding the potential outcomes.</li>
+<li><strong>Definition</strong>: <em>Local randomization</em>: \(F(x|u)\), the conditional distribution of score on type is such that \(0 &lt; F(0|u) &lt; 1\) and is continuously differentiable in \(u\) at \(u = 0\).</li>
+<li>This implies \[
+f_{X|U}(0_+|u) = f_{X|U}(0_-|u).
+\]</li>
+<li>The distribution of the score can depend on unobserved type \(U\)</li>
+<li>However, the probability that the score is just above 0 and below 0 are the same for any individual.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Implications</h2></hgroup><article  id="implications">
+
+<ol>
+<li>The score density is continuous at \(X = 0\): \[
+f_X(0_+) = f_X(0_-)
+\] because \(f_{X}(x) = \int f_{X|U}(x|u) g(u) du\).</li>
+<li>The type distribution is continuous at \(X = 0\): \[
+F_{U|X}(u|0_+) = F_{U|X}(u|X = 0_-)
+\] because \[
+F_{U|X}(u|x) = \int_{s \le u} g_{U|X}(s|x) ds, g_{U|X}(u|x) = \frac{f_X(x)}{f_{X|U}(x|u) g_U(u)}.
+\]</li>
+</ol>
+
+<ul>
+<li>The second condition implies the continuity of the conditional expectation at \(X = 0\).</li>
 </ul>
 
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>RD Plot</h2></hgroup><article  id="rd-plot">
@@ -4344,7 +4373,7 @@ $(document).ready(function() {
 </article></slide><slide class=""><hgroup><h2>Islamic political representation and women’s education</h2></hgroup><article  id="islamic-political-representation-and-womens-education">
 
 <ul>
-<li>Meyersson *2014): Does the Islamic parties’ control of local governments have effects on the educational attainment of young women?</li>
+<li>Meyersson (2014): Does the Islamic parties’ control of local governments have effects on the educational attainment of young women?</li>
 <li>\(i\): municipality.</li>
 <li>\(X_i\): Vote margin obtained by the Islamic party in the 1994 Turkish mayoral elactions, measured as the vote percentage obtained by the Islamic party minus the vote percentage obtained by its strongest secular party opponent, <code>iwm94</code></li>
 <li>\(Z_i\): Electoral victory of the Islamic party in 1994, equal to 1 if the Islamic party won the mayoral election and 0 otherwise, <code>i94</code>.</li>
@@ -4685,9 +4714,9 @@ t
 <li>Calculate the mean of the outcome for the observations falling within each bin.</li>
 <li>Plot the average outcome in each bin against the mid piont of the bin.</li>
 <li>Then, we can remove the noise and focus on the regression function.</li>
-<li>Bins: \(\mathcal{B}_{1-}, \cdots, \mathcal{B}_{K-}\) for \(x &lt; c\) and \(\mathcal{B}_{1+}, \cdots, \mathcal{B}_{K+}\) for \(x \ge c\).</li>
+<li>Bins: \(\mathcal{B}_{1-}, \cdots, \mathcal{B}_{K-}\) for \(x &lt; 0\) and \(\mathcal{B}_{1+}, \cdots, \mathcal{B}_{K+}\) for \(x \ge 0\).</li>
 <li>Average in each bin: \[
-\overline{Y}_{k-}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k-}\}} \sum_{i: X_i \in \mathcal{B}_{k-}} Y_i^{obs}, \overline{Y}_{k+}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k+}\}} \sum_{i: X_i \in \mathcal{B}_{k+}} Y_i^{obs}.
+\overline{Y}_{k-} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k-}\}} \sum_{i: X_i \in \mathcal{B}_{k-}} Y_i, \overline{Y}_{k+} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k+}\}} \sum_{i: X_i \in \mathcal{B}_{k+}} Y_i.
 \]</li>
 </ul>
 
@@ -4794,7 +4823,7 @@ t
 </article></slide><slide class=""><hgroup><h2>Estimator of the regression function</h2></hgroup><article  id="estimator-of-the-regression-function">
 
 <ul>
-<li>We need to decide how to estimate \(\mathbb{E}[Y_i^{obs}| X_i = x]\) for \(X_i \ge c\) and \(X_i &lt; c\).</li>
+<li>We need to decide how to estimate \(\mathbb{E}[Y_i| X_i = x]\) for \(X_i \ge 0\) and \(X_i &lt; 0\).</li>
 <li>Modern RD empirical work often employs <em>local polynomial</em> methods, which focus on approximating the regression functions only near the cutoff.</li>
 <li>It is is robust and less sensitive to boundary and overfitting problem.</li>
 <li>In contrast, a <em>global polynomial</em> approximation should be avoided, because it has a poor approximation at boundary points.</li>
@@ -4804,10 +4833,10 @@ t
 
 <ul>
 <li>Choose a polynomial order \(p\), a kernel function \(K(\cdot)\), and a bandwidth \(h\).</li>
-<li>For observations above the cutoff, fit a weighted least squares regressions of the outcome \(Y_i\) on a constant and \((X_i - c)\), \((X_i - c)^2, \cdots, (X_i - c)^p\), with weight \(K((X_i - c)/h)\) for each observation.</li>
-<li>The estimated intercept from the local weighted regression, \(\hat{\mu}_+\), is the point estimator to \(\mu_+ \equiv \mathbb{E}[Y_i^\ast(1)| X_i = c]\).</li>
-<li>For observations below the cutoff, fit a weighted least squares regressions of the outcome \(Y_i\) on a constant and \((X_i - c)\), \((X_i - c)^2, \cdots, (X_i - c)^p\), with weight \(K((X_i - c)/h)\) for each observation.</li>
-<li>The estimated intercept from the local weighted regression, \(\hat{\mu}_-\), is the point estimator to \(\mu_- \equiv \mathbb{E}[Y_i^\ast(0)| X_i = c]\).</li>
+<li>For observations above the cutoff, fit a weighted least squares regressions of the outcome \(Y_i\) on a constant and \((X_i - 0)\), \((X_i - 0)^2, \cdots, (X_i - 0)^p\), with weight \(K((X_i - 0)/h)\) for each observation.</li>
+<li>The estimated intercept from the local weighted regression, \(\hat{\mu}_+\), is the point estimator to \(\mu_+ \equiv \mathbb{E}[Y_i^\ast(1)| X_i = 0]\).</li>
+<li>For observations below the cutoff, fit a weighted least squares regressions of the outcome \(Y_i\) on a constant and \((X_i - 0)\), \((X_i - 0)^2, \cdots, (X_i - 0)^p\), with weight \(K((X_i - 0)/h)\) for each observation.</li>
+<li>The estimated intercept from the local weighted regression, \(\hat{\mu}_-\), is the point estimator to \(\mu_- \equiv \mathbb{E}[Y_i^\ast(0)| X_i = 0]\).</li>
 <li>Calculate the sharp RD estimator \(\hat{\tau}_{srd} \equiv \hat{\mu}_+ - \hat{\mu}_-\).</li>
 </ul>
 
@@ -4877,7 +4906,7 @@ Bias^2(\hat{\tau}_{srd}) = h^{2(p + 1)}\mathcal{B}^2, Variance(\hat{\tau}_{srd})
 \mathcal{B} = \mathcal{B}_+ - \mathcal{B}_-, \mathcal{B}_+ \approx \mu_+^{(p + 1)} B_+, \mathcal{B}_+ \approx \mu_-^{(p + 1)} B_-.
 \]</li>
 <li>They depend on the \(p + 1\)th derivative of the regression function: \[
-\mu_+^{(p + 1)} \equiv \lim_{x \downarrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(0) | X_i = x].
+\mu_+^{(p + 1)} \equiv \lim_{x \downarrow 0} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow 0} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(0) | X_i = x].
 \]</li>
 <li>We re-estimate the regression function with \(p + 1\)-order local polynomials and estimate \(\mu_+^{(p + 1)}\) and \(\mu_-^{(p + 1)}\).</li>
 </ul>
@@ -4887,10 +4916,10 @@ Bias^2(\hat{\tau}_{srd}) = h^{2(p + 1)}\mathcal{B}^2, Variance(\hat{\tau}_{srd})
 <ul>
 <li>The leading variance term comprises the variance in the left and the right of the cutoff: \[
 \mathcal{V} = \mathcal{V}_+ - \mathcal{V}_-, \mathcal{V}_+ \approx \frac{\sigma_-^2}{f} V_-, \mathcal{V}_+ \approx \frac{\sigma_+^2}{f} V_+,
-\] where \(f\) is the density at \(x = c\).</li>
+\] where \(f\) is the density at \(x = 0\).</li>
 <li>If the density is low, i.e., if the observations are few around the cutoff, the variance is larger.</li>
 <li>They depend on the variance of the potential outcome: \[
-\sigma_+^2 \equiv \lim_{x \downarrow c} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow c} \mathbb{V}[Y_i^\ast(0) | X_i = x].
+\sigma_+^2 \equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x].
 \]</li>
 <li>We can estimate them with the data.</li>
 </ul>
@@ -6641,7 +6670,7 @@ cerrd
 
 <ul>
 <li>Suppose that for each unit \(i\) \(d\)-dimensional potential covariate vector \(\mathbf{W}_i(0)\) and \(\mathbf{W}_i(1)\).</li>
-<li>We observe \(\mathbf{W}_i^{obs} = Z_i \cdot \mathbf{W}_i(1) + (1 - Z_i) \cdot \mathbf{W}_i(0)\).</li>
+<li>We observe \(\mathbf{W}_i = Z_i \cdot \mathbf{W}_i(1) + (1 - Z_i) \cdot \mathbf{W}_i(0)\).</li>
 <li>We assume the potential covariates are the same at the cutoff: \[
 \mathbf{W}_i(1) = \mathbf{W}_i(0).
 \]</li>
@@ -6654,16 +6683,16 @@ cerrd
 <ul>
 <li>Consider a local linear model with \(c = 0\).</li>
 <li>Without covariate adjustemnt, we estimate: \[
-\hat{\tau}: \hat{Y}_i^{obs} =  \hat{\alpha} + Z_i \cdot \hat{\tau} + X_i \cdot \hat{\beta}_- +  Z_i \cdot X_i \cdot \hat{\beta}_+.
+\hat{\tau}: \hat{Y}_i =  \hat{\alpha} + Z_i \cdot \hat{\tau} + X_i \cdot \hat{\beta}_- +  Z_i \cdot X_i \cdot \hat{\beta}_+.
 \]</li>
 <li>Potentially, we can consider: \[
-\tilde{\tau}: \tilde{Y}_i^{obs} =  \tilde{\alpha} + Z_i \cdot \tilde{\tau} + X_i \cdot \tilde{\beta}_- +  Z_i \cdot X_i \cdot \tilde{\beta}_+ + \mathbf{W}_i^{obs&#39;} \tilde{\gamma}.
+\tilde{\tau}: \tilde{Y}_i =  \tilde{\alpha} + Z_i \cdot \tilde{\tau} + X_i \cdot \tilde{\beta}_- +  Z_i \cdot X_i \cdot \tilde{\beta}_+ + \mathbf{W}_i^{obs&#39;} \tilde{\gamma}.
 \]</li>
 </ul>
 
 <p>\[
 \begin{split}
-\check{\tau}: \check{Y}_i^{obs} &amp;=  \check{\alpha} + Z_i \cdot \check{\tau} + X_i \cdot \check{\beta}_- +  Z_i \cdot X_i \cdot \check{\beta}_+\\
+\check{\tau}: \check{Y}_i &amp;=  \check{\alpha} + Z_i \cdot \check{\tau} + X_i \cdot \check{\beta}_- +  Z_i \cdot X_i \cdot \check{\beta}_+\\
 &amp;+ (1 - Z_i) \cdot \mathbf{W}_i^{obs&#39;} \check{\gamma}_- + Z_i \cdot \mathbf{W}_i^{obs&#39;} \check{\gamma}_+.
 \end{split}
 \]</p>
@@ -7611,9 +7640,9 @@ summary(result_permtest)</pre>
 ## 
 ## Estimates:
 ##                 T(Sn)  Pr(&gt;|z|)  q    
-## lpop1994        0.03   0.5       10   
-## vshr_islam1994  0.03   0.52      10   
-## Joint.Test      0.05   0.57      10   
+## lpop1994        0.03   0.49      10   
+## vshr_islam1994  0.03   0.54      10   
+## Joint.Test      0.05   0.59      10   
 ## ---
 ## Signif. codes:   0.01 &#39;***&#39; 0.05 &#39;**&#39; 0.1 &#39;*&#39;</pre>
 

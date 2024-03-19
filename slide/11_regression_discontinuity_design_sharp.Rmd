@@ -78,8 +78,8 @@ $(document).ready(function() {
 
 - There are $n$ units, indexed by $i = 1, \cdots, n$.
 - Each unit has a score $X_i$.
-- $c$ is a known cutoff.
-- The treatment $Z_i$ follows $Z_i = 1\{X_i \ge c\}$.
+- $c = 0$ is a known cutoff.
+- The treatment $Z_i$ follows $Z_i = 1\{X_i \ge 0\}$.
 - Assume that the compliance is perfect, i.e., the assignment of treatment is equal to the receipt of the treatment.
 
 ## Treatment assignment {.fullslide} <footnote> Figure 1 of Cattaneo et al. (2020) </footnote>
@@ -91,14 +91,14 @@ knitr::include_graphics("../figuretable/9_fig_1.png")
 ## Potential and observed outcomes
 
 - Each unit has potential outcomes $Y_i^\ast(1)$ and $Y_i^\ast(0)$.
-- The observed outcome is $Y_i^{obs} = Z_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
+- The observed outcome is $Y_i = Z_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
 - Assume that $\{Y_i^\ast(0), Y_i^\ast(1), X_i\}_{i = 1}^n$ is a random sample from a super population.
 
 ## Estimand
 
 - We are interested in the _shartp RD treatment effect_:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote>
 $$
-\tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = c].
+\tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = 0].
 $$
 
 ```{r, echo = FALSE, out.width = "40%"}
@@ -108,21 +108,49 @@ knitr::include_graphics("../figuretable/9_fig_2.png")
 
 ## Continuity at the cuttoff
 
-- Assume that the regression functions $\mathbb{E}[Y_i^\ast(1) | X_i = x]$ and $\mathbb{E}[Y_i^\ast(0)| X_i = x]$ are continuous at $x = c$.
+- Assume that the regression functions $\mathbb{E}[Y_i^\ast(1) | X_i = x]$ and $\mathbb{E}[Y_i^\ast(0)| X_i = x]$ are continuous at $x = 0$.
 - Then, we have:
 $$
-\mathbb{E}[Y_i^\ast(1) | X_i = c] = \lim_{x \downarrow c} \mathbb{E}[Y_i^\ast(1) | X_i = x] = \lim_{x \downarrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(1) | X_i = 0] = \lim_{x \downarrow 0} \mathbb{E}[Y_i^\ast(1) | X_i = x] = \lim_{x \downarrow 0} \mathbb{E}[Y_i | X_i = x],
 $$
 $$
-\mathbb{E}[Y_i^\ast(0) | X_i = c] = \lim_{x \uparrow c} \mathbb{E}[Y_i^\ast(0) | X_i = x] = \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs} | X_i = x],
+\mathbb{E}[Y_i^\ast(0) | X_i = 0] = \lim_{x \uparrow 0} \mathbb{E}[Y_i^\ast(0) | X_i = x] = \lim_{x \uparrow 0} \mathbb{E}[Y_i | X_i = x],
 $$
 and identify from data.
+
+## Local randomization
+
+- Let $U$ be some unobserved type regarding the potential outcomes.
+- __Definition__: _Local randomization_: $F(x|u)$, the conditional distribution of score on type is such that $0 < F(0|u) < 1$ and is continuously differentiable in $u$ at $u = 0$.
+- This implies
+$$
+f_{X|U}(0_+|u) = f_{X|U}(0_-|u).
+$$
+- The distribution of the score can depend on unobserved type $U$
+- However, the probability that the score is just above 0 and below 0 are the same for any individual.
+
+## Implications
+
+1. The score density is continuous at $X = 0$:
+$$
+f_X(0_+) = f_X(0_-)
+$$
+because $f_{X}(x) = \int f_{X|U}(x|u) g(u) du$. 
+2. The type distribution is continuous at $X = 0$:
+$$
+F_{U|X}(u|0_+) = F_{U|X}(u|X = 0_-)
+$$
+because 
+$$
+F_{U|X}(u|x) = \int_{s \le u} g_{U|X}(s|x) ds, g_{U|X}(u|x) = \frac{f_X(x)}{f_{X|U}(x|u) g_U(u)}.
+$$
+- The second condition implies the continuity of the conditional expectation at $X = 0$.
 
 # RD Plot
 
 ## Islamic political representation and women's education
 
-- Meyersson *2014): Does the Islamic parties' control of local governments have effects on the educational attainment of young women?
+- Meyersson (2014): Does the Islamic parties' control of local governments have effects on the educational attainment of young women?
 - $i$: municipality.
 - $X_i$: Vote margin obtained by the Islamic party in the 1994 Turkish mayoral elactions, measured as the vote percentage obtained by the Islamic party minus the vote percentage obtained by its strongest secular party opponent, `iwm94`
 - $Z_i$: Electoral victory of the Islamic party in 1994, equal to 1 if the Islamic party won the mayoral election and 0 otherwise, `i94`.
@@ -165,10 +193,10 @@ df %>% ggplot(aes(x = x, y = y)) + geom_point() + geom_vline(xintercept = 0) + t
 - Calculate the mean of the outcome for the observations falling within each bin.
 - Plot the average outcome in each bin against the mid piont of the bin.
 - Then, we can remove the noise and focus on the regression function.
-- Bins: $\mathcal{B}_{1-}, \cdots, \mathcal{B}_{K-}$ for $x < c$ and $\mathcal{B}_{1+}, \cdots, \mathcal{B}_{K+}$ for $x \ge c$.
+- Bins: $\mathcal{B}_{1-}, \cdots, \mathcal{B}_{K-}$ for $x < 0$ and $\mathcal{B}_{1+}, \cdots, \mathcal{B}_{K+}$ for $x \ge 0$.
 - Average in each bin:
 $$
-\overline{Y}_{k-}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k-}\}} \sum_{i: X_i \in \mathcal{B}_{k-}} Y_i^{obs}, \overline{Y}_{k+}^{obs} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k+}\}} \sum_{i: X_i \in \mathcal{B}_{k+}} Y_i^{obs}.
+\overline{Y}_{k-} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k-}\}} \sum_{i: X_i \in \mathcal{B}_{k-}} Y_i, \overline{Y}_{k+} \equiv \frac{1}{\#\{X_i \in \mathcal{B}_{k+}\}} \sum_{i: X_i \in \mathcal{B}_{k+}} Y_i.
 $$
 
 ## Options for binned scatterplot
@@ -228,7 +256,7 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25)
 
 ## Estimator of the regression function
 
-- We need to decide how to estimate $\mathbb{E}[Y_i^{obs}| X_i = x]$ for $X_i \ge c$ and $X_i < c$.
+- We need to decide how to estimate $\mathbb{E}[Y_i| X_i = x]$ for $X_i \ge 0$ and $X_i < 0$.
 - Modern RD empirical work often employs _local polynomial_ methods, which focus on approximating the regression functions only near the cutoff.
 - It is is robust and less sensitive to boundary and overfitting problem.
 - In contrast, a _global polynomial_ approximation should be avoided, because it has a poor approximation at boundary points.
@@ -236,10 +264,10 @@ rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", y.lim = c(0, 25)
 ## Local polynomial point estimator
 
 - Choose a polynomial order $p$, a kernel function $K(\cdot)$, and a bandwidth $h$.
-- For observations above the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2, \cdots, (X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
-- The estimated intercept from the local weighted regression, $\hat{\mu}_+$, is the point estimator to $\mu_+ \equiv \mathbb{E}[Y_i^\ast(1)| X_i = c]$.
-- For observations below the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - c)$, $(X_i - c)^2, \cdots, (X_i - c)^p$, with weight $K((X_i - c)/h)$ for each observation.
-- The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i^\ast(0)| X_i = c]$.
+- For observations above the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - 0)$, $(X_i - 0)^2, \cdots, (X_i - 0)^p$, with weight $K((X_i - 0)/h)$ for each observation.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_+$, is the point estimator to $\mu_+ \equiv \mathbb{E}[Y_i^\ast(1)| X_i = 0]$.
+- For observations below the cutoff, fit a weighted least squares regressions of the outcome $Y_i$ on a constant and $(X_i - 0)$, $(X_i - 0)^2, \cdots, (X_i - 0)^p$, with weight $K((X_i - 0)/h)$ for each observation.
+- The estimated intercept from the local weighted regression, $\hat{\mu}_-$, is the point estimator to $\mu_- \equiv \mathbb{E}[Y_i^\ast(0)| X_i = 0]$.
 - Calculate the sharp RD estimator $\hat{\tau}_{srd} \equiv \hat{\mu}_+ - \hat{\mu}_-$.
 
 ## Local polynomical point estimator <footnote> Figure 12 of Cattaneo et al. (2020) </footnote>
@@ -310,7 +338,7 @@ $$
 $$
 - They depend on the $p + 1$th derivative of the regression function:
 $$
-\mu_+^{(p + 1)} \equiv \lim_{x \downarrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow c} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(0) | X_i = x].
+\mu_+^{(p + 1)} \equiv \lim_{x \downarrow 0} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(1) | X_i = x], \mu_-^{(p + 1)} \equiv \lim_{x \uparrow 0} \frac{d^{p + 1}}{d x^{p + 1}} \mathbb{E}[Y_i^\ast(0) | X_i = x].
 $$
 - We re-estimate the regression function with $p + 1$-order local polynomials and estimate $\mu_+^{(p + 1)}$ and $\mu_-^{(p + 1)}$.
 
@@ -320,11 +348,11 @@ $$
 $$
 \mathcal{V} = \mathcal{V}_+ - \mathcal{V}_-, \mathcal{V}_+ \approx \frac{\sigma_-^2}{f} V_-, \mathcal{V}_+ \approx \frac{\sigma_+^2}{f} V_+,
 $$
-where $f$ is the density at $x = c$.
+where $f$ is the density at $x = 0$.
 - If the density is low, i.e., if the observations are few around the cutoff, the variance is larger.
 - They depend on the variance of the potential outcome:
 $$
-\sigma_+^2 \equiv \lim_{x \downarrow c} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow c} \mathbb{V}[Y_i^\ast(0) | X_i = x].
+\sigma_+^2 \equiv \lim_{x \downarrow 0} \mathbb{V}[Y_i^\ast(1) | X_i = x], \sigma_-^2 \equiv \lim_{x \uparrow 0} \mathbb{V}[Y_i^\ast(0) | X_i = x].
 $$
 - We can estimate them with the data.
 
@@ -513,7 +541,7 @@ result %>% modelsummary::modelsummary()
 ## Adding covariates
 
 - Suppose that for each unit $i$ $d$-dimensional potential covariate vector $\mathbf{W}_i(0)$ and $\mathbf{W}_i(1)$.
-- We observe $\mathbf{W}_i^{obs} = Z_i \cdot \mathbf{W}_i(1) + (1 - Z_i) \cdot \mathbf{W}_i(0)$.
+- We observe $\mathbf{W}_i = Z_i \cdot \mathbf{W}_i(1) + (1 - Z_i) \cdot \mathbf{W}_i(0)$.
 - We assume the potential covariates are the same at the cutoff:
 $$
 \mathbf{W}_i(1) = \mathbf{W}_i(0).
@@ -526,16 +554,16 @@ $$
 - Consider a local linear model with $c = 0$.
 - Without covariate adjustemnt, we estimate:
 $$
-\hat{\tau}: \hat{Y}_i^{obs} =  \hat{\alpha} + Z_i \cdot \hat{\tau} + X_i \cdot \hat{\beta}_- +  Z_i \cdot X_i \cdot \hat{\beta}_+.
+\hat{\tau}: \hat{Y}_i =  \hat{\alpha} + Z_i \cdot \hat{\tau} + X_i \cdot \hat{\beta}_- +  Z_i \cdot X_i \cdot \hat{\beta}_+.
 $$
 - Potentially, we can consider:
 $$
-\tilde{\tau}: \tilde{Y}_i^{obs} =  \tilde{\alpha} + Z_i \cdot \tilde{\tau} + X_i \cdot \tilde{\beta}_- +  Z_i \cdot X_i \cdot \tilde{\beta}_+ + \mathbf{W}_i^{obs'} \tilde{\gamma}.
+\tilde{\tau}: \tilde{Y}_i =  \tilde{\alpha} + Z_i \cdot \tilde{\tau} + X_i \cdot \tilde{\beta}_- +  Z_i \cdot X_i \cdot \tilde{\beta}_+ + \mathbf{W}_i^{obs'} \tilde{\gamma}.
 $$
 
 $$
 \begin{split}
-\check{\tau}: \check{Y}_i^{obs} &=  \check{\alpha} + Z_i \cdot \check{\tau} + X_i \cdot \check{\beta}_- +  Z_i \cdot X_i \cdot \check{\beta}_+\\
+\check{\tau}: \check{Y}_i &=  \check{\alpha} + Z_i \cdot \check{\tau} + X_i \cdot \check{\beta}_- +  Z_i \cdot X_i \cdot \check{\beta}_+\\
 &+ (1 - Z_i) \cdot \mathbf{W}_i^{obs'} \check{\gamma}_- + Z_i \cdot \mathbf{W}_i^{obs'} \check{\gamma}_+.
 \end{split}
 $$
