@@ -51,74 +51,82 @@ library(RDHonest)
 `rdrobust`と同じように、RDの数値計算評価にたびたび用いられる実証研究の関数形状を近似したものからシミュレーションデータを生成する。ここでは、Ludwig and Miller (2006)の関数形状を処置側と統制側で逆にしたものを用いる。
 
 ## 連続スコアデータの生成
+
 ```{r}
 set.seed(1)
 N <- 1000
 dgp_cont <- 
-  AppliedEconometrics::generate_dgp_LM_discrete(
+  generate_dgp_LM_discrete(
     N = N,
     rounding = function(s) {s}
   )
-dgp_all <- list(
-  dgp_cont = dgp_cont
-)
+dgp_all <- 
+  list(
+    dgp_cont = dgp_cont
+  )
 ```
 
 続いて、0.01刻みの離散点にスコアが実現している場合を考える。すなわち、スコアは離散点のみで実現し、離散点での条件付き期待値に正規分布ノイズを加えたものが従属変数として観測される。同様に、0.05刻み、0.1刻み、0.02刻みのデータを生成する。
 
 ## 離散データの生成
-### 設定の準備
-```{r}
-list_specitications <- list(
-  "Continuous score variable",
-  "Discrete score variable at 0.01 grids",
-  "Discrete score variable at 0.02 grids",
-  "Discrete score variable at 0.05 grids",
-  "Discrete score variable at 0.1 grids"
-)
 
-list_rounding_fine <- list(
-  dgp_001 = function(s) {
-        round(
-          s,
-          2
-        )
-      },
-  dgp_002 = function(s) {
-        round(
-          s / 2,
-          2
-        ) * 2
-  }
-)
-list_rounding_rough <- list(
-  dgp_005 = function(s) {
-        round(
-          s * 2,
-          1
-        ) / 2
-      },
-  dgp_01 = function(s) {
-        round(
-          s,
-          1
-        )
-      }
-)
+### 設定の準備
+
+```{r}
+list_specitications <- 
+  list(
+    "Continuous score variable",
+    "Discrete score variable at 0.01 grids",
+    "Discrete score variable at 0.02 grids",
+    "Discrete score variable at 0.05 grids",
+    "Discrete score variable at 0.1 grids"
+  )
+
+list_rounding_fine <- 
+  list(
+    dgp_001 = function(s) {
+          round(
+            s,
+            2
+          )
+        },
+    dgp_002 = function(s) {
+          round(
+            s / 2,
+            2
+          ) * 2
+    }
+  )
+list_rounding_rough <- 
+  list(
+    dgp_005 = function(s) {
+          round(
+            s * 2,
+            1
+          ) / 2
+        },
+    dgp_01 = function(s) {
+          round(
+            s,
+            1
+          )
+        }
+  )
 ```
 
 ### 生成
+
 ```{r}
 dgp_discrete_fine <- purrr::map(
   .x = list_rounding_fine,
   .f = function (rounding) {
-    AppliedEconometrics::call_generate_dgp_LM_discrete(rounding)
+    call_generate_dgp_LM_discrete(rounding)
   }
 )
 dgp_discrete_rough<- purrr::map(
   .x = list_rounding_rough,
   .f = function (rounding) {
-    AppliedEconometrics::call_generate_dgp_LM_discrete(rounding)
+    call_generate_dgp_LM_discrete(rounding)
   }
 )
 dgp_fine <- append(dgp_all,dgp_discrete_fine)
@@ -130,15 +138,18 @@ dgp_all <- append(dgp_fine,dgp_discrete_rough)
 生成したデータをそれぞれプロットしてみる。プロットを見ればわかるように、統制側で傾きが急な関数形状であることがわかる。なお、本来の関数形状で急な傾きとなっているのは処置側であるが、離散RDにおいては統制側の推定がより大きな問題であり、このように左右逆の関数形状とした。
 
 ```{r}
-list_plots <- purrr::map(
-  .x = dgp_all,
-  .f = AppliedEconometrics::call_plot_data
-)
+list_plots <- 
+  purrr::map(
+    .x = dgp_all,
+    .f = call_plot_data
+  )
 
 counter <- 0
 for (plot in list_plots) {
   counter <- counter + 1
-  plot_to_display <- plot + ggtitle(list_specitications[counter])
+  plot_to_display <- 
+    plot + 
+    ggtitle(list_specitications[counter])
   print(plot_to_display)
 }
 ```
@@ -167,7 +178,7 @@ wgt__ <- NULL
 ```{r}
 list_results_OLS <- purrr::map(
   .x = dgp_all,
-  .f = AppliedEconometrics::return_OLS
+  .f = return_OLS
 )
 
 list_specitications <- list(
@@ -181,7 +192,7 @@ list_specitications <- list(
 counter <- 0
 for (result in list_results_OLS) {
   counter <- counter + 1
-  table <- AppliedEconometrics::append_OLS_table(
+  table <- append_OLS_table(
     table = table,
     case = paste0(
             "四次OLS 不均一分散頑健分散: ",
@@ -195,13 +206,13 @@ for (result in list_results_OLS) {
 ```{r}
 list_results_OLS_cluster <- purrr::map(
   .x = dgp_all,
-  .f = AppliedEconometrics::return_OLS_cluster
+  .f = return_OLS_cluster
 )
 
 counter <- 0
 for (result_cluster in list_results_OLS_cluster) {
   counter <- counter + 1
-  table <- AppliedEconometrics::append_OLS_cluster_table(
+  table <- append_OLS_cluster_table(
     table = table,
     case = paste0(
             "四次OLS クラスター頑健分散: ",
@@ -227,21 +238,21 @@ table %>%
 ```{r}
 set.seed(1)
 dgp_01_alt <- 
-  AppliedEconometrics::generate_dgp_LM_discrete_alternate(
+  generate_dgp_LM_discrete_alternate(
     N = N,
     rounding = function(s) {round(s,1)}
   )
 
 table_alt <- data.frame()
-result <- AppliedEconometrics::return_OLS(data = dgp_01_alt)
-table_alt <- AppliedEconometrics::append_OLS_table(
+result <- return_OLS(data = dgp_01_alt)
+table_alt <- append_OLS_table(
     table = table_alt,
     case = "四次OLS 不均一分散頑健分散: 離散(0.1刻み)",
     result = result
   )
 
-result_cluster <- AppliedEconometrics::return_OLS_cluster(data = dgp_01_alt)
-table_alt <- AppliedEconometrics::append_OLS_cluster_table(
+result_cluster <- return_OLS_cluster(data = dgp_01_alt)
+table_alt <- append_OLS_cluster_table(
     table = table_alt,
     case = "四次OLS クラスター頑健分散: 離散(0.1刻み)",
     result = result_cluster
@@ -260,14 +271,14 @@ table_compare <- data.frame()
 
 list_results_rdrobust <- purrr::map(
   .x = dgp_fine,
-  .f = AppliedEconometrics::call_rdrobust
+  .f = call_rdrobust
 )
 
 counter <- 0
 for (result in list_results_rdrobust) {
   counter <- counter + 1
 
-  table <- AppliedEconometrics::append_rdrobust_table(
+  table <- append_rdrobust_table(
     table = table,
     case = paste0(
           "rdrobust: ",
@@ -276,7 +287,7 @@ for (result in list_results_rdrobust) {
     result = result
   )
   
-  table_compare <- AppliedEconometrics::append_rdrobust_table(
+  table_compare <- append_rdrobust_table(
     table = table_compare,
     case = paste0(
           "rdrobust: ",
@@ -288,14 +299,14 @@ for (result in list_results_rdrobust) {
 
 list_results_rdrobust_masspoints_off <- purrr::map(
   .x = dgp_discrete_fine,
-  .f = AppliedEconometrics::call_rdrobust_mass_off
+  .f = call_rdrobust_mass_off
 )
 
 counter <- 0
 for (result in list_results_rdrobust_masspoints_off) {
   counter <- counter + 1
 
-  table <- AppliedEconometrics::append_rdrobust_table(
+  table <- append_rdrobust_table(
     table = table,
     case = paste0(
           "rdrobust: ",
@@ -340,7 +351,7 @@ list_M_value <- c(
 
 list_results_rdhonest <- purrr::map(
   .x = list_M_value,
-  .f = AppliedEconometrics::call_rdhonest
+  .f = call_rdhonest
 )
 
 table <- data.frame()
@@ -348,7 +359,7 @@ counter <- 0
 for (result in list_results_rdhonest) {
   counter <- counter + 1
 
-  table <- AppliedEconometrics::append_rdhonest_table(
+  table <- append_rdhonest_table(
     table = table,
     case = paste0(
           "RDHonest: (0.05刻み) 一様カーネル CI最小化 M=",
@@ -370,7 +381,7 @@ result <- RDHonest::RDHonest(y ~ s,
                    kern = "uniform",
                    opt.criterion = "FLCI",
                    sclass = "H")
-table <- AppliedEconometrics::append_rdhonest_table(
+table <- append_rdhonest_table(
     table = table,
     case = "RDHonest: (0.05刻み) 一様カーネル CI最小化 M=rule-of-thumb",
     result = result
@@ -388,7 +399,7 @@ result <- RDHonest::RDHonest(y ~ s,
                    opt.criterion = "FLCI",
                    sclass = "H")
 
-table <- AppliedEconometrics::append_rdhonest_table(
+table <- append_rdhonest_table(
     table = table,
     case = "RDHonest: (0.05刻み) 三角カーネル CI最小化 M=rule-of-thumb",
     result = result
@@ -402,14 +413,14 @@ table
 ```{r}
 list_results_rdhonest_data <- purrr::map(
   .x = dgp_all,
-  .f = AppliedEconometrics::call_rdhonest_data
+  .f = call_rdhonest_data
 )
 
 counter <- 0
 for (result in list_results_rdhonest_data) {
   counter <- counter + 1
 
-  table_compare <- AppliedEconometrics::append_rdhonest_table(
+  table_compare <- append_rdhonest_table(
     table = table_compare,
     case = paste0(
           "RDHonest: ",

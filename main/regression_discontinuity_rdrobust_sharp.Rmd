@@ -22,6 +22,7 @@ date: '最終更新: `r Sys.Date()`'
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
 library(foreach)
 library(magrittr)
 library(ggplot2)
@@ -80,7 +81,7 @@ plot <-
 plot
 ```
 
-観測される結果変数は、specify_mu_lee.R関数に指定したような、スコアの５次関数に正規分布のノイズが追加されたものとする。これは、Lee (2008)の得票シェアを従属変数としたFigure 4 (a)に対応するデータを、得票率差が0.99以下かつ-0.99以上の標本に限った上で、５次関数によってフィットさせたものである。
+観測される結果変数は、`specify_mu_lee`関数に指定したような、スコアの５次関数に正規分布のノイズが追加されたものとする。これは、Lee (2008)の得票シェアを従属変数としたFigure 4 (a)に対応するデータを、得票率差が0.99以下かつ-0.99以上の標本に限った上で、５次関数によってフィットさせたものである。
 
 ```{r}
 plot <- 
@@ -97,7 +98,7 @@ plot <-
     )
   ) + 
   stat_function(
-    fun = AppliedEconometrics::specify_mu_lee,
+    fun = specify_mu_lee,
     geom = "point"
   ) + 
   labs(
@@ -112,7 +113,7 @@ Leeデータを生成し、`dgp_lee`とする。
 
 ```{r}
 dgp_lee <- 
-  AppliedEconometrics::generate_dgp_lee(
+  generate_dgp_lee(
     N = N
   )
 ```
@@ -138,10 +139,10 @@ lim_mean_y <-
       TRUE
     ),
     mean_y = c(
-      AppliedEconometrics::specify_mu_lee(
+      specify_mu_lee(
         s = -1.e-30
       ),
-      AppliedEconometrics::specify_mu_lee(
+      specify_mu_lee(
         s = 0
       )
     )

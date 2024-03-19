@@ -22,6 +22,7 @@ date: '最終更新: `r Sys.Date()`'
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
 library(foreach)
 library(magrittr)
 library(ggplot2)
@@ -97,7 +98,7 @@ plot <-
     )
   ) + 
   stat_function(
-    fun = AppliedEconometrics::specify_mu_lee,
+    fun = specify_mu_lee,
     geom = "point"
   ) + 
   labs(
@@ -112,7 +113,7 @@ Leeデータを生成し、`dgp_lee`とする。
 
 ```{r}
 dgp_lee <- 
-  AppliedEconometrics::generate_dgp_lee(
+  generate_dgp_lee(
     N = N
   )
 ```
@@ -138,10 +139,10 @@ lim_mean_y <-
       TRUE
     ),
     mean_y = c(
-      AppliedEconometrics::specify_mu_lee(
+      specify_mu_lee(
         s = -1.e-30
       ),
-      AppliedEconometrics::specify_mu_lee(
+      specify_mu_lee(
         s = 0
       )
     )

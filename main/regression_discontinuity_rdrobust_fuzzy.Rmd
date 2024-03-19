@@ -22,6 +22,7 @@ date: '最終更新: `r Sys.Date()`'
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
 library(foreach)
 library(magrittr)
 library(ggplot2)
@@ -66,7 +67,7 @@ Leeデータを生成し、`dgp_lee`とする。
 
 ```{r}
 dgp_lee <- 
-  AppliedEconometrics::generate_dgp_lee_fuzzy(
+  generate_dgp_lee_fuzzy(
     N = N
   )
 ```
