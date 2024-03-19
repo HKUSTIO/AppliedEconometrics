@@ -144,7 +144,7 @@ call_generate_dgp_LM_discrete <- function(rounding) {
 #' @export
 call_plot_data <- function(data) {
   f2 <-
-    RDHonest::plot_RDscatter(
+    RDHonest::RDScatter(
       y ~ s,
       data = data,
       cutoff = 0,
