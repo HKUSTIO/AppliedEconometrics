@@ -164,3 +164,13 @@ specify_mu_ludwig_miller_modified <-
     return(vec_mu)
 }
 
+compute_y <-
+  function(b, v, u) {
+    y <- 2 * b + 1 * v + u
+    return(y)
+  }
+compute_b <-
+  function(v) {
+    b <- 2 * v - 1 * v * (v > 0)
+    return(b)
+  }
