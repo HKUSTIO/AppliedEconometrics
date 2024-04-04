@@ -4,6 +4,7 @@ subtitle: "Advanced topics"
 author: "Kohei Kawaguchi, Hong Kong University of Science and Technology"
 output: 
   ioslides_presentation:
+    css: styles.css
     widescreen: true
 ---
 
@@ -15,33 +16,6 @@ library(foreach)
 library(ggplot2)
 library(kableExtra)
 ```
-
-
-<style type="text/css">
-div.footnotes {
-  position: absolute;
-  bottom: 0;
-  margin-bottom: 10px;
-  width: 80%;
-  font-size: 10px;
-}
-body, td {
-   font-size: 14px;
-}
-code.r{
-  font-size: 11px;
-}
-pre {
-  font-size: 11px
-}
-blockquote {
-  background: #f9f9f9;
-  border-left: 5px solid #ccc;
-  margin: 1.5em 10px;
-  padding: 0.5em 1.5em;
-}
-</style>
-
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
 <script>
@@ -94,60 +68,59 @@ glance.rdrobust <- function(object, ...){
 
 - The treatment assignment is still determined by:
 $$
-T_i = 1\{X_i \ge c\}
+Z_i = 1\{X_i \ge 0\}
 $$
 - However, the receipt of treatment may be different from the assignment of the treatment, because of one-sided or two-sided non-compliance.
-- The potential receipt of treatment is $D_i(T_i)$ and the observed receipt of the treatment is:
+- The potential receipt of treatment is $D_i^\ast(Z_i)$ and the observed receipt of the treatment is:
 $$
-D_i^{obs} = T_i \cdot D_i(1) + (1 - T_i) \cdot D_i(0).
+D_i = Z_i \cdot D_i^\ast(1) + (1 - Z_i) \cdot D_i^\ast(0).
 $$
 
 ## Fuzzy RDD with one-sided non-compliance <footnote> Figure 4.1 of Cattaneo et al. (2021) </footnote>
 
-
-```{r, echo = FALSE}
+```{r, out.width = "50%", echo = FALSE}
 knitr::include_graphics("../figuretable/10_fig_1.png")
 ```
 
 ## Potential outcome
 
 - Each unit has potential outcome $Y_i^\ast(D_i)$.
-- The observed outcome is $Y_i^{obs} = D_i^{obs} \cdot Y_i^\ast(1) + (1 - D_i^{obs}) \cdot Y_i^\ast(0)$.
-- This already assumes the exclusion restriction of $T_i$.
-- Assume that $\{Y_i^\ast(1), Y_i^\ast(0), D_i(1), D_i(0), X_i\}_{i = 1}^n$ is a random sample from a super population.
+- The observed outcome is $Y_i = D_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
+- This already assumes the exclusion restriction of $Z_i$.
+- Assume that $\{Y_i^\ast(1), Y_i^\ast(0), D_i^\ast(1), D_i^\ast(0), X_i\}_{i = 1}^n$ is a random sample from a super population.
 
 ## Assumptions
 
-- __Local monotonicity__: there exists a neighborhood around $x = c$ such that any individual in the population has one of the following compliance status:
-  - Complier: $D_i(1) = 1, D_i(0) = 0$.
-  - Always taker: $D_i(1) = D_i(0) = 1$.
-  - Never taker: $D_i(1) = D_i(0) = 0$.
-- __Continuity__: $\mathbb{E}[Y_i^\ast(1)|X_i = x]$, $\mathbb{E}[Y_i^\ast(0)|X_i = x]$, $\mathbb{E}[D_i(1)|X_i = x]$, and $\mathbb{E}[D_i(0)|X_i = x]$ are continuous at $x = c$.
-- __First-stage__: $\mathbb{E}[D_i(1) - D_i(0)|X_i = c] > 0$.
+- __Local monotonicity__: there exists a neighborhood around $x = 0$ such that any individual in the population has one of the following compliance status:
+  - Complier: $D_i^\ast(1) = 1, D_i^\ast(0) = 0$.
+  - Always taker: $D_i^\ast(1) = D_i^\ast(0) = 1$.
+  - Never taker: $D_i^\ast(1) = D_i^\ast(0) = 0$.
+- __Continuity__: $\mathbb{E}[Y_i^\ast(1)|X_i = x]$, $\mathbb{E}[Y_i^\ast(0)|X_i = x]$, $\mathbb{E}[D_i^\ast(1)|X_i = x]$, and $\mathbb{E}[D_i^\ast(0)|X_i = x]$ are continuous at $x = 0$.
+- __First-stage__: $\mathbb{E}[D_i^\ast(1) - D_i^\ast(0)|X_i = 0] > 0$.
 
-## Intention-to-treat effect
+## Intent-to-treat effect
 
-- The sharp RD estimator of the effect of treatment assignment $T_i$ on the outcome $Y_i$ now estimate:
+- The sharp RD estimator of the effect of treatment assignment $Z_i$ on the outcome $Y_i$ now estimate:
 $$
 \begin{split}
-&\lim_{x \downarrow c} \mathbb{E}[Y_i^{obs}|X_i = x] - \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs}|X_i = x]\\
-&= \lim_{x \downarrow c} \mathbb{E}\{D_i(1) \cdot Y_i^\ast(1) + [1 - D_i(1)] \cdot Y_i^\ast(0) |X_i = x\}\\
-&- \lim_{x \uparrow c} \mathbb{E}[D_i(0) \cdot Y_i^\ast(1) + [1 - D_i(0)] \cdot Y_i^\ast(0)|X_i = x]\\
-&= \mathbb{E}\{D_i(1) \cdot Y_i^\ast(1) + [1 - D_i(1)] \cdot Y_i^\ast(0) |X_i = c\}\\
-&- \mathbb{E}[D_i(0) \cdot Y_i^\ast(1) + [1 - D_i(0)] \cdot Y_i^\ast(0)|X_i = c]\\
-&= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = c\}.
+&\lim_{x \downarrow 0} \mathbb{E}[Y_i|X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[Y_i|X_i = x]\\
+&= \lim_{x \downarrow 0} \mathbb{E}\{D_i^\ast(1) \cdot Y_i^\ast(1) + [1 - D_i^\ast(1)] \cdot Y_i^\ast(0) |X_i = x\}\\
+&- \lim_{x \uparrow 0} \mathbb{E}[D_i^\ast(0) \cdot Y_i^\ast(1) + [1 - D_i^\ast(0)] \cdot Y_i^\ast(0)|X_i = x]\\
+&= \mathbb{E}\{D_i^\ast(1) \cdot Y_i^\ast(1) + [1 - D_i^\ast(1)] \cdot Y_i^\ast(0) |X_i = 0\}\\
+&- \mathbb{E}[D_i^\ast(0) \cdot Y_i^\ast(1) + [1 - D_i^\ast(0)] \cdot Y_i^\ast(0)|X_i = 0]\\
+&= \mathbb{E}\{[D_i^\ast(1) - D_i^\ast(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = 0\}.
 \end{split}
 $$
-- We call this _intention-to-treat effect_ and denote by $\tau_{itt}$.
+- We call this _intent-to-treat effect_ and denote by $\tau_{itt}$.
 
 ## First-stage effect
 
 - We can estimate the effect of being assigned to treatment on receiving the treatment:
 $$
 \begin{split}
-&\lim_{x \downarrow c} \mathbb{E}[D_i^{obs} | X_i = x] - \lim_{x \uparrow c} \mathbb{E}[D_i^{obs} | X_i = x]\\
-&= \lim_{x \downarrow c} \mathbb{E}[D_i(1) | X_i = x] - \lim_{x \uparrow c} \mathbb{E}[D_i(0) | X_i = x]\\
-&= \mathbb{E}[D_i(1) | X_i = c] - \mathbb{E}[D_i(0) | X_i = c].
+&\lim_{x \downarrow 0} \mathbb{E}[D_i | X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[D_i | X_i = x]\\
+&= \lim_{x \downarrow 0} \mathbb{E}[D_i^\ast(1) | X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[D_i^\ast(0) | X_i = x]\\
+&= \mathbb{E}[D_i^\ast(1) | X_i = 0] - \mathbb{E}[D_i^\ast(0) | X_i = 0].
 \end{split}
 $$
 - We call this _first-stage effect_ and denote by $\tau_{fs}$.
@@ -158,10 +131,10 @@ $$
 - Under the local monotonicity assumption, we can show:
 $$
 \begin{split}
-&\mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = c\}\\
-&= \mathbb{E}\{[D_i(1) - D_i(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = c, D_i(1) > D_i(0)\}\\
-&\times \mathbb{P}[D_i(1) > D_i(0)| X_i = c]\\
-&= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = c, D_i(1) > D_i(0)] \mathbb{E}[D_i(1) - D_i(0)| X_i = c].
+&\mathbb{E}\{[D_i^\ast(1) - D_i^\ast(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = 0\}\\
+&= \mathbb{E}\{[D_i^\ast(1) - D_i^\ast(0)] \cdot [Y_i^\ast(1) - Y_i^\ast(0)]| X_i = 0, D_i^\ast(1) > D_i^\ast(0)\}\\
+&\times \mathbb{P}[D_i^\ast(1) > D_i^\ast(0)| X_i = 0]\\
+&= \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = 0, D_i^\ast(1) > D_i^\ast(0)] \mathbb{E}[D_i^\ast(1) - D_i^\ast(0)| X_i = 0].
 \end{split}
 $$
 
@@ -171,8 +144,8 @@ $$
 $$
 \begin{split}
 \tau_{frd} 
-&\equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = c, D_i(1) > D_i(0)] \\
-&= \frac{\lim_{x \downarrow c} \mathbb{E}[Y_i^{obs}|X_i = x] - \lim_{x \uparrow c} \mathbb{E}[Y_i^{obs}|X_i = x]}{\lim_{x \downarrow c} \mathbb{E}[D_i^{obs} | X_i = x] - \lim_{x \uparrow c} \mathbb{E}[D_i^{obs} | X_i = x]}\\
+&\equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| X_i = 0, D_i^\ast(1) > D_i^\ast(0)] \\
+&= \frac{\lim_{x \downarrow 0} \mathbb{E}[Y_i|X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[Y_i|X_i = x]}{\lim_{x \downarrow 0} \mathbb{E}[D_i | X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[D_i | X_i = x]}\\
 &= \frac{\tau_{itt}}{\tau_{fs}}.
 \end{split}
 $$
@@ -197,31 +170,77 @@ $$
 
 ## Load data
 
-```{r}
-df_raw <- haven::read_dta("../input/amarante_2016/anonymized_data/peso4_anonymized.dta")
-df_raw %>% dplyr::select(bajo2500, newind, ing_ciud_txu_hh9) %>%
-  modelsummary::datasummary_skim(histogram = FALSE, fmt = 3)
-df <- df_raw %>% dplyr::mutate(y = bajo2500, x = newind, d = (ing_ciud_txu_hh9 > 0)) %>% 
-  dplyr::select(y, x, d) %>% tidyr::drop_na()
+```{r, echo = FALSE}
+df_raw <- 
+  haven::read_dta(
+    "../input/amarante_2016/anonymized_data/peso4_anonymized.dta"
+  )
+df_raw %>% 
+  dplyr::select(
+    bajo2500, 
+    newind, 
+    ing_ciud_txu_hh9
+  ) %>%
+  modelsummary::datasummary_skim(
+    histogram = FALSE, 
+    fmt = 3
+  )
+df <- 
+  df_raw %>% 
+  dplyr::mutate(
+    y = bajo2500, 
+    x = newind, 
+    d = (ing_ciud_txu_hh9 > 0)
+  ) %>% 
+  dplyr::select(y, x, d) %>% 
+  tidyr::drop_na()
 ```
 
 ## Receipt of the treatment
 
-```{r, out.width = "40%", warning = FALSE, message = FALSE}
-rdrobust::rdplot(y = df$d, x = df$x, c = 0, binselect = "qspr", x.label = "Normalized income", y.label = "Receipt of the income transfer")
+```{r, out.width = "40%", echo = FALSE, warning = FALSE, message = FALSE}
+rdrobust::rdplot(
+  y = df$d, 
+  x = df$x, 
+  c = 0, 
+  binselect = "qspr", 
+  x.label = "Normalized income", 
+  y.label = "Receipt of the income transfer"
+)
 ```
 
 ## Indicator of low birth weight
 
-```{r, out.width = "40%", warning = FALSE, message = FALSE}
-rdrobust::rdplot(y = df$y, x = df$x, c = 0, binselect = "qspr", x.label = "Normalized income", y.label = "Low birth weight")
+```{r, out.width = "40%", echo = FALSE, warning = FALSE, message = FALSE}
+rdrobust::rdplot(
+  y = df$y, 
+  x = df$x, 
+  c = 0, 
+  binselect = "qspr", 
+  x.label = "Normalized income", 
+  y.label = "Low birth weight"
+)
 ```
 
 ## The local average treatment effect of cash transfer on the low birthweight
 
-```{r, warning = FALSE, message = FALSE}
-result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, fuzzy = df$d, bwselect = "mserd", kernel = "triangular", all = TRUE, masspoints = "off")
-cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
+```{r, results = "asis", echo = FALSE, warning = FALSE, message = FALSE}
+result <- 
+  rdrobust::rdrobust(
+    y = df$y, 
+    x = df$x, 
+    c = 0, 
+    fuzzy = df$d, 
+    bwselect = "mserd", 
+    kernel = "triangular", 
+    all = TRUE, 
+    masspoints = "off"
+  )
+cbind(
+  result$coef, 
+  result$se
+) %>% kbl() %>% 
+kable_styling()
 ```
 
 
@@ -238,7 +257,7 @@ cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
 ## A kink in the relationship between the base year earnings and the average daily UI benefit<footnote>Figure 2 of Card et al. (2015) </footnote>
 
 
-```{r, echo = FALSE}
+```{r, out.width = "40%", echo = FALSE}
 knitr::include_graphics("../figuretable/10_fig_2.png")
 ```
 
@@ -252,7 +271,7 @@ knitr::include_graphics("../figuretable/10_fig_2.png")
 ## A kink in the relationship between the base year earnings and the unemployment duration<footnote>Figure 3 of Card et al. (2015) </footnote>
 
 
-```{r, echo = FALSE}
+```{r, out.width = "40%", echo = FALSE}
 knitr::include_graphics("../figuretable/10_fig_3.png")
 ```
 
@@ -327,62 +346,6 @@ $$
 - The ideas are the same with the local polynomial estimation, the optimal bandwidth selection, bias correction, and the robust standard errors of the sharp RDD parameter.
 
 
-## Set simulation parameters
-
-```{r}
-set.seed(1)
-N <- 1000
-compute_y <-
-  function(b, v, u) {
-    y <- 2 * b + 1 * v + u
-    return(y)
-  }
-compute_b <-
-  function(v) {
-    b <- 2 * v - 1 * v * (v > 0)
-    return(b)
-  }
-```
-
-## Simulate data
-
-```{r}
-df <-
-  tibble::tibble(
-    u = rnorm(N),
-    v = rnorm(N) + 0.1 * u
-  ) %>%
-  dplyr::mutate(
-    b = compute_b(v),
-    y = compute_y(b, v, u)
-  )
-```
-
-## Kink between v and b
-
-```{r}
-df %>% ggplot(aes(x = v, y = b)) + geom_point() + theme_classic()
-```
-
-## Kink between v and y
-
-```{r}
-df %>% ggplot(aes(x = v, y = y)) + geom_point() + theme_classic()
-```
-
-## Kink between v and y with a binned scatter plot
-
-```{r}
-rdrobust::rdplot(y = df$y, x = df$v, c = 0, binselect = "espr", x.label = "v", y.label = "y")
-```
-
-## `rdrobust::rdrobust` does not accept a sharp RKD with a continuous treatment
-- The following is the inference for $\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v} - \lim_{v \uparrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial v}$.
-- Dividing by $\lim_{v \downarrow 0} b'(v) - \lim_{v \uparrow 0} b'(v) = 1 - 2 = -1$ gives roughly an estimate of 2.
-```{r}
-result <- rdrobust::rdrobust(y = df$y, x = df$v, c = 0, deriv = 1, kernel = "triangular", bwselect = "mserd", all = "true")
-cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
-```
 
 # Geographic RDD
 
@@ -401,7 +364,7 @@ cbind(result$coef, result$se) %>% kbl() %>% kable_styling()
 - $b \in \mathcal{B}$ is a single point on the boundary.
 - $\mathcal{A}_t$ and $\mathcal{A}_c$ are the sets that collect the locations that treatment is assignment and not: $T(s) = 1$ if $s \in \mathcal{A}_t$ and $T(s) = 0$ if $s \in \mathcal{A}_c$.
 - Potential outcomes: $Y_i^\ast(1)$ and $Y_i^\ast(0)$.
-- Observed outcomes: $Y_i^{obs} = T_i \cdot Y_i^\ast(1) + (1 - T_i) \cdot Y_i^\ast(0)$.
+- Observed outcomes: $Y_i = Z_i \cdot Y_i^\ast(1) + (1 - Z_i) \cdot Y_i^\ast(0)$.
 
 
 ## Continuity assumption
@@ -422,7 +385,7 @@ $$
 \begin{split}
 \tau(b) 
 &\equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | S_i = b] \\
-&= \lim_{s \in \mathcal{A}_t \to b} \mathbb{E}[Y_i^{obs} | S_i = s] - \lim_{s \in \mathcal{A}_c \to b} \mathbb{E}[Y_i^{obs} | S_i = s].
+&= \lim_{s \in \mathcal{A}_t \to b} \mathbb{E}[Y_i | S_i = s] - \lim_{s \in \mathcal{A}_c \to b} \mathbb{E}[Y_i | S_i = s].
 \end{split}
 $$
 - By integrating along the boundary points, we can identify the average treatment effect on the boundary.
