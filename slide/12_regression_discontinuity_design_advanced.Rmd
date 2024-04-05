@@ -345,6 +345,33 @@ $$
 
 - The ideas are the same with the local polynomial estimation, the optimal bandwidth selection, bias correction, and the robust standard errors of the sharp RDD parameter.
 
+# Diescrete Score
+
+## Discrete score
+
+- The score variable has been treated as a continuous variable so far.
+- However, the score variable are discrete in many applications.
+- For example, years with the year of a policy change.
+- Lee and Card (2008) recommended to regard a discrete point as a cluster and use a cluster-robust standard error for inference.
+- However, it is no longer recommended because this assumption contradicts with random sampling and does not necessarily improve the coverage rate of the confidence interval.
+
+## Hölder Class
+
+- Consider a class of smooth regression functions.
+- __Definition__: _Second-order Hölder class_.
+$$
+\mathcal{M}(M_H) = \left\{ \mu: \mid |\mu'(x) - \mu'(y)| \leq M_H |x - y|, \forall x, y \in \mathbb{R}_{+}, x, y \in \mathbb{R}_{-} \right\}.
+$$
+
+## Honest confidence interval
+
+- __Definition__: _Honest confidence interval with respect to $\mathcal{M}$_.
+$$
+\lim\inf_{n \to \infty} \inf_{\mu \in \mathcal{M}} \mathbb{P}\left\{ \mu_+(0) - \mu_-(0) \in CI(1 - \alpha) \right\} \geq 1 - \alpha.
+$$
+- The solution to the previous problem is not unique.
+- We construct an honest confidence interval with the minimal interval.
+- `RDHonnest` implements this method.
 
 
 # Geographic RDD

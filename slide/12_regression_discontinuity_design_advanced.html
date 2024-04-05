@@ -4747,6 +4747,38 @@ TT[b(0), 0] = \frac{\lim_{v \downarrow 0} \frac{d \mathbb{E}[Y|V = v]}{\partial 
 <li>The ideas are the same with the local polynomial estimation, the optimal bandwidth selection, bias correction, and the robust standard errors of the sharp RDD parameter.</li>
 </ul>
 
+</article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Diescrete Score</h2></hgroup><article  id="diescrete-score">
+
+</article></slide><slide class=""><hgroup><h2>Discrete score</h2></hgroup><article  id="discrete-score">
+
+<ul>
+<li>The score variable has been treated as a continuous variable so far.</li>
+<li>However, the score variable are discrete in many applications.</li>
+<li>For example, years with the year of a policy change.</li>
+<li>Lee and Card (2008) recommended to regard a discrete point as a cluster and use a cluster-robust standard error for inference.</li>
+<li>However, it is no longer recommended because this assumption contradicts with random sampling and does not necessarily improve the coverage rate of the confidence interval.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Hölder Class</h2></hgroup><article  id="hölder-class">
+
+<ul>
+<li>Consider a class of smooth regression functions.</li>
+<li><strong>Definition</strong>: <em>Second-order Hölder class</em>. \[
+\mathcal{M}(M_H) = \left\{ \mu: \mid |\mu&#39;(x) - \mu&#39;(y)| \leq M_H |x - y|, \forall x, y \in \mathbb{R}_{+}, x, y \in \mathbb{R}_{-} \right\}.
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Honest confidence interval</h2></hgroup><article  id="honest-confidence-interval">
+
+<ul>
+<li><strong>Definition</strong>: <em>Honest confidence interval with respect to \(\mathcal{M}\)</em>. \[
+\lim\inf_{n \to \infty} \inf_{\mu \in \mathcal{M}} \mathbb{P}\left\{ \mu_+(0) - \mu_-(0) \in CI(1 - \alpha) \right\} \geq 1 - \alpha.
+\]</li>
+<li>The solution to the previous problem is not unique.</li>
+<li>We construct an honest confidence interval with the minimal interval.</li>
+<li><code>RDHonnest</code> implements this method.</li>
+</ul>
+
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Geographic RDD</h2></hgroup><article  id="geographic-rdd">
 
 </article></slide><slide class=""><hgroup><h2>RDD with multiple scores</h2></hgroup><article  id="rdd-with-multiple-scores">
