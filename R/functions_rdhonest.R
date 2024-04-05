@@ -18,7 +18,7 @@ generate_dgp_LM_discrete <-
       tibble::tibble(
         s = s,
         y =
-          AppliedEconometrics::specify_mu_LM_flip(
+          CausalInferenceTextbook::specify_mu_LM_flip(
             s = s
           ) +
         rnorm(
@@ -49,7 +49,7 @@ generate_dgp_LM_discrete_alternate <-
     dgp <-
       tibble::tibble(
         y =
-          AppliedEconometrics::specify_mu_LM_flip(
+          CausalInferenceTextbook::specify_mu_LM_flip(
             s = s
           ) +
         rnorm(
@@ -123,7 +123,7 @@ return_OLS_cluster <-
     data$s_4 <- data$s^4
 
     result <-
-      lm.cluster(
+      miceadds::lm.cluster(
         data = data,
         formula = "y ~ 1 + d + s + s_2 + s_3 + s_4",
         cluster = "s",
@@ -135,7 +135,7 @@ return_OLS_cluster <-
 #' @export
 call_generate_dgp_LM_discrete <- function(rounding) {
   set.seed(1)
-  AppliedEconometrics::generate_dgp_LM_discrete(
+  CausalInferenceTextbook::generate_dgp_LM_discrete(
     N = N,
     rounding = rounding
   )
@@ -160,149 +160,176 @@ call_plot_data <- function(data) {
     theme_classic()
 }
 
+
 #' @export
-call_rdrobust <- function(data) {
-  result <- rdrobust::rdrobust(y = data$y,
-                               x = data$s)
+call_rdrobust <-
+  function(
+    data
+  ) {
+  result <-
+    rdrobust::rdrobust(
+      y = data$y,
+      x = data$s
+    )
   return(result)
 }
 
 #' @export
-call_rdrobust_mass_off <- function(data) {
-  result <- rdrobust::rdrobust(y = data$y,
-                               x = data$s,
-                               masspoints = "off")
+call_rdrobust_mass_off <-
+  function(
+    data
+  ) {
+  result <-
+    rdrobust::rdrobust(
+      y = data$y,
+      x = data$s,
+      masspoints = "off"
+    )
   return(result)
 }
 
 #' @export
-call_rdhonest <- function(M) {
-  result <- RDHonest::RDHonest(y ~ s,
-                               data = dgp_all$dgp_005,
-                               kern = "uniform",
-                               opt.criterion = "FLCI",
-                               M = M,
-                               sclass = "H")
+call_rdhonest <-
+  function(
+    M
+  ) {
+  result <-
+    RDHonest::RDHonest(
+      y ~ s,
+      data = dgp_all$dgp_005,
+      kern = "uniform",
+      opt.criterion = "FLCI",
+      M = M,
+      sclass = "H"
+    )
   return(result)
 }
 
 #' @export
-call_rdhonest_data <- function(data) {
-  result <- RDHonest::RDHonest(y ~ s,
-                               data = data,
-                               kern = "uniform",
-                               opt.criterion = "FLCI",
-                               sclass = "H")
+call_rdhonest_data <-
+  function(
+    data
+  ) {
+  result <-
+    RDHonest::RDHonest(
+      y ~ s,
+      data = data,
+      kern = "uniform",
+      opt.criterion = "FLCI",
+      sclass = "H"
+    )
   return(result)
 }
 
 #' @export
-append_rdhonest_table <- function(
+append_rdhonest_table <-
+  function(
     table,
     case,
     result
-) {
+  ) {
   return(
-    rbind(table,
-          data.frame(
-            case = case,
-            ci_lower = result$coefficients$conf.low,
-            ci_upper = result$coefficients$conf.high,
-            point_est = result$coefficients$estimate,
-            se = result$coefficients$std.error,
-            h = result$coefficients$bandwidth,
-            M = result$coefficients$M
-          )
+    rbind(
+      table,
+      data.frame(
+        case = case,
+        ci_lower = result$coefficients$conf.low,
+        ci_upper = result$coefficients$conf.high,
+        point_est = result$coefficients$estimate,
+        se = result$coefficients$std.error,
+        h = result$coefficients$bandwidth,
+        M = result$coefficients$M
+      )
     )
   )
 }
 
 #' @export
-append_rdrobust_table <- function(
+append_rdrobust_table <-
+  function(
     table,
     case,
     result
-) {
-  return(
-    rbind(table,
-          data.frame(
-            case = case,
-            ci_lower = result$ci[3,1],
-            ci_upper = result$ci[3,2],
-            point_est = result$Estimate[1],
-            se = result$se[3],
-            h = result$bws[1],
-            M = NA
-          )
+  ) {
+  return(rbind(
+    table,
+    data.frame(
+      case = case,
+      ci_lower = result$ci[3, 1],
+      ci_upper = result$ci[3, 2],
+      point_est = result$Estimate[1],
+      se = result$se[3],
+      h = result$bws[1],
+      M = NA
     )
+  ))
+}
+
+#' @export
+append_OLS_table <-
+  function(
+    table,
+    case,
+    result
+  ) {
+  table_lm <-
+    coef(
+      summary(result)
+    )
+  table <-
+    rbind(
+      table,
+      data.frame(
+        case = case,
+        ci_lower =
+          table_lm[2] -
+          table_lm[2, 2] *
+          qt(0.975,
+             summary(result)$df[2]),
+        ci_upper =
+          table_lm[2] +
+          table_lm[2, 2] *
+          qt(0.975,
+             summary(result)$df[2]),
+        point_est = table_lm[2],
+        se = table_lm[2, 2],
+        h = NA
+      )
+    )
+  return(
+    table
   )
 }
 
 #' @export
-append_OLS_table <- function(
+append_OLS_cluster_table <-
+  function(
     table,
     case,
-    result
-) {
-  table_lm <- coef(summary(result))
-  return(
+    result_cluster
+  ) {
+    invisible(capture.output(table_cl <- summary(result_cluster)))
     table <-
       rbind(
         table,
         data.frame(
           case = case,
           ci_lower =
-            table_lm[2] -
-            table_lm[2, 2] *
-            qt(
-              0.975,
-              summary(result)$df[2]
-            ),
+            table_cl[2] -
+            table_cl[2, 2] *
+            qt(0.975,
+               result_cluster$lm_res$df.residual),
           ci_upper =
-            table_lm[2] +
-            table_lm[2, 2] *
-            qt(
-              0.975,
-              summary(result)$df[2]
-            ),
-          point_est = table_lm[2],
-          se = table_lm[2, 2],
+            table_cl[2] +
+            table_cl[2, 2] *
+            qt(0.975,
+               result_cluster$lm_res$df.residual),
+          point_est = NA,
+          se = table_cl[2, 2],
           h = NA
         )
       )
-  )
-}
-
-#' @export
-append_OLS_cluster_table <- function(
-    table,
-    case,
-    result_cluster
-) {
-  invisible(capture.output(table_cl <- summary(result_cluster)))
   return(
-    rbind(
-      table,
-      data.frame(
-        case = case,
-        ci_lower =
-          table_cl[2] -
-          table_cl[2, 2] *
-          qt(
-            0.975,
-            result_cluster$lm_res$df.residual
-          ),
-        ci_upper =
-          table_cl[2] +
-          table_cl[2, 2] *
-          qt(
-            0.975,
-            result_cluster$lm_res$df.residual
-          ),
-        point_est = NA,
-        se = table_cl[2, 2],
-        h = NA
-      )
-    )
+    table
   )
 }

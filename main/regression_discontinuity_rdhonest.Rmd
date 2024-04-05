@@ -1,10 +1,9 @@
 ---
-title: "回帰非連続分析 Regression Discontinuity"
-subtitle: "離散スコアRD推定"
+title: "Regression Discontinuity"
+subtitle: "Discrete Score"
 output: 
   html_document:
     css: style_do.css
-    #以下設定追加
     number_sections: yes
     toc: yes
     toc_depth: '3'
@@ -17,40 +16,45 @@ output:
     df_print: paged
     code_folding: show
 #date: '2022-04-19'
-date: '最終更新: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(cache = FALSE, echo = TRUE, fig.align = "center")
+library(AppliedEconometrics)
 library(foreach)
 library(magrittr)
 library(ggplot2)
 library(kableExtra)
 library(modelsummary)
-library(rdrobust)
-library(miceadds)
-library(purrr)
 color_main <- scales::viridis_pal(option = "C")(1)
-
-# (githubから直接インストール)
-# https://github.com/kolesarm/RDHonest
-if (!requireNamespace("remotes")) {
-  install.packages("remotes")
-}
-remotes::install_github(
-  "kolesarm/RDHonest",
-  force = TRUE
-)
-library(RDHonest)
 ```
 
-ここでは`RDHonest`パッケージを用いた離散スコアによるシャープ回帰非連続デザインの推定手法を実装する。`AppliedEconometrics`から呼び出している関数は`R/functions_rdrobust.R`および`R/functions_rdhonest.R`に定義されている。
+Here, we implement the estimation method for sharp regression discontinuity design using a discrete score with the `RDHonest` package. The functions called from `AppliedEconometrics` are defined in `R/functions_rdrobust.R` and `R/functions_rdhonest.R`.
 
-# 三種類のデータ生成
+The `RDHonest` package needs to be installed from GitHub. To do this, run the following code.
 
-`rdrobust`と同じように、RDの数値計算評価にたびたび用いられる実証研究の関数形状を近似したものからシミュレーションデータを生成する。ここでは、Ludwig and Miller (2006)の関数形状を処置側と統制側で逆にしたものを用いる。
+```{r}
+if (
+  !"remotes" %in% installed.packages()[, "Package"]
+) {
+  install.packages("remotes")
+}
+if (
+  !"RDHonest" %in% installed.packages()[, "Package"]
+  ) {
+  remotes::install_github(
+    "kolesarm/RDHonest",
+    force = TRUE
+  )
+}
+```
 
-## 連続スコアデータの生成
+# Generating Three Data
+
+Generate simulation data from an approximation of the functional form commonly used in empirical studies that evaluate RD numerically, similar to `rdrobust`. Here, we use a version where the functional form from Ludwig and Miller (2006) is reversed between the treatment and control sides.
+
+## Generating Continuous Score Data
 
 ```{r}
 set.seed(1)
@@ -66,11 +70,11 @@ dgp_all <-
   )
 ```
 
-続いて、0.01刻みの離散点にスコアが実現している場合を考える。すなわち、スコアは離散点のみで実現し、離散点での条件付き期待値に正規分布ノイズを加えたものが従属変数として観測される。同様に、0.05刻み、0.1刻み、0.02刻みのデータを生成する。
+Next, consider the case where scores are realized at discrete points with a 0.01 increment. In other words, scores are only realized at discrete points, and the dependent variable observed is the conditional expectation at these discrete points with added normal distribution noise. Similarly, generate data with increments of 0.05, 0.1, and 0.02.
 
-## 離散データの生成
+## Generating Discrete Data
 
-### 設定の準備
+### Preparing Settings
 
 ```{r}
 list_specitications <- 
@@ -114,28 +118,39 @@ list_rounding_rough <-
   )
 ```
 
-### 生成
+### Generating Data
 
 ```{r}
-dgp_discrete_fine <- purrr::map(
-  .x = list_rounding_fine,
-  .f = function (rounding) {
-    call_generate_dgp_LM_discrete(rounding)
-  }
-)
-dgp_discrete_rough<- purrr::map(
-  .x = list_rounding_rough,
-  .f = function (rounding) {
-    call_generate_dgp_LM_discrete(rounding)
-  }
-)
-dgp_fine <- append(dgp_all,dgp_discrete_fine)
-dgp_all <- append(dgp_fine,dgp_discrete_rough)
+dgp_discrete_fine <- 
+  purrr::map(
+    .x = list_rounding_fine,
+    .f = function (rounding) {
+      call_generate_dgp_LM_discrete(rounding)
+    }
+  )
+
+dgp_discrete_rough <- 
+  purrr::map(
+    .x = list_rounding_rough,
+    .f = function (rounding) {
+      call_generate_dgp_LM_discrete(rounding)
+    }
+  )
+dgp_fine <- 
+  append(
+    dgp_all,
+    dgp_discrete_fine
+  )
+dgp_all <- 
+  append(
+    dgp_fine,
+    dgp_discrete_rough
+  )
 ```
 
-## プロット
+## Plotting Data
 
-生成したデータをそれぞれプロットしてみる。プロットを見ればわかるように、統制側で傾きが急な関数形状であることがわかる。なお、本来の関数形状で急な傾きとなっているのは処置側であるが、離散RDにおいては統制側の推定がより大きな問題であり、このように左右逆の関数形状とした。
+Plot each generated dataset. By looking at the plots, it becomes clear that the slope is steep on the control side. It is worth noting that in the original function shape, the steep slope belongs to the treatment side. However, in discrete RD, estimating the control side poses a bigger challenge, hence the function shape is reversed in this case.
 
 ```{r}
 list_plots <- 
@@ -145,31 +160,35 @@ list_plots <-
   )
 
 counter <- 0
-for (plot in list_plots) {
+for (
+  plot in list_plots
+) {
   counter <- counter + 1
   plot_to_display <- 
     plot + 
-    ggtitle(list_specitications[counter])
+    ggtitle(
+      list_specitications[counter]
+    )
   print(plot_to_display)
 }
 ```
 
-このように、明らかに離散で観測されるような状況に近づくと、統制側端点の推定が困難になることがよくわかる。
+As we approach situations where observations are clearly discrete, it becomes evident that estimating the endpoint on the control side becomes challenging.
 
-## OLS、`rdrobust`、`RDHonest`の比較
+## Comparison of OLS, `rdrobust`, and `RDHonest`
 
-以下では、
-- 伝統的に行われているグローバルな高次項を入れたOLS
-- `rdrobust`推定
-- `RDHonest`推定
-を順番に行い、その結果を比較する。
+In the following section, we perform:
+- Traditional OLS with global higher-order terms
+- `rdrobust` estimation
+- `RDHonest` estimation
+sequentially and compare their results.
 
-### グローバルOLS推定
+### Global OLS Estimation
 
 ```{r}
 table <- data.frame()
 
-# lm.clusterを関数呼び出し内で呼ぶ時に、wgt__不在エラーが出る様子（バグ）
+# Error occurs when calling lm.cluster within a function (bug)
 # https://github.com/alexanderrobitzsch/miceadds/issues/18
 
 wgt__ <- NULL
@@ -184,14 +203,15 @@ list_results_OLS <-
 
 list_specitications <- 
   list(
-    "連続スコア",
-    "離散(0.01刻み)",
-    "離散(0.1刻み)",
-    "離散(0.02刻み)",
-    "離散(0.05刻み)"
+    "Continuous Score",
+    "Discrete (0.01 increments)",
+    "Discrete (0.1 increments)",
+    "Discrete (0.02 increments)",
+    "Discrete (0.05 increments)"
   )
 
 counter <- 0
+
 for (
   result in list_results_OLS
 ) {
@@ -200,7 +220,7 @@ for (
     append_OLS_table(
       table = table,
       case = paste0(
-              "四次OLS 不均一分散頑健分散: ",
+              "Fourth-order OLS: Heteroskedasticity-robust Standard Error: ",
               list_specitications[counter]
             ),
       result = result
@@ -224,7 +244,7 @@ for (
     append_OLS_cluster_table(
       table = table,
       case = paste0(
-              "四次OLS クラスター頑健分散: ",
+              "Fourth-order OLS: Cluster-robust Standard Error: ",
               list_specitications[counter]
             ),
       result = result_cluster
@@ -238,11 +258,11 @@ table %>%
   kable_styling()
 ```
 
-なお、真の効果量は`3.44`である。したがって、仮に連続値スコアが観測されていても真値から大きく乖離した信頼区間が出てくることがわかる。さらに、スコアの離散化が進むにつれて、点推定値がさらに乖離している。ここで、クラスター頑健分散推定を見ると、一見適切に機能しているように見えるが、これは決して常に保証されるわけではなく、分散は大きくも小さくもなりうる。いずれにせよ、真値をと一貫して大きく乖離した信頼区間が得られている。
+The true effect size is `3.44`. Therefore, even if continuous score values are observed, it can be seen that confidence intervals deviate significantly from the true value. Furthermore, as score discretization progresses, the point estimate further deviates. Looking at the cluster-robust variance estimation, it may seem to function appropriately at first glance, but this is not guaranteed at all times, and the variance can be either large or small. In any case, confidence intervals consistently deviate significantly from the true value.
 
-### クラスター頑健分散推定の方が小さい例
+### Cluster-robust Variance Estimation is Smaller Example
 
-実際、以下のように誤差項分散構造を適当に選ぶと、クラスター頑健分散推定が小さい例を作ることができる。したがって、クラスター頑健分散をとることによってより”頑健”な推定が得られる保証はないことがわかるだろう。
+In actual practice, we can create a situation where the cluster-robust variance estimation is smaller by arbitrarily selecting a variance structure. Therefore, the guarantee that cluster-robust variance estimation will yield a more "robust" estimate than the ordinary least squares (OLS) estimation is not available.
 
 ```{r}
 set.seed(1)
@@ -253,11 +273,15 @@ dgp_01_alt <-
   )
 
 table_alt <- data.frame()
-result <- return_OLS(data = dgp_01_alt)
+result <- 
+  return_OLS(
+    data = dgp_01_alt
+  )
+
 table_alt <-
   append_OLS_table(
     table = table_alt,
-    case = "四次OLS 不均一分散頑健分散: 離散(0.1刻み)",
+    case = "Fourth-order OLS: Heteroskedasticity-robust Standard Error: Discrete (0.1 increments)",
     result = result
   )
 
@@ -265,16 +289,16 @@ result_cluster <- return_OLS_cluster(data = dgp_01_alt)
 table_alt <- 
   append_OLS_cluster_table(
     table = table_alt,
-    case = "四次OLS クラスター頑健分散: 離散(0.1刻み)",
+    case = "Fourth-order OLS: Cluster-robust Standard Error: Discrete (0.1 increments)",
     result = result_cluster
   )
 
 table_alt
 ```
 
-### `rdrobust`推定
+### `rdrobust` Estimation
 
-では、スコアの離散性を無視して`rdrobust`パッケージで推定するとどうなるだろうか。
+What happens if we estimate using the `rdrobust` package while ignoring the discreteness of the score?
 
 ```{r}
 table <- data.frame()
@@ -331,7 +355,7 @@ for (
       case = paste0(
             "rdrobust: ",
             list_specitications[counter+1],
-            "(離散値補正なし)"
+            " (No discrete points correction)"
           ),
       result = result
     )
@@ -340,11 +364,11 @@ for (
 table
 ```
 
-思いのほか適切な推定結果が得られていることがわかる。プロットでも0.02刻み程度であれば閾値に十分近いと言えそうな統制群観測を取ることができそうだが、0.05以上の粗さとなると、かなり離れてしまっていることを確認した。
+It is evident that surprisingly accurate estimation results have been obtained. When plotting, it seems possible to take control group observations that are sufficiently close to the threshold with an increment of about 0.02. However, with a coarseness of 0.05 or more, it is confirmed that they are quite far apart.
 
-ここで、"Mass points detected in the running variable."という警告が出ていることに注意する。`rdrobust`パッケージでは、初期値で`masspoints`というオプションが`adjust`と指定されている。このオプションが設定されていると、同じ点での重複観測を自動で検出し、分散推定（閾値近傍の三点を選び分散推定のバイアス補正を行う部分）やバンド選択の補正をおこなってくれる。
+Here, please note the warning "Mass points detected in the running variable." In the `rdrobust` package, the `masspoints` option is specified as `adjust` by default. When this option is set, it automatically detects duplicate observations at the same point, performs variance estimation (selecting three points near the threshold for bias correction in variance estimation), and corrects band selection.
 
-場合によっては、この補正によって、そのままでは不可能であった推定が行える場合もある。しかしながら、この補正を持ってもしても、一定以上離散化が進むと推定行列が非正則となってしまい、そもそも推定から行えなくなる。
+In some cases, this correction may enable estimations that were otherwise impossible. However, even with this correction, if discretization progresses beyond a certain point, the estimation matrix becomes singular, making estimation impossible from the outset.
 
 ```{r}
 try(
@@ -357,15 +381,15 @@ try(
 )
 ```
 
-### `RDHonest`に基づく推定
+### Estimation based on `RDHonest`
 
-`rdrobust`の`masspoint`オプションによる補正は有効であるものの、あくまでも連続スコアに偶然の重複観測が生じている場合の補正と考えるほうがよいだろう。
+While the correction by the `masspoint` option in `rdrobust` is effective, it is advisable to consider this correction as applicable only to cases where random duplicate observations occur in continuous scores.
 
-`RDHonest`推定では、二階導関数の最悪値を指定してやる必要がある一方で、スコア変数が本質的に離散観測であることを加味した信頼区間を得ることができる。
+In `RDHonest` estimation, it is necessary to specify the worst value of the second derivative function, while also being able to obtain confidence intervals taking into account that the score variable is essentially discretely observed.
 
-例えば、以下は推定の一例である。ここで、`kern = "uniform"`はカーネルを一様カーネルとしていること、`opt.criterion = "FLCI"`は推定量の最適基準が信頼区間幅の最小化であること、`sclass = "H"`はヘルダー連続関数のクラスを取り得る関数のクラスとしていること、`M = 100`は条件付き期待値関数の二階導関数が取り得る最悪値である。なお、真の二階導関数値は`-54.8`であり、`100`という値はその最悪値として十分に大きい値である。
+For example, the following is an example of estimation. Here, `kern = "uniform"` indicates the kernel being a uniform kernel, `opt.criterion = "FLCI"` specifies that the optimal criterion for estimation is the minimization of the confidence interval width, `sclass = "H"` denotes the class of functions that can be taken as Holder continuous functions, and `M = 100` represents the worst value that the second derivative function of the conditional expectation function can take. It should be noted that the true value of the second derivative function is `-54.8`, and the value `100` is sufficiently large as the worst value.
 
-さらに、Mを減らすにつれてとり得る関数の形状がより穏当になることから、信頼区間がより小さくなる。しかしながら、`M < 60`の結果は真の関数形状と矛盾していることに注意したい。
+Furthermore, as M decreases, the shape of the function that can be taken becomes more moderate, resulting in smaller confidence intervals. However, it is important to note that results with `M < 60` contradict the true shape of the function.
 
 ```{r}
 list_M_value <- 
@@ -394,7 +418,7 @@ for (
     append_rdhonest_table(
       table = table,
       case = paste0(
-            "RDHonest: (0.05刻み) 一様カーネル CI最小化 M=",
+            "RDHonest: (0.05 increments) Uniform Kernel CI Minimization M=",
             list_M_value[counter]
           ),
       result = result
@@ -403,9 +427,9 @@ for (
 table
 ```
 
-実際、`M`の値を極端に小さくしすぎると、信頼区間が小さくなりすぎ、真の値である`3.44`を含まなくなることがわかるだろう。
+In fact, if the value of `M` is made too small, the confidence interval becomes too small and it will be understood that the true value of `3.44` is not included.
 
-しかしながら、通常`M`を選択するのは困難である。パッケージでは、グローバル多項式回帰に基づいて`M`を選択するArmstrong and Koles\'ar (2020)の方法が実装されており、これは`M`を指定しない場合の出力である。
+However, it is usually difficult to choose `M`. In the package, a method based on global polynomial regression to select `M` is implemented by Armstrong and Koles\'ar (2020), and this is the output when `M` is not specified.
 
 ```{r}
 result <- 
@@ -419,14 +443,14 @@ result <-
 table <- 
   append_rdhonest_table(
     table = table,
-    case = "RDHonest: (0.05刻み) 一様カーネル CI最小化 M=rule-of-thumb",
+    case = "RDHonest: (0.05 increments) Uniform Kernel CI Minimization M=rule-of-thumb",
     result = result
   )
 
 table
 ```
 
-なお、一様カーネルでなく三角カーネルを指定することも当然できる。結果は大きく変わらない。
+Note that it is also possible to specify a triangular kernel instead of a uniform kernel. The results will not change.
 
 ```{r}
 result <- 
@@ -441,14 +465,14 @@ result <-
 table <- 
   append_rdhonest_table(
     table = table,
-    case = "RDHonest: (0.05刻み) 三角カーネル CI最小化 M=rule-of-thumb",
+    case = "RDHonest: (0.05 increments) Triangular Kernel CI Minimization M=rule-of-thumb",
     result = result
   )
 
 table
 ```
 
-ここまで得られた推定を、`rdrobust`で得られる推定と比較してみよう。少なくともこのシミュレーションデータにおいては、ほぼ同一であることがわかる。ただし、粗い離散化が行われた場合には`rdrobust`からは推定値を得ることもできないが、`RDHonest`では比較的適切と思われる推定値を返すことに注意しよう。
+Here, we compared the estimates obtained so far with those obtained by `rdrobust` and `RDHonest`. In this simulation, it is generally the same, but when the discretization becomes coarse, `rdrobust` is not able to obtain an estimate, but `RDHonest` is able to return a reasonable estimate.
 
 ```{r}
 list_results_rdhonest_data <- 
@@ -469,7 +493,7 @@ for (
       case = paste0(
             "RDHonest: ",
             list_specitications[counter],
-            " (一様カーネル CI最小化 M=rule-of-thumb)"
+            " (Uniform Kernel CI Minimization M=rule-of-thumb)"
           ),
       result = result
     )
