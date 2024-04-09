@@ -1,0 +1,32 @@
+---
+title: "Sharp Regression Discontinuity Design"
+format: 
+  html:
+    embed-resources: true
+editor: visual
+echo: true
+---
+
+```{r setup, include=FALSE}
+library(foreach)
+library(magrittr)
+library(ggplot2)
+library(modelsummary)
+library(kableExtra)
+```
+
+Write the solution in Rmd with html output. Submit both the Rmd and html files.
+
+1. Replicate simulation of regression methods in `regression_discontinuity_design_sharp.html`.
+
+1. Critically read Meyersson, Erik. 2014. “Islamic Rule and the Empowerment of the Poor and Pious.” Econometrica: Journal of the Econometric Society 82 (1): 229–69.
+
+
+    a.  What is the research question?
+    b.  How is this question motivated?
+    c.  What identification strategy is used to answer the research question?
+    d.  What are the main findings of the paper?
+    e.  What are the policy implications of the findings?
+    f.  Can you criticize the identification strategy?
+
+  
