@@ -74,9 +74,32 @@ $(document).ready(function() {
 - Potential outcomes: $Y_i^\ast(0), Y_i^\ast(1)$.
 - Observed outcome: $Y_i = D_i \cdot Y_i^\ast(1) + (1 - D_i) \cdot Y_i^\ast(0)$.
 
+## Implicit restrictions
+
+- Potentially, in 2 x 2 design, there can be 4 treatment status:
+  - $(1, 1)$
+  - $(1, 0)$
+  - $(0, 1)$
+  - $(0, 0)$.
+- The previous setting assumes that there are only
+  - $G_i = 1: (0, 1)$
+  - $G_i = 0: (0, 0)$.
+- Moreover, the potential outcomes are assumed to depend only on this period's treatment:
+  - $Y_i = Y_i^\ast(0)$ for $T_i = 0$ regardless of whether $G_i = 0$ or $1$.
+- The latter restriction is referred to as _no anticipation assumption_.
+
+## Average Treatment Effect on Treated
+
+- The treatment is given only for $G_i = 1$ and in $T_i = 1$.
+- The paremter of interest in this case is:
+$$
+\tau_{ATT} = \mathbb{E}(Y_i^\ast(1) - Y_i^\ast(0)| G_i = 1, T_i = 1).
+$$
+and called _average treatment effect on treated (ATT)_.
+
 ## Repeated cros-section 2 x 2 DID parameter
 
-
+- In this settin,g we can identify the followin parameter:
 $$
 \begin{split}
 \tau_{DID} 
@@ -100,12 +123,12 @@ $$
 &= [\mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 1, T_i = 0)]\\
 &- [\mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 0)]\\
 &+ [\mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1)]\\
-&= \mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1)\\
+&= \tau_{ATT}\\
 &+ [\mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1) -  \mathbb{E}(Y_i^\ast(0)| G_i = 1, T_i = 0)]\\
 &- [\mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 1) - \mathbb{E}(Y_i^\ast(0)| G_i = 0, T_i = 0)],
 \end{split}
 $$
-- $\tau_{DID}$ is the average treatment effect on $G_i = 1, T_i = 1$ plus the difference in the trends between two groups.
+- $\tau_{DID}$ is $\tau_{ATT}$ plus the difference in the trends between two groups.
 
 ## Parallel trend assumption
 
@@ -118,7 +141,7 @@ $$
 $$
 - Then, the DID parameter is the average treatment effect on treated:
 $$
-\tau_{DID} = \mathbb{E}(Y_i^\ast(1)| G_i = 1, T_i = 1) - \mathbb{E}(Y_i^\ast(0)|G_i = 1, T_i = 1).
+\tau_{DID} = \tau_{ATT}.
 $$
 
 ## Panel data
@@ -131,8 +154,32 @@ $$
 - Potential outcomes: $Y_{it}(0), Y_{it}(1)$.
 - Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}(1) + (1 - D_{it}) \cdot Y_{it}(0)$.
 
-## Panel 2x2 DID parameter
+## Implicit restrictions
 
+- Potentially, in 2 x 2 design, there can be 4 treatment status:
+  - $(1, 1)$
+  - $(1, 0)$
+  - $(0, 1)$
+  - $(0, 0)$.
+- The previous setting assumes that there are only
+  - $G_i = 1: (0, 1)$
+  - $G_i = 0: (0, 0)$.
+- Moreover, the potential outcomes are assumed to depend only on this period's treatment:
+  - $Y_{i0} = Y_i^\ast(0)$ regardless of whether $G_i = 0$ or $1$.
+- The latter restriction is referred to as _no anticipation assumption_.
+
+## Average Treatment Effect on Treated
+
+- The treatment is given only for $G_i = 1$ and in $T_i = 1$.
+- The paremter of interest in this case is:
+$$
+\tau_{ATT} = \mathbb{E}(Y_{i1}^\ast(1) - Y_{i1}^\ast(0)| G_i = 1).
+$$
+and called _average treatment effect on treated (ATT)_.
+
+
+## Panel 2x2 DID parameter
+- In this settin, we can identify:
 $$
 \begin{split}
 \tau_{DID} 
@@ -152,7 +199,7 @@ $$
 &= \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 1) - \mathbb{E}(Y_{i1} - Y_{i0}| G_i = 0)\\
 &= \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0)\\
 &+ \mathbb{E}(Y_{i1}(0) - Y_{i1}(0)|G_i = 1)\\
-&= \mathbb{E}(Y_{i1}(1) - Y_{i1}(0)| G_i = 1)\\
+&= \tau_{ATT}\\
 &+ \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)|G_i = 1) - \mathbb{E}(Y_{i1}(0) - Y_{i0}(0)| G_i = 0).
 \end{split}
 $$
@@ -170,7 +217,7 @@ Y_{it}(1) - Y_{it}(0) \perp\!\!\!\!\perp G_i.
 $$
 - Under this assumption, the DID parameter is the average treatment effect on treated:
 $$
-\tau_{DID} = \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1).
+\tau_{DID} = \tau_{ATT}.
 $$
 
 # Semiparametric DID
