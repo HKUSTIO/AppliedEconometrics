@@ -26,7 +26,7 @@ library(kableExtra)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-## Setting
+# Model
 
 - Consider outcome functions for $X_i \sim N(0, 1)$:
 $$
@@ -47,24 +47,28 @@ $$
 g(X_i) = X_i.
 $$
 
-## Set parameters
+# Generating simulation data
+
+## Setting constants and parameters
 
 ```{r}
 set.seed(1)
 N <- 1000
 T <- 2
 tau <- 10
-f <- function(x) {
-  y <- x
-  return(y)
-}
-g <- function(x) {
-  y <- exp(x)
-  return(y)
-}
+f <- 
+  function(x) {
+    y <- x
+    return(y)
+  }
+g <- 
+  function(x) {
+    y <- exp(x)
+    return(y)
+  }
 ```
 
-## Make data
+## Generating data
 
 ```{r}
 df_i <-
@@ -72,11 +76,21 @@ df_i <-
     i = 1:N,
     x = rnorm(length(i)),
     v = rnorm(length(i)),
-    d = (runif(length(i)) < exp(g(x)) / (1 + exp(g(x))) ) %>% as.integer()
+    d = 
+      (
+        runif(length(i)) < exp(g(x)) / (1 + exp(g(x)))
+      ) %>% 
+      as.integer()
   )
 df <- 
-  tidyr::expand_grid(i = 1:N, t = 0:(T - 1)) %>%
-  dplyr::left_join(df_i, by = "i") %>%
+  tidyr::expand_grid(
+    i = 1:N, 
+    t = 0:(T - 1)
+  ) %>%
+  dplyr::left_join(
+    df_i, 
+    by = "i"
+  ) %>%
   dplyr::mutate(
     e_0 = rnorm(length(i)),
     e_1 = rnorm(length(i)),
@@ -86,54 +100,115 @@ df <-
   )
 ```
 
-## Suammarize simulated data
+## Visualizing data
+
 
 ```{r}
 df %>%
   modelsummary::datasummary_skim()
 ```
 
-
-## Heterogeneity
-
-```{r}
-df %>% dplyr::mutate(t = as.factor(t)) %>%
-  ggplot(aes(x = x, y = d, color = t, group = t)) + geom_smooth(method = "gam", formula = y ~ s(x, bs = "cs"), se = FALSE) + 
-  scale_color_viridis_d() + theme_classic()
-```
-
-## Heterogeneity
+### Propensity score
 
 ```{r}
-df %>% dplyr::mutate(t = as.factor(t)) %>%
-  ggplot(aes(x = x, y = y_0, color = t, group = t)) + geom_point() + 
-  scale_color_viridis_d() + theme_classic()
+df %>% 
+  dplyr::mutate(
+    t = as.factor(t)
+  ) %>%
+  ggplot(
+    aes(
+      x = x, 
+      y = d, 
+      color = t, 
+      group = t
+    )
+  ) + 
+  geom_smooth(
+    method = "gam", 
+    formula = y ~ s(x, bs = "cs"), 
+    se = FALSE
+  ) + 
+  scale_color_viridis_d() + 
+  theme_classic()
 ```
 
-## Heterogeneity
+### $Y_i^\ast(0)$
 
 ```{r}
-df %>% dplyr::mutate(t = as.factor(t)) %>%
-  ggplot(aes(x = x, y = y_1, color = t, group = t)) + geom_point() + 
-  scale_color_viridis_d() + theme_classic()
+df %>% 
+  dplyr::mutate(
+    t = as.factor(t)
+  ) %>%
+  ggplot(
+    aes(
+      x = x, 
+      y = y_0, 
+      color = t, 
+      group = t
+    )
+  ) + 
+  geom_point() + 
+  scale_color_viridis_d() + 
+  theme_classic()
 ```
 
-
-## Heterogeneity
+### $Y_i^\ast(1)$
 
 ```{r}
-df %>% dplyr::mutate(t = as.factor(t)) %>%
-  dplyr:::mutate(tau_i = y_1 - y_0) %>%
-  ggplot(aes(x = x, y = tau_i, color = t, group = t)) + geom_point() + 
-  scale_color_viridis_d() + theme_classic()
+df %>% 
+  dplyr::mutate(
+    t = as.factor(t)
+  ) %>%
+  ggplot(
+    aes(
+      x = x, 
+      y = y_1, 
+      color = t, 
+      group = t
+    )
+  ) + 
+  geom_point() + 
+  scale_color_viridis_d() + 
+  theme_classic()
 ```
 
-## Average treatment effect on treated
+### Treatment effect
 
 ```{r}
-df %>% dplyr::filter(t == 1, d == 1) %>% dplyr::summarise(mean(y_1 - y_0))
+df %>% 
+  dplyr::mutate(
+    t = as.factor(t)
+  ) %>%
+  dplyr::mutate(
+    tau_i = y_1 - y_0
+  ) %>%
+  ggplot(
+    aes(
+      x = x, 
+      y = tau_i, 
+      color = t, 
+      group = t
+    )
+  ) + 
+  geom_point() + 
+  scale_color_viridis_d() + 
+  theme_classic()
 ```
 
+## Computing average treatment effect on treated
+
+```{r}
+df %>% 
+  dplyr::filter(
+    t == 1, 
+    d == 1
+  ) %>% 
+  dplyr::summarise(
+    tau_1 = mean(y_1 - y_0)
+  )
+```
+
+# Analysis
 
 ## Two-way fixed effects estimator
 
@@ -150,8 +225,13 @@ modelsummary::modelsummary(model_twfe)
 
 ```{r}
 model_ordid <-
-  DRDID::ordid(data = df, yname = "y", tname = "t",
-    idname = "i",dname = "d", xformla = ~ x 
+  DRDID::ordid(
+    data = df, 
+    yname = "y", 
+    tname = "t",
+    idname = "i",
+    dname = "d", 
+    xformla = ~ x 
   )
 summary(model_ordid)
 ```
@@ -160,8 +240,13 @@ summary(model_ordid)
 
 ```{r}
 model_ipwdid <-
-  DRDID::ipwdid(data = df, yname = "y", tname = "t",
-    idname = "i",dname = "d", xformla = ~ x
+  DRDID::ipwdid(
+    data = df, 
+    yname = "y", 
+    tname = "t",
+    idname = "i",
+    dname = "d", 
+    xformla = ~ x
   )
 summary(model_ipwdid)
 ```
@@ -171,8 +256,13 @@ summary(model_ipwdid)
 
 ```{r}
 model_drdid <-
-  DRDID::drdid(data = df, yname = "y", tname = "t",
-    idname = "i",dname = "d", xformla = ~ x 
+  DRDID::drdid(
+    data = df, 
+    yname = "y", 
+    tname = "t",
+    idname = "i",
+    dname = "d", 
+    xformla = ~ x 
   )
 summary(model_drdid)
 ```
