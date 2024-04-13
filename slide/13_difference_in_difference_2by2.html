@@ -3426,7 +3426,7 @@ Y_{it} = \mu_i + \lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 Y_{it}(1) - Y_{it}(0) \perp\!\!\!\!\perp G_i.
 \]</p></li>
 <li><p>Under this assumption, the DID parameter is the average treatment effect on treated: \[
-\tau_{DID} = \mathbb{E}(Y_{i1}(1) - Y_{i0}(0)| G_i = 1).
+\tau_{DID} = \tau_{ATT}.
 \]</p></li>
 </ul>
 
@@ -3443,6 +3443,7 @@ Y_{it}(1) - Y_{it}(0) \perp\!\!\!\!\perp G_i.
 Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 \]</li>
 <li>Can we exploit this assumption without assuming any parametric model?</li>
+<li>How to construct the counterfactual values when \(D_i = 0\) for each \(X_i\)?</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Outcome regression (OR) approach</h2></hgroup><article  id="outcome-regression-or-approach">
@@ -3451,9 +3452,9 @@ Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 <li>Heckman et al. (1997).</li>
 <li>Estimate the outcome for untreated: \[
 \mu_{0t}(X_i) \equiv \mathbb{E}(Y_{it}| G_i = 0, X_i)
-\] by a kernel estimator or local polynomical estimator to get \(\hat{\mu}_{0t}(X_i)\).</li>
+\] by parametric model, a kernel estimator, or local polynomical estimator to get \(\hat{\mu}_{0t}(X_i)\).</li>
 <li>Then, construct DID estimator: \[
-\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} - \hat{\mu}_{01}(X_i) + \hat{\mu}_{00}(X_i)].
+\hat{\tau}^{OR} = \frac{1}{N_1}\sum_{i: G_i = 1} [ Y_{i1} - Y_{i0} - (\hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i))].
 \]</li>
 <li>This approach relies on the correct estimation of regression function \(\mu_{0t}(\cdot)\).</li>
 </ul>
@@ -3467,7 +3468,7 @@ Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 \begin{split}
 &amp;\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\\
 &amp;= \frac{1}{p(X_i)} \mathbb{E}[G_i \cdot (Y_{i1} - Y_{i0})| X_i] - \frac{1}{1 - p(X_i)} \mathbb{E}[(1 - G_i) \cdot (Y_{i1} - Y_{i0})| X_i]\\
-&amp;= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg].
+&amp;= \mathbb{E}\Bigg[\left(\frac{G_i}{p(X_i)} -  \frac{1 - G_i}{1 - p(X_i)} \right) \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg].
 \end{split}
 \]</li>
 </ul>
@@ -3480,8 +3481,8 @@ Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 &amp;= \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1] \\
 &amp;= \int \mathbb{E}[Y_{i1}(1) - Y_{i1}(0)|G_i = 1, X_i] d\mathbb{P}(X_i|G_i = 1)\\
 &amp;= \int \{\mathbb{E}[Y_{i1} - Y_{i0}| G_i = 1, X_i] - \mathbb{E}[Y_{i1} - Y_{i0}| G_i = 0, X_i]\}  d\mathbb{P}(X_i|G_i = 1)\\
-&amp;= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg] d\mathbb{P}(X_i|G_i = 1)\\
-&amp;= \int \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg | X_i   \Bigg] d\mathbb{P}(X_i)
+&amp;= \int \mathbb{E}\Bigg[\left(\frac{G_i}{p(X_i)} -  \frac{1 - G_i}{1 - p(X_i)} \right) \cdot (Y_{i1} - Y_{i0}) \Bigg | X_i   \Bigg] d\mathbb{P}(X_i|G_i = 1)\\
+&amp;= \int \mathbb{E}\Bigg[\left(\frac{G_i}{p(X_i)} -  \frac{1 - G_i}{1 - p(X_i)} \right) \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg | X_i   \Bigg] d\mathbb{P}(X_i)
 \end{split}
 \]</li>
 </ul>
@@ -3490,17 +3491,17 @@ Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 
 <p>\[
 \begin{split}
-&amp;= \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{p(X_i) \cdot [1 - p(X_i)]} \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg]\\
-&amp;= \frac{1}{\mathbb{P}(G_i = 1)} \mathbb{E}\Bigg[\frac{G_i - p(X_i)}{1 - p(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg].
+&amp;= \mathbb{E}\Bigg[\left(\frac{G_i}{p(X_i)} -  \frac{1 - G_i}{1 - p(X_i)} \right) \cdot (Y_{i1} - Y_{i0}) \cdot \frac{p(X_i)}{\mathbb{P}(G_i = 1)} \Bigg]\\
+&amp;= \mathbb{E}\Bigg[\left(\frac{G_i}{\mathbb{P}(G_i = 1)} - \frac{\frac{p(X_i)(1 - G_i)}{1 - p(X_i)}}{\mathbb{E}\left[\frac{p(X_i)(1 - G_i)}{1 - p(X_i)}\right]} \right) \cdot (Y_{i1} - Y_{i0}) \Bigg].
 \end{split}
 \]</p>
 
 </article></slide><slide class=""><hgroup><h2>Inverse probability weight (IPW) approach</h2></hgroup><article  id="inverse-probability-weight-ipw-approach-3">
 
 <ul>
-<li>We first estimate the propensity score \(p(\cdot)\) by a kernel or local polynomial estimator to obtain \(\hat{p}(\cdot)\).</li>
+<li>We first estimate the propensity score \(p(\cdot)\) by a parametric model, kernel or local polynomial estimator to obtain \(\hat{p}(\cdot)\).</li>
 <li>Then, we can estimate the average treatment effect on treated as: \[
-\hat{\tau}^{IPW} = \frac{1}{\overline{G}} \frac{1}{N} \sum_{i = 1}^N \Bigg[\frac{G_i - \hat{p}(X_i)}{1 - \hat{p}(X_i)} \cdot (Y_{i1} - Y_{i0}) \Bigg]
+\hat{\tau}^{IPW} = \frac{1}{N} \sum_{i = 1}^N \Bigg[\left(\frac{G_i}{\mathbb{P}(G_i = 1)} - \frac{\frac{\hat{p}(X_i)(1 - G_i)}{1 - \hat{p}(X_i)}}{\mathbb{E}\left[\frac{\hat{p}(X_i)(1 - G_i)}{1 - \hat{p}(X_i)}\right]} \right) \cdot (Y_{i1} - Y_{i0}) \Bigg]
 \]</li>
 <li>This relies on the correct estimation of propensity score \(p(\cdot)\).</li>
 </ul>
@@ -3509,16 +3510,12 @@ Y_{it} = \mu_i + X_i&#39;\lambda_t + \tau \cdot G_i \cdot t + \epsilon_{it}.
 
 <ul>
 <li>Anna and Zhao (2020) combines both approaches.</li>
-<li>It considers the sample analogue of: \[
+<li>Combine both methods: \[
 \begin{split}
-\mathbb{E}[(w_1(G_i) - w_0(G_i, X_i)) \cdot (\Delta Y_i - \Delta \mu_0(X_i))],
+\hat{\tau}^{IPW} = \frac{1}{N} \sum_{i = 1}^N &amp;\Bigg[\left(\frac{G_i}{\mathbb{P}(G_i = 1)} - \frac{\frac{\hat{p}(X_i)(1 - G_i)}{1 - \hat{p}(X_i)}}{\mathbb{E}\left[\frac{\hat{p}(X_i)(1 - G_i)}{1 - \hat{p}(X_i)}\right]} \right)\\
+&amp; \cdot [Y_{i1} - Y_{i0} - (\hat{\mu}_{01}(X_i) - \hat{\mu}_{00}(X_i))] \Bigg]
 \end{split}
-\] where: \[
-w_1(G_i) = \frac{G_i}{\mathbb{E}(G_i)}, w_0(G_i, X_i) = \frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \cdot \mathbb{E}\Bigg[\frac{p(X_i) \cdot (1 - G_i) }{1 - p(X_i)} \Bigg]^{-1},
-\] \[
-\Delta Y_i = Y_{i1} - Y_{i0}, \Delta \mu_0(X_i) = \mathbb{E}[\Delta Y_i| G_i = 0, X_i].
 \]</li>
-<li>This is efficient if either the regression function or propensity score is correctly estimated.</li>
 </ul>
 
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Simulation</h2></hgroup><article  id="simulation">
