@@ -1,6 +1,6 @@
 ---
-title: "Randomized Experiment"
-subtitle: "Fisher's p-value"
+title: "Difference in Difference"
+subtitle: "2 x 2 Design"
 output: 
   html_document:
     css: style_do.css
