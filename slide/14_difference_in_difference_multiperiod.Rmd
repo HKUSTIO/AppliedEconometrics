@@ -128,7 +128,7 @@ $$
 ## Setting
   
 - $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
-- Period: $t \in \{1, T\}$.
+- Period: $t \in \{1, \cdots, T\}$.
 - Group: $G_i \in \{0, 1\}$.
 - Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, teated in period $q$.
 - Potential outcomes: $Y_{it}^\ast(0), Y_{it}^\ast(1)$.
@@ -156,9 +156,9 @@ $$
 - __Assumption: No anticipation__:
   - For $t < q$:
   $$
-  \mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)| G_i = 1].
+  Y_{it} = Y_{it}^\ast(0).
   $$
-- The average treatment effect on treated is zero prior to the treatment.
+- There is only one version of potential outcome in periods $t < q$.
 - This can be relaxed to $t < q - 1$. 
 - Then, the control is constructed by discarding $q - 1$ data.
 
@@ -309,7 +309,7 @@ $$
 - __Assumption: No anticipation__ 
   - For treatment timing groups $r = q, q + 1, \cdots, T$:
   $$
-  \mathbb{E}[Y_{it}^\ast(r) - Y_{it}^\ast(\infty)| G_i] = 0,
+  Y_{it} = Y_{it}^\ast(\infty),
   $$
   for $t < r$.
 

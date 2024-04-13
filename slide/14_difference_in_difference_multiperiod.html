@@ -3266,7 +3266,7 @@ y_{it} = \mu_i + \lambda_t + D_{it} \beta + \epsilon_{it}.
 
 <ul>
 <li>\((Y_{it}, G_{it})\), \(i = 1, \cdots, N\).</li>
-<li>Period: \(t \in \{1, T\}\).</li>
+<li>Period: \(t \in \{1, \cdots, T\}\).</li>
 <li>Group: \(G_i \in \{0, 1\}\).</li>
 <li>Treatment: \(D_{it} = G_i \cdot 1\{t \ge q\}\), that is, teated in period \(q\).</li>
 <li>Potential outcomes: \(Y_{it}^\ast(0), Y_{it}^\ast(1)\).</li>
@@ -3295,10 +3295,10 @@ Y_{it}^\ast(1) - Y_{it}^\ast(0)$.
 
 <ul>
 <li>For \(t &lt; q\): \[
-\mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)| G_i = 1].
+Y_{it} = Y_{it}^\ast(0).
 \]</li>
 </ul></li>
-<li>The average treatment effect on treated is zero prior to the treatment.</li>
+<li>There is only one version of potential outcome in periods \(t &lt; q\).</li>
 <li>This can be relaxed to \(t &lt; q - 1\).</li>
 <li>Then, the control is constructed by discarding \(q - 1\) data.</li>
 </ul>
@@ -3460,7 +3460,7 @@ Y_{it}^\ast(r) - Y_{it}^\ast(\infty), r = q, \cdots, T.
 
 <ul>
 <li>For treatment timing groups \(r = q, q + 1, \cdots, T\): \[
-\mathbb{E}[Y_{it}^\ast(r) - Y_{it}^\ast(\infty)| G_i] = 0,
+Y_{it} = Y_{it}^\ast(\infty),
 \] for \(t &lt; r\).</li>
 </ul></li>
 </ul>
