@@ -70,34 +70,57 @@ $(document).ready(function() {
   - If not? Consider the intention-to-treat effect of assigning a treatment.
   
   
-## Taxonomy
+## Taxonomy: $2 \times T$
 
-- $2 \times T$: 
-  - There are one control (never-treated) and one treatment timing (eventually treated) groups.
-  - Treatment is assigned at the same timing within the treatment timing group.
-  a. Treatment effect is homogeneous across calendar and elapsed time from treatment: This reduces to $2 \times 2$ design.
-  b. Treatment effect is heterogeneous across calendar or elapsed time from treatment: This reduces to $2 \times 2$ design if we focus on each post-treatment period.
+- $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
+- Period: $t \in \{1, \cdots, T\}$.
+- Group: $G_i \in \{0, 1\}$.
+- Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, teated in period $q$.
+- Potential outcomes: $Y_{it}^\ast(0), Y_{it}^\ast(1)$.
+- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(1) + (1 - D_{it}) \cdot Y_{it}^\ast(0)$.
+- There are one control (never-treated) and one treatment timing (eventually treated) groups.
+- Treatment is assigned at the same timing within the treatment timing group.
 
-## Taxonomy
+## Taxonomy: $2 \times T$
 
-- $G \times T$ design:
-  - There are one control (never-treated) and $G - 1$ treatment timing (eventually treated) groups.
-  - Treatment is assigned at the same timing within the treatment timing group.
-  - Treatment is assigned at different timings across treatment timing groups.
-  - Treatment effect is in general heterogeneous across timing of treatment, calender and elasped time.
-  - Nevertheless, it reduces to $2 \times 2$ design if we focus on each post-treatment period of each timing group.
+- Treatment effect is homogeneous across calendar and elapsed time from treatment: This reduces to $2 \times 2$ design.
+- Treatment effect is heterogeneous across calendar or elapsed time from treatment: This reduces to $2 \times 2$ design if we focus on each post-treatment period.
+
+## Taxonomy: $G \times T$ design
+
+- $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
+- Period: $t \in \{1, T\}$.
+- Group: $G_i \in \{q, \cdots, T, \infty\}$.
+- Treatment: $D_{it} = 1\{t \ge G_i\}$, that is, units in group $G_i$ is treated in period $G_i$.
+- Potential outcomes: $Y_{it}^\ast(r)$ the potential outcome in period $t$ if it received treatment in period $r$.
+- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(G_i) + (1 - D_{it}) \cdot Y_{it}^\ast(\infty)$.
+- There are one control (never-treated) and $G - 1$ treatment timing (eventually treated) groups.
+- Treatment is assigned at the same timing within the treatment timing group.
+- Treatment is assigned at different timings across treatment timing groups.
+
+## Taxonomy: $G \times T$ design
+
+- Treatment effect is in general heterogeneous across timing of treatment, calender and elasped time.
+- Nevertheless, it reduces to $2 \times 2$ design if we focus on each post-treatment period of each timing group.
   
   
 ## Multiple $2 \times 2$ DID parameters and its aggregation
 
 - Regardless of setting, we can estimate the $2 \times 2$ DID parameters by focusing on subsamples.
 - A remaining question is how to aggregate these parameters.
+
+
+## Two-way fixed effect estimator may fail
 - The literature has used a two-way fixed estimator in the multi-period DID setting, such as:
 $$
 y_{it} = \mu_i + \lambda_t + D_{it} \beta + \epsilon_{it}.
 $$
 - The two-way fixed effect estimator aggregates underlying $2 \times 2$ DID parameters with specific weights.
-- Goodman-Bacon (2021) showed that some of the weights could be negative when there were multiple treatment timing groups and treatment effects were heterogeneous over time.
+$$
+\hat{tau}_{TWFE} = \sum_{r = q}^T s_{r0} \hat{\tau}_{r0} + \sum_{r = q}
+$$
+- Goodman-Bacon (2021) showed that some of the weights could be _negative_ when there were multiple treatment timing groups and treatment effects were heterogeneous over time.
+
 
 
 # $2 \times T$ DID
@@ -108,23 +131,23 @@ $$
 - Period: $t \in \{1, T\}$.
 - Group: $G_i \in \{0, 1\}$.
 - Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, teated in period $q$.
-- Potential outcomes: $Y_{it}(0), Y_{it}(1)$.
-- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}(1) + (1 - D_{it}) \cdot Y_{it}(0)$.
+- Potential outcomes: $Y_{it}^\ast(0), Y_{it}^\ast(1)$.
+- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(1) + (1 - D_{it}) \cdot Y_{it}^\ast(0)$.
 
 ## Estimand
 
 - The individual treatment effect: 
 $$
-Y_{it}(1) - Y_{it}(0)$.
+Y_{it}^\ast(1) - Y_{it}^\ast(0)$.
 $$
 - The average treatment effect on treated:
 $$
-\tau_t = \mathbb{E}[Y_{it}(1) - Y_{it}(0)|G_i = 1], t = q, q+ 1, \cdots, T.
+\tau_t = \mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)|G_i = 1], t = q, q+ 1, \cdots, T.
 $$
 - In general, $\tau_t$ differs by $t$.
 - With randomization approach, the estimand is:
 $$
-\tau_t = \frac{1}{N_1} \sum_{i: G_i = 1} [Y_{it}(1) - Y_{it}(0)].
+\tau_t = \frac{1}{N_1} \sum_{i: G_i = 1} [Y_{it}^\ast(1) - Y_{it}^\ast(0)].
 $$
 
   
@@ -133,7 +156,7 @@ $$
 - __Assumption: No anticipation__:
   - For $t < q$:
   $$
-  \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i = 1].
+  \mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)| G_i = 1].
   $$
 - The average treatment effect on treated is zero prior to the treatment.
 - This can be relaxed to $t < q - 1$. 
@@ -145,21 +168,19 @@ $$
 - __Assumption: Common trend__:
   - For $t = 1, \cdots, T$:
   $$
-  \mathbb{E}[Y_{it}(0) - Y_{i0}(0)| G_i] = \mathbb{E}[Y_{it}(0) - Y_{i0}(0)] \equiv \theta_t.
+  \mathbb{E}[Y_{it}^\ast(0) - Y_{i0}(0)| G_i] = \mathbb{E}[Y_{it}^\ast(0) - Y_{i0}(0)] \equiv \theta_t.
   $$
 - The average trend in the control state, in every period relative to the initial period, does not depend on treatment status.
 - This is equivalent to assume for $t = 2, \cdots, T$:
 $$
-\mathbb{E}[Y_{it}(0) - Y_{i, t - 1}(0)| G_i] = \mathbb{E}[Y_{it}(0) - Y_{i, t - 1}(0)].
+\mathbb{E}[Y_{it}^\ast(0) - Y_{i, t - 1}(0)| G_i] = \mathbb{E}[Y_{it}^\ast(0) - Y_{i, t - 1}(0)].
 $$
-
-
 
 ## Observed outcome
 
 - The obsereved outcome is:
 $$
-Y_{it} = Y_{i1}(0) + [Y_{it}(0) - Y_{i1}(0)] + G_i \cdot [Y_{it}(1) - Y_{it}(0)].
+Y_{it} = Y_{i1}(0) + [Y_{it}^\ast(0) - Y_{i1}(0)] + G_i \cdot [Y_{it}^\ast(1) - Y_{it}^\ast(0)].
 $$
 
 ## Conditional expectation
@@ -168,8 +189,8 @@ $$
 $$
 \begin{split}
 &\mathbb{E}[Y_{it}| G_i] \\
-&= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i]\\
-&+ 1\{t \ge q\} \cdot G_i \cdot \mathbb{E}[Y_{it}(1) - Y_{it}(0)| G_i]\\
+&= \mathbb{E}[Y_{i1}(0)| G_i] + \mathbb{E}[Y_{it}^\ast(0) - Y_{i1}(0)| G_i]\\
+&+ 1\{t \ge q\} \cdot G_i \cdot \mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)| G_i]\\
 &= \lambda + \xi \cdot G_i + \theta_t + 1\{t \ge q\} \cdot G_i \cdot \tau_t\\
 &= \lambda + \xi \cdot G_i + \sum_{s = 1}^T \theta_s f_{s, t} + \sum_{s = q}^{T} G_i \cdot f_{s, t} \cdot \tau_s,
 \end{split}
@@ -218,7 +239,7 @@ $$
   \mathbb{E}[Y_{i1}(0)|G_i, x] = \eta + \lambda \cdot G_i + \Delta x' \kappa + G_i \cdot \Delta x' \zeta,
   $$
   $$
-  \mathbb{E}[Y_{it}(0) - Y_{i1}(0)| G_i, x] = \theta_t + \Delta x' \pi_t, t = 2, \cdots, T,
+  \mathbb{E}[Y_{it}^\ast(0) - Y_{i1}(0)| G_i, x] = \theta_t + \Delta x' \pi_t, t = 2, \cdots, T,
   $$
   $$
   \tau_t(x) = \tau_t + \Delta x' \rho_t, t = q, \cdots, T,
@@ -234,11 +255,11 @@ $$
 
 - __Assumption: Conditional no anticipation__
   $$
-  \mathbb{E}[Y_{it}(1) - Y_{it}(0)|G_i = 1, x] = 0, t < q. 
+  \mathbb{E}[Y_{it}^\ast(1) - Y_{it}^\ast(0)|G_i = 1, x] = 0, t < q. 
   $$
 - __Assumption: Conditional common trends__
   $$
-  \mathbb{E}[Y_{it}(0) - Y_{i1}(0)|G_i, x] = \mathbb{E}[Y_{it}(0) - Y_{i1}(0)|x] \equiv \theta_t(x), t = 2, \cdots, T. 
+  \mathbb{E}[Y_{it}^\ast(0) - Y_{i1}(0)|G_i, x] = \mathbb{E}[Y_{it}^\ast(0) - Y_{i1}(0)|x] \equiv \theta_t(x), t = 2, \cdots, T. 
   $$
 
 ## Regression function
@@ -261,25 +282,25 @@ $$
 - $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
 - Period: $t \in \{1, T\}$.
 - Group: $G_i \in \{q, \cdots, T, \infty\}$.
-- Treatment: $D_{it} = G_i \cdot 1\{t \ge G_i\}$, that is, units in group $G_i$ is treated in period $G_i$.
-- Potential outcomes: $Y_{it}(r)$ the potential outcome in period $t$ if it received treatment in period $r$.
-- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}(G_i) + (1 - D_{it}) \cdot Y_{it}(\infty)$.
+- Treatment: $D_{it} = 1\{t \ge G_i\}$, that is, units in group $G_i$ is treated in period $G_i$.
+- Potential outcomes: $Y_{it}^\ast(r)$ the potential outcome in period $t$ if it received treatment in period $r$.
+- Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(G_i) + (1 - D_{it}) \cdot Y_{it}^\ast(\infty)$.
 
 ## Potential outcome when untreated and never-treated
 
 - Potential outcome when untreated and never-treated is conceptually different, but are the same under the no-anticipation assumption.
-- To simplify the notation, we use $Y_{it}(\infty)$ as the control.
+- To simplify the notation, we use $Y_{it}^\ast(\infty)$ as the control.
 
 
 ## Estimand
 
 - The individual treatment effect:
 $$
-Y_{it}(r) - Y_{it}(\infty), r = q, \cdots, T.
+Y_{it}^\ast(r) - Y_{it}^\ast(\infty), r = q, \cdots, T.
 $$
 - The average treatment effect on treated in period $r$:
 $$
-\tau_t(r) = \mathbb{E}[Y_{it}(r) - Y_{it}(\infty) | G_i = r].
+\tau_t(r) = \mathbb{E}[Y_{it}^\ast(r) - Y_{it}^\ast(\infty) | G_i = r].
 $$
 
 
@@ -288,7 +309,7 @@ $$
 - __Assumption: No anticipation__ 
   - For treatment timing groups $r = q, q + 1, \cdots, T$:
   $$
-  \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i] = 0,
+  \mathbb{E}[Y_{it}^\ast(r) - Y_{it}^\ast(\infty)| G_i] = 0,
   $$
   for $t < r$.
 
@@ -298,11 +319,11 @@ $$
 - __Assumption: Common trend__
   - For $t = 2, \cdots, T$:
   $$
-  \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty) | G_i] = \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)] = \theta_t.
+  \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty) | G_i] = \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty)] = \theta_t.
   $$
 - This is equivalent to:
 $$
-\mathbb{E}[Y_{it}(\infty) - Y_{i, t - 1}(\infty) | G_i] = \mathbb{E}[Y_{it}(\infty) - Y_{i, t - 1}(\infty)].
+\mathbb{E}[Y_{it}^\ast(\infty) - Y_{i, t - 1}(\infty) | G_i] = \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i, t - 1}(\infty)].
 $$
 
 
@@ -311,7 +332,7 @@ $$
 - Let $g_{i, r} = 1\{G_i = r\}$.
 - The observed outcome is:
 $$
-Y_{it} = Y_{i1}(\infty) + [Y_{it}(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot [Y_{is}(r) - Y_{is}(\infty)].
+Y_{it} = Y_{i1}(\infty) + [Y_{it}^\ast(\infty) - Y_{i1}(\infty)] + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot [Y_{is}(r) - Y_{is}(\infty)].
 $$
 
 ## Conditional expectation
@@ -320,7 +341,7 @@ $$
 $$
 \begin{split}
 &\mathbb{E}[Y_{it} | G_i]\\
-&= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i]\\
+&= \mathbb{E}[Y_{i1}(\infty)| G_i] + \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty)| G_i]\\
 &+ \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} f_{s, t} \cdot \mathbb{E}[Y_{is}(r) - Y_{is}(\infty)| G_i]\\
 &= \lambda + \sum_{r = q}^T g_{i, r} \cdot \xi_r + \sum_{s = 2}^T f_{s, t} \theta_s + \sum_{r = q}^{T} \sum_{s = r}^T g_{i, r} \cdot f_{s, t} \cdot \tau_s(r).
 \end{split}
@@ -348,10 +369,10 @@ $$
 
 - We can also construct the equivalent estimator of $\tau_t(r)$ by separately estimating $\tau_t(r)$ for each post-treatment period of each treatment timing group:
 $$
-\Delta Y_{it}(r) = Y_{it} - \frac{1}{r - 1} \sum_{t = 1}^{r - 1} Y_{it} = Y_{it} - \overline{Y}_{i}^{PRE},
+\Delta Y_{it}^\ast(r) = Y_{it} - \frac{1}{r - 1} \sum_{t = 1}^{r - 1} Y_{it} = Y_{it} - \overline{Y}_{i}^{PRE},
 $$
 $$
-\hat{\tau}_t^{DID}(r) = \frac{1}{N_r} \sum_{i = 1}^N g_{i, r} \cdot \Delta Y_{it}(r) - \frac{1}{N_0} \sum_{i = 1}^N g_{i, \infty} \cdot \Delta Y_{it}(r).
+\hat{\tau}_t^{DID}(r) = \frac{1}{N_r} \sum_{i = 1}^N g_{i, r} \cdot \Delta Y_{it}^\ast(r) - \frac{1}{N_0} \sum_{i = 1}^N g_{i, \infty} \cdot \Delta Y_{it}^\ast(r).
 $$
 - $\hat{\tau}_t^{OLS}(r) = \hat{\tau}_t^{TWFE}(r)$ and $\hat{\tau}_t^{DID}(r)$ are _asymptotically_ equivalent.
 
@@ -362,7 +383,7 @@ $$
   \mathbb{E}[Y_{i1}(\infty)|G_i, x] = \eta + \sum_{r = q}^T g_{i, r} \cdot \lambda_r + x' \kappa + \sum_{r = q}^T g_{i, r} \cdot x' \xi_r,
   $$
   $$
-  \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)|x] = \theta_t + x' \pi_t, t = 2, \cdots, T,
+  \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty)|x] = \theta_t + x' \pi_t, t = 2, \cdots, T,
   $$
   $$
   \tau_t(r, x) = \tau_t(r) + \Delta x(r)' \rho_t(r), r = q, \cdots, T, t = r, \cdots, T,
@@ -377,11 +398,11 @@ $$
 
 - __Assumption: Conditional no anticipation__
   $$
-  \mathbb{E}[Y_{it}(r) - Y_{it}(\infty)| G_i = r, x] = 0, t < r, r = q, \cdots, T.
+  \mathbb{E}[Y_{it}^\ast(r) - Y_{it}^\ast(\infty)| G_i = r, x] = 0, t < r, r = q, \cdots, T.
   $$
 - __Assumption: Conditional common trends__
   $$
-  \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| G_i, x] = \mathbb{E}[Y_{it}(\infty) - Y_{i1}(\infty)| x] = \theta_t(x), t = 2, \cdots, T.
+  \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty)| G_i, x] = \mathbb{E}[Y_{it}^\ast(\infty) - Y_{i1}(\infty)| x] = \theta_t(x), t = 2, \cdots, T.
   $$
 
 ## Regression funciton
