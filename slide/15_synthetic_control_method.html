@@ -3188,12 +3188,26 @@ $(document).ready(function() {
 
 <slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Synthetic Control Method</h2></hgroup><article  id="synthetic-control-method">
 
+</article></slide><slide class=""><hgroup><h2>Single Treated Unit</h2></hgroup><article  id="single-treated-unit">
+
+<ul>
+<li>DID requires to estimate: \[
+\begin{split}
+\tau_{DID} 
+&amp;= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)] \\
+&amp;- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)].
+\end{split}
+\]</li>
+<li>This requires multiple treated units and multiple control units.</li>
+<li>Even if there is only one treated unit, if there are long enough multiple periods before the treatment, one may be able to use <strong>synthetic control method</strong>.</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Setting</h2></hgroup><article  id="setting">
 
 <ul>
 <li>Imagine \(2 \times T\) design of DID.</li>
 <li>There are \(i = 1, \cdots, N + 1\) units.</li>
-<li>Only the first unit \(i = 1\) is treated since period \(T_0 + 1\):
+<li><em>Only the first unit \(i = 1\) is treated</em> since period \(T_0 + 1\):
 
 <ul>
 <li>\(G_i = 1\{i = 1\}\).</li>
@@ -3203,7 +3217,7 @@ $(document).ready(function() {
 <li>For each \(i\), we observe the outcome of interest for \(t = 1, \cdots T\):
 
 <ul>
-<li>\(Y_{it} = D_{it}Y_{it}(1)+(1 - D_{it})Y_{it}(0)\).</li>
+<li>\(Y_{it} = D_{it}Y^\ast_{it}(1)+(1 - D_{it})Y^\ast_{it}(0)\).</li>
 </ul></li>
 <li>For each \(i\), we also observe a set of \(K\) predictors of the outcomes:
 
@@ -3217,11 +3231,11 @@ $(document).ready(function() {
 
 <ul>
 <li>The effect of intervention of interest for the affected unit in period \(t &gt; T_0\): \[
-\tau_{1t} = Y_{1t}(1) - Y_{1t}(0).
+\tau_{1t} = Y^\ast_{1t}(1) - Y^\ast_{1t}(0).
 \]</li>
-<li>How do we estimate \(Y_{1t}(0)\)?</li>
+<li>Not average.</li>
+<li>How do we estimate \(Y^\ast_{1t}(0)\)?</li>
 <li>This is by nature a <em>case study</em>.</li>
-<li>How do we formalize a case study?</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Card (1990)’s case study</h2></hgroup><article  id="card-1990s-case-study">
@@ -3247,7 +3261,7 @@ These four cities were selected both because they had relatively large populatio
 
 <ul>
 <li>Find a weight \(w_i, i = 2, \cdots, N + 1\).</li>
-<li>Construct a <strong>synthetic control estimator</strong> of \(Y_{1t}(0)\) for \(t &gt; T_0\) by: \[
+<li>Construct a <strong>synthetic control estimator</strong> of \(Y^\ast_{1t}(0)\) for \(t &gt; T_0\) by: \[
 \hat{Y}_{1t}(0) = \sum_{i = 2}^{N + 1} w_i Y_{it}.
 \]</li>
 <li>Construct a <strong>synthetic control estimator</strong> of \(\tau_{1t}\) for \(t &gt; T_0\) by: \[
@@ -3305,8 +3319,9 @@ w_i \ge 0, \sum_{i = 2}^{N + 1} w_i = 1,
 </article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010">
 
 <ul>
-<li>Suppose that the control outcome follows a linear factor model: \[
-Y_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it},
+<li>Need a <em>functional-form assumption</em> on the potential outcome model.</li>
+<li>Suppose that the control outcome follows a <em>linear factor model</em>: \[
+Y^\ast_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it},
 \] where:</li>
 <li>\(\delta_t\): time trend.</li>
 <li>\(Z_i\) and \(\mu_i\): observed and unobserved factor loading.</li>
@@ -3318,38 +3333,88 @@ Y_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it},
 </article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-1">
 
 <ul>
-<li>Suppose that there exist a weight \(w^*\) such that: \[
-X_{1k} = \sum_{i = 2}^{N + 1}w_i^* X_{ik} 
-\] for \(k = 1, \cdots, K\).</li>
-<li>Moreover, suppose that \(\sum_{t = 1}^{T_0} \lambda_t&#39; \lambda_t\) is non-singular. Then, \[
-\begin{split}
-Y_{1t}(0) - \sum_{i = 2}^{N + 1} w_i^* Y_{it} &amp; = 
-\sum_{i = 2}^{N + 1} w_i^* \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n&#39; \lambda_n)^{-1} \lambda_s&#39; (\epsilon_{is} - \epsilon_{1s})\\
-&amp;- \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
-\end{split}
+<li>Suppose that there exist a weight \(w^\ast\) such that: \[
+\sum_{i = 2}^{N + 1} w_i^\ast Y_i^\ast(0) = Y_{1t}^\ast, t = 1, \cdots, T_0,
+\] and \[
+\sum_{i = 2}^{N + 1} w_i^\ast Z_i = Z_1.
 \]</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-2">
 
 <ul>
-<li>The bias is the sum of: \[
-R_{1t} = \sum_{i = 2}^{N + 1} w_i^* \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n&#39; \lambda_n)^{-1} \lambda_s&#39; \epsilon_{is},
-\] \[
-R_{2t} = -  \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n&#39; \lambda_n)^{-1} \lambda_s&#39; \epsilon_{1s},
-\] \[
-R_{3t} = - \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
+<li>Then, the prediction error at \(t &lt; T_0\) is: \[
+\begin{split}
+&amp;Y_{1t}^\ast(0) - \sum_{i = 2}^{N + 1} w_i^\ast Y_i\\
+&amp;=\theta_t\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&amp;+\lambda_t \left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right)\\
+&amp;+\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it}).
+\end{split}
 \]</li>
-<li>For \(t &gt; T_0\), \(R_{2t}\) and \(R_{3t}\) are mean zero but \(R_{1t}\) is not because \(w^*\) and \(\epsilon_s\) are correlated.</li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-3">
 
 <ul>
+<li>For the control period \(t = 1, \cdots, T_0\): \[
+\begin{split}
+&amp;\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\\
+&amp;= \boldsymbol{\theta}\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&amp;+ \boldsymbol{\lambda} \left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right)\\
+&amp;+\sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i).
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-4">
+
+<ul>
+<li>Solving the previous equation for the unobserved term gives: \[
+\begin{split}
+\left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right) &amp; = (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \left(\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\right)\\
+&amp;- (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \boldsymbol{\theta}\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right) \\
+&amp;- (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i).
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-5">
+
+<ul>
+<li>Inserting this into the prediction error gives: \[
+\begin{split}
+&amp;Y_{1t}^\ast(0) - \sum_{i = 2}^{N + 1} w_i^\ast Y_i\\
+&amp;= \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \left(\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\right)\\
+&amp;+ (\theta_t - \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39;)\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&amp;- \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i) +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it}).
+\end{split}
+\]</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-6">
+
+<p>\[
+\begin{split}
+&amp;= - \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i) +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it})\\
+&amp;= - \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \boldsymbol{\epsilon}_1\\
+&amp;+ \lambda_t (\boldsymbol{\lambda}&#39; \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}&#39; \sum_{i = 2}^{N + 1} w_i^\ast \boldsymbol{\epsilon}_i \\
+&amp; +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it})
+\end{split}
+\]</p>
+
+<ul>
+<li>The first term is mean zero.</li>
+<li>The third term is mean zero because \(w_i^\ast\) contains information on \(t \le T_0\) and independent of errors at \(t &gt; T_0\).</li>
+<li>The second term may not be mean zero: bias term.</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-7">
+
+<ul>
 <li>Suppose that the \(p\)-th moment of \(|\epsilon_{it}|\) exists.</li>
 <li>Let \(m_{p,it} = \mathbb{E}|\epsilon_{it}|^p\), \(m_{p,i} = 1/T_0 \sum_{t = 1}^{T_0} m_{p, it}\), \(\overline{m}_p = \max_{i = 2, \cdots, N + 1} m_{p, i}\).</li>
 <li>Then, we can bound the bias by: \[
-\mathbb{E}|R_{1t}| \lesssim \max\{\frac{\overline{m}_p^{1/p}}{T_0^{1 - 1/p}},  \frac{\overline{m}_2^{1/2}}{T_0^{1/2}}\}.
+\mathbb{E}|bias_t| \lesssim \max\{\frac{\overline{m}_p^{1/p}}{T_0^{1 - 1/p}},  \frac{\overline{m}_2^{1/2}}{T_0^{1/2}}\}.
 \]</li>
 <li>The bias is smaller if:
 
@@ -3359,7 +3424,7 @@ R_{3t} = - \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
 </ul></li>
 </ul>
 
-</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-4">
+</article></slide><slide class=""><hgroup><h2>Justification in Abadie et al. (2010)</h2></hgroup><article  id="justification-in-abadie-et-al.-2010-8">
 
 <ul>
 <li>Then, should we just take a long enough pre-treatment period?
@@ -3368,6 +3433,13 @@ R_{3t} = - \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
 <li>Not necessarily true, because the model is more likely to be misspecified if the data goes back to the past.</li>
 <li>Then, the assumption of the presence of perfect-match \(w_i^*\) will be violated.</li>
 </ul></li>
+<li>Limitations:
+
+<ul>
+<li>It relies on the functional-form assumption on the potential outcome model.</li>
+<li>It relies on the assumption that \(w_i^\ast\) exists, which may not be true.</li>
+<li>It does not allow an inference based on the sampling-based uncertainty.</li>
+</ul></li>
 </ul>
 
 </article></slide><slide class=""><hgroup><h2>Calculate p-value</h2></hgroup><article  id="calculate-p-value">
@@ -3375,7 +3447,7 @@ R_{3t} = - \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
 <ul>
 <li>Use a randomization test.</li>
 <li>Abadie et al. (2010) suggest a test statistics measuring the ratio of post-treatment fit relative to the pre-intervention fit.</li>
-<li>Consider a placebo treatment to unit \(i\) and \(\hat{Y}_{it}(0)\) is the SC estimator of \(Y_{it}(0)\) for \(t &gt; T_0\).</li>
+<li>Consider a placebo treatment to unit \(i\) and \(\hat{Y}_{it}(0)\) is the SC estimator of \(Y^\ast_{it}(0)\) for \(t &gt; T_0\).</li>
 <li>Consider: \[
 R_i(t_1, t_2) = \Bigg(\frac{1}{t_2 - t_1 + 1} \sum_{t = t_1}^{t_2} [Y_{it} - \hat{Y}_{it}(0)]^2 \Bigg)^{1/2},
 \] \[
@@ -3576,7 +3648,7 @@ w_i \ge 0, \sum_{i = 1}^{N_0} w_i = 1.
 
 <ul>
 <li>Suppose that the control outcome follows a linear factor model: \[
-Y_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it}.
+Y^\ast_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it}.
 \]</li>
 <li>Synthetic DID works if the combination of i) double differencing, ii) the unit re-weighting, and iii) the time re-weighting enables us to trace out \(\lambda_t \mu_i\).</li>
 <li>Formal asymptotic result is found in Arkhangelsky et al. (2021).</li>

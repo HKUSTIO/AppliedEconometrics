@@ -62,16 +62,29 @@ $(document).ready(function() {
 
 # Synthetic Control Method
 
+## Single Treated Unit
+
+- DID requires to estimate:
+$$
+\begin{split}
+\tau_{DID} 
+&= [\mathbb{E}(Y_i| G_i = 1, T_i = 1) - \mathbb{E}(Y_i| G_i = 1, T_i = 0)] \\
+&- [\mathbb{E}(Y_i| G_i = 0, T_i = 1) - \mathbb{E}(Y_i| G_i = 0, T_i = 0)].
+\end{split}
+$$
+- This requires multiple treated units and multiple control units.
+- Even if there is only one treated unit, if there are long enough multiple periods before the treatment, one may be able to use __synthetic control method__.
+
 ## Setting
 
 - Imagine $2 \times T$ design of DID.
 - There are $i = 1, \cdots, N + 1$ units.
-- Only the first unit $i = 1$ is treated since period $T_0 + 1$: 
+- _Only the first unit $i = 1$ is treated_ since period $T_0 + 1$: 
   - $G_i = 1\{i = 1\}$.
   - $D_{it} = G_i \cdot 1\{t > T_0\}$.
 - Units of $i = 2, \cdots, N + 1$ are a set of potential comparisons. 
 - For each $i$, we observe the outcome of interest for $t = 1, \cdots T$:
-  - $Y_{it} = D_{it}Y_{it}(1)+(1 - D_{it})Y_{it}(0)$.
+  - $Y_{it} = D_{it}Y^\ast_{it}(1)+(1 - D_{it})Y^\ast_{it}(0)$.
 - For each $i$, we also observe a set of $K$ predictors of the outcomes:
   - $X_{1i}, \cdots , X_{Ki}$.
   - This may include the pre-intervention values of $Y_{it}$ for $t \le T_0$.
@@ -80,11 +93,11 @@ $(document).ready(function() {
 
 - The effect of intervention of interest for the affected unit in period $t > T_0$:
 $$
-\tau_{1t} = Y_{1t}(1) - Y_{1t}(0).
+\tau_{1t} = Y^\ast_{1t}(1) - Y^\ast_{1t}(0).
 $$
-- How do we estimate $Y_{1t}(0)$?
+- Not average.
+- How do we estimate $Y^\ast_{1t}(0)$?
 - This is by nature a _case study_.
-- How do we formalize a case study?
 
 ## Card (1990)'s case study
 
@@ -102,7 +115,7 @@ These four cities were selected both because they had relatively large populatio
 ## Constructing a synthetic control
 
 - Find a weight $w_i, i = 2, \cdots, N + 1$.
-- Construct a __synthetic control estimator__ of $Y_{1t}(0)$ for $t > T_0$ by:
+- Construct a __synthetic control estimator__ of $Y^\ast_{1t}(0)$ for $t > T_0$ by:
 $$
 \hat{Y}_{1t}(0) = \sum_{i = 2}^{N + 1} w_i Y_{it}.
 $$
@@ -162,9 +175,10 @@ with positive constants $v_k$ for $k = 1, \cdots, K$ as hyper parameters.
 
 ## Justification in Abadie et al. (2010)
 
-- Suppose that the control outcome follows a linear factor model:
+- Need a _functional-form assumption_ on the potential outcome model.
+- Suppose that the control outcome follows a _linear factor model_:
 $$
-Y_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it},
+Y^\ast_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it},
 $$
 where:
 - $\delta_t$: time trend.
@@ -175,33 +189,76 @@ where:
 
 ## Justification in Abadie et al. (2010)
 
-- Suppose that there exist a weight $w^*$ such that:
+- Suppose that there exist a weight $w^\ast$ such that:
 $$
-X_{1k} = \sum_{i = 2}^{N + 1}w_i^* X_{ik} 
+\sum_{i = 2}^{N + 1} w_i^\ast Y_i^\ast(0) = Y_{1t}^\ast, t = 1, \cdots, T_0,
 $$
-for $k = 1, \cdots, K$.
-- Moreover, suppose that $\sum_{t = 1}^{T_0} \lambda_t' \lambda_t$ is non-singular. Then,
+and
+$$
+\sum_{i = 2}^{N + 1} w_i^\ast Z_i = Z_1.
+$$
+
+## Justification in Abadie et al. (2010)
+
+- Then, the prediction error at $t < T_0$ is:
 $$
 \begin{split}
-Y_{1t}(0) - \sum_{i = 2}^{N + 1} w_i^* Y_{it} & = 
-\sum_{i = 2}^{N + 1} w_i^* \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n' \lambda_n)^{-1} \lambda_s' (\epsilon_{is} - \epsilon_{1s})\\
-&- \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
+&Y_{1t}^\ast(0) - \sum_{i = 2}^{N + 1} w_i^\ast Y_i\\
+&=\theta_t\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&+\lambda_t \left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right)\\
+&+\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it}).
 \end{split}
 $$
 
 ## Justification in Abadie et al. (2010)
 
-- The bias is the sum of:
+- For the control period $t = 1, \cdots, T_0$:
 $$
-R_{1t} = \sum_{i = 2}^{N + 1} w_i^* \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n' \lambda_n)^{-1} \lambda_s' \epsilon_{is},
+\begin{split}
+&\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\\
+&= \boldsymbol{\theta}\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&+ \boldsymbol{\lambda} \left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right)\\
+&+\sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i).
+\end{split}
 $$
+
+## Justification in Abadie et al. (2010)
+
+- Solving the previous equation for the unobserved term gives:
 $$
-R_{2t} = -  \sum_{s = 1}^{T_0} \lambda_t (\sum_{n = 1}^{T_0} \lambda_n' \lambda_n)^{-1} \lambda_s' \epsilon_{1s},
+\begin{split}
+\left(\mu_1 - \sum_{i = 2}^{N + 1} \mu_i \right) & = (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \left(\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\right)\\
+&- (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \boldsymbol{\theta}\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right) \\
+&- (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i).
+\end{split}
 $$
+
+## Justification in Abadie et al. (2010)
+
+- Inserting this into the prediction error gives:
 $$
-R_{3t} = - \sum_{i = 2}^{N + 1}w_i^*(\epsilon_{it} - \epsilon_{1t}).
+\begin{split}
+&Y_{1t}^\ast(0) - \sum_{i = 2}^{N + 1} w_i^\ast Y_i\\
+&= \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \left(\mathbf{Y}_1 - \sum_{i = 2}^{N + 1} w_i^\ast \mathbf{Y}_i\right)\\
+&+ (\theta_t - \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}')\left(Z_1 - \sum_{i = 2}^{N + 1} w_i^\ast Z_i\right)\\
+&- \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i) +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it}).
+\end{split}
 $$
-- For $t > T_0$, $R_{2t}$ and $R_{3t}$ are mean zero but $R_{1t}$ is not because $w^*$ and $\epsilon_s$ are correlated.
+
+## Justification in Abadie et al. (2010)
+
+$$
+\begin{split}
+&= - \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \sum_{i = 2}^{N + 1} w_i^\ast (\boldsymbol{\epsilon}_1 - \boldsymbol{\epsilon}_i) +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it})\\
+&= - \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \boldsymbol{\epsilon}_1\\
+&+ \lambda_t (\boldsymbol{\lambda}' \boldsymbol{\lambda})^{-1} \boldsymbol{\lambda}' \sum_{i = 2}^{N + 1} w_i^\ast \boldsymbol{\epsilon}_i \\
+& +\sum_{i = 2}^{N + 1} w_i^\ast (\epsilon_{1t} - \epsilon_{it})
+\end{split}
+$$
+
+- The first term is mean zero.
+- The third term is mean zero because $w_i^\ast$ contains information on $t \le T_0$ and independent of errors at $t > T_0$.
+- The second term may not be mean zero: bias term.
 
 ## Justification in Abadie et al. (2010)
 
@@ -209,7 +266,7 @@ $$
 - Let $m_{p,it} = \mathbb{E}|\epsilon_{it}|^p$, $m_{p,i} = 1/T_0 \sum_{t = 1}^{T_0} m_{p, it}$, $\overline{m}_p = \max_{i = 2, \cdots, N + 1} m_{p, i}$.
 - Then, we can bound the bias by:
 $$
-\mathbb{E}|R_{1t}| \lesssim \max\{\frac{\overline{m}_p^{1/p}}{T_0^{1 - 1/p}},  \frac{\overline{m}_2^{1/2}}{T_0^{1/2}}\}.
+\mathbb{E}|bias_t| \lesssim \max\{\frac{\overline{m}_p^{1/p}}{T_0^{1 - 1/p}},  \frac{\overline{m}_2^{1/2}}{T_0^{1/2}}\}.
 $$
 - The bias is smaller if:
     - Pre-treatment period $T_0$ is longer.
@@ -220,12 +277,16 @@ $$
 - Then, should we just take a long enough pre-treatment period?
     - Not necessarily true, because the model is more likely to be misspecified if the data goes back to the past.
     - Then, the assumption of the presence of perfect-match $w_i^*$ will be violated.
+- Limitations:
+    - It relies on the functional-form assumption on the potential outcome model.
+    - It relies on the assumption that $w_i^\ast$ exists, which may not be true.
+    - It does not allow an inference based on the sampling-based uncertainty.
 
 ## Calculate p-value
 
 - Use a randomization test.
 - Abadie et al. (2010) suggest a test statistics measuring the ratio of post-treatment fit relative to the pre-intervention fit.
-- Consider a placebo treatment to unit $i$ and $\hat{Y}_{it}(0)$ is the SC estimator of $Y_{it}(0)$ for $t > T_0$.
+- Consider a placebo treatment to unit $i$ and $\hat{Y}_{it}(0)$ is the SC estimator of $Y^\ast_{it}(0)$ for $t > T_0$.
 - Consider:
 $$
 R_i(t_1, t_2) = \Bigg(\frac{1}{t_2 - t_1 + 1} \sum_{t = t_1}^{t_2} [Y_{it} - \hat{Y}_{it}(0)]^2 \Bigg)^{1/2},
@@ -421,7 +482,7 @@ knitr::include_graphics("../figuretable/13_fig_6.png")
 
 - Suppose that the control outcome follows a linear factor model:
 $$
-Y_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it}.
+Y^\ast_{it}(0) = \delta_t + \theta_t Z_i + \lambda_t \mu_i + \epsilon_{it}.
 $$
 - Synthetic DID works if the combination of i) double differencing, ii) the unit re-weighting, and iii) the time re-weighting enables us to trace out $\lambda_t \mu_i$.
 - Formal asymptotic result is found in Arkhangelsky et al. (2021).
