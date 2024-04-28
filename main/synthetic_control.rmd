@@ -191,7 +191,7 @@ Synth::path.plot(
 Synth::gaps.plot(
   synth.res = result, 
   dataprep.res = df, 
-  Ylab = "real per-capita GDP (1986 USD, thousand",
+  Ylab = "real per-capita GDP (1986 USD, thousand)",
   Xlab = "year", 
   Ylim = 
     c(
@@ -233,6 +233,15 @@ result_did <-
 plot(result_did)
 ```
 
+```{r}
+result_did
+vcov(
+  result_did,
+  method = "placebo"
+) %>%
+sqrt()
+```
+
 ## DID: weight
 
 ```{r}
@@ -253,6 +262,15 @@ result_sc <-
 plot(result_sc)
 ```
 
+```{r}
+result_sc
+vcov(
+  result_sc,
+  method = "placebo"
+) %>%
+sqrt()
+```
+
 ## SCM: weight
 
 ```{r}
@@ -271,6 +289,14 @@ result_synthdid <-
     T0 = df$T0
   )
 plot(result_synthdid)
+```
+
+```{r}
+vcov(
+  result_synthdid,
+  method = "placebo"
+) %>%
+sqrt()
 ```
 
 ## Synthetic DID: weight
