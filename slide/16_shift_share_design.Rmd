@@ -99,9 +99,9 @@ $$
 
 ## Share-shift design
 
-- What are identifying assumptions forf this estimator? 
-- Share-vew: assume the shares $z_{kl}$ are exogenous (Goldsmith-Pinkham et al. 2020).
-- Shock-view: assume the shocks $g_{kj}$ are exogenous (Borusyak et al 2021).
+- What are identifying assumptions for this estimator? 
+- _Share-view_: assume the shares $z_{kl}$ are exogenous (Goldsmith-Pinkham et al. 2020).
+- _Shock-view_: assume the shocks $g_{kj}$ are exogenous (Borusyak et al 2021).
 - They differ in the assumptions and valid inference.
 
 ## Setting
