@@ -26,7 +26,7 @@ library(modelsummary)
 color_main <- scales::viridis_pal(option = "C")(1)
 ```
 
-# Simulation
+# Generating data
 
 ## set parameters
 
@@ -36,10 +36,10 @@ L <- 100
 T <- 2
 K <- 2
 beta <- 1
-sigma <-c(0.1, 0.1, 1)
+sigma <-c(1, 1, 1)
 ```
 
-## Draw data
+## Draw shares and shocks
 
 ```{r}
 z_lk0 <-
@@ -57,9 +57,6 @@ g_kt <-
   ) %>%
   dplyr::mutate(g_kt = rnorm(t))
 ```
-
-
-## Draw data
 
 ```{r}
 df <- 
@@ -82,12 +79,13 @@ df <-
   ) 
 ```
 
-## Draw data
-
 ```{r}
 df <-
   df %>%
-  dplyr::group_by(t, l) %>%
+  dplyr::group_by(
+    t, 
+    l
+  ) %>%
   dplyr::mutate(
     z_lk0 = z_lk0 / sum(z_lk0),
     z_lkt = z_lkt / sum(z_lkt),
@@ -100,11 +98,19 @@ df <-
 ```{r}
 df_lt <-
   df %>%
-  dplyr::mutate(g_tilde_lkt = g_lkt - g_kt) %>%
-  dplyr::group_by(l, t) %>%
+  dplyr::mutate(
+    g_tilde_lkt = g_lkt - g_kt
+  ) %>%
+  dplyr::group_by(
+    l, 
+    t
+  ) %>%
   dplyr::summarise(
     dplyr::across(
-      c(x_lt, g_tilde_lkt),
+      c(
+        x_lt, 
+        g_tilde_lkt
+      ),
       mean
     ),
     .groups = "drop"
@@ -132,8 +138,13 @@ modelsummary::modelsummary(result_ols)
 ```{r}
 b_lt <-
   df %>%
-  dplyr::group_by(l, t) %>%
-  dplyr::summarise(b_lt = sum(z_lk0 * g_kt)) %>%
+  dplyr::group_by(
+    l, 
+    t
+  ) %>%
+  dplyr::summarise(
+    b_lt = sum(z_lk0 * g_kt)
+  ) %>%
   dplyr::ungroup()
 ```
 
@@ -143,7 +154,14 @@ b_lt <-
 ```{r}
 result_first_stage <-
   df_lt %>%
-  dplyr::left_join(b_lt, by = c("l", "t")) %>%
+  dplyr::left_join(
+    b_lt, 
+    by = 
+      c(
+        "l", 
+        "t"
+      )
+  ) %>%
   lm(
     formula = x_lt ~ b_lt  
   )
@@ -155,7 +173,14 @@ modelsummary::modelsummary(result_first_stage)
 ```{r}
 result_tsls <-
   df_lt %>%
-  dplyr::left_join(b_lt, by = c("l", "t")) %>%
+  dplyr::left_join(
+    b_lt, 
+    by = 
+      c(
+        "l", 
+        "t"
+      )
+  ) %>%
   estimatr::iv_robust(
     formula = y_lt ~ x_lt | b_lt
   )
