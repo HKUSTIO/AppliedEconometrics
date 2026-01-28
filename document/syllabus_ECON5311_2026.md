@@ -61,7 +61,7 @@ R with RStudio
 
 Students in Hong Kong are not allowed to attend the class online. Only students outside Hong Kong who got the approval in advance can do so. The online students have to voice up to ask questions and participate in the classroom discussion. I treat in-class and online students equally in the evaluation. Because the contribution to the classroom discussion shares a substantial portion of the evaluation, I recommend online students to do their best to actively participate in the classroom discussion.
 
-Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
+Approximately A range for >= 85, B range for >= 70, and C range for >= 50.
 
 1. Assignment 20% (ILO 1,2,3,4,5): I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown/Quarto and submit the original Rmd/Qmd file and the compiled HTML file. I share the submitted solutions with the other students for their reference.
    - Success criterion: Submit both the source file (Rmd/Qmd) and compiled HTML by the deadline; the document compiles without errors and the analysis is reproducible and clearly explained.
