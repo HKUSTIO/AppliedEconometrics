@@ -82,8 +82,8 @@ Approximately A range for >= 85, B range for >= 70, and C range for >= 50.
 
 The weekly schedule is tentative and may change.
 
-- Potential outcome: Week 1
-- Assignment mechanism: Week 2
+- Project management and effective use of AI: Week 1
+- Potential outcome and assignment mechanism: Week 2
 - Classical randomized experiments
   - Completely randomized experiment: Week 3
   - Stratified randomized experiment: Week 4
