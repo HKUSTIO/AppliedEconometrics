@@ -63,8 +63,8 @@ Students in Hong Kong are not allowed to attend the class online. Only students 
 
 Approximately A range for >= 85, B range for >= 70, and C range for >= 50.
 
-1. Assignment 20% (ILO 1,2,3,4,5): I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown/Quarto and submit the original Rmd/Qmd file and the compiled HTML file. I share the submitted solutions with the other students for their reference.
-   - Success criterion: Submit both the source file (Rmd/Qmd) and compiled HTML by the deadline; the document compiles without errors and the analysis is reproducible and clearly explained.
+1. Assignment 20% (ILO 1,2,3,4,5): I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown/Quarto and submit the original Rmd/Qmd file and the compiled HTML file in a project repository and push it to GitHub Education page.
+   - Success criterion: Submit both the source file (Rmd/Qmd) and compiled HTML by the deadline; the document compiles without errors and the analysis is reproducible and clearly explained; modern project management and effective use of AI are evaluated from the submitted repository contents (file structure, documentation, configuration, reproducibility) and the git history (commit messages, incremental development, traceability of changes).
 
 2. Participation 20% (ILO 1,5): Every time you ask a question during the class, you will earn 1 point up to 20 points. To claim a point, you have to note the question and answer in the designated channel of the Discord server. The point per class is up to 2 points.
    - Success criterion: Ask a substantive course-related question and post a clear question-and-answer note in the designated Discord channel (max 2 points per class).
