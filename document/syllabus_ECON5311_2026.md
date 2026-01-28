@@ -64,14 +64,19 @@ Students in Hong Kong are not allowed to attend the class online. Only students 
 Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
 
 1. Assignment 20% (ILO 1,2,3,4,5): I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown/Quarto and submit the original Rmd/Qmd file and the compiled HTML file. I share the submitted solutions with the other students for their reference.
+   - Success criterion: Submit both the source file (Rmd/Qmd) and compiled HTML by the deadline; the document compiles without errors and the analysis is reproducible and clearly explained.
 
 2. Participation 20% (ILO 1,5): Every time you ask a question during the class, you will earn 1 point up to 20 points. To claim a point, you have to note the question and answer in the designated channel of the Discord server. The point per class is up to 2 points.
+   - Success criterion: Ask a substantive course-related question and post a clear question-and-answer note in the designated Discord channel (max 2 points per class).
 
 3. Presentation 10% (ILO 1,5,6): 10% x 1. Each student picks up an empirical microeconomics paper published in the top 5 journals since 2010 and discusses the article in the classroom. The student summarizes the motivation, questions, and findings of the paper. Then, the student lists up the empirical claims and explains the methods the authors used to support the claims, the assumptions made for the methods, and the arguments to justify the assumptions. Finally, the student critically evaluates the authors’ arguments. The time for each presentation depends on the classroom size.
+   - Success criterion: Present an eligible paper and cover (i) motivation, questions, findings, (ii) empirical claims and supporting methods with assumptions and justification, and (iii) a critical evaluation, within the allotted time.
 
 4. Closed-book Midterm exam 20% (ILO 1,2) (End of March): Analytical problems regarding the econometric methods taught in the course. 
+   - Success criterion: Provide correct solutions with clear derivations and explanations, using appropriate notation.
 
 5. Closed-book Final exam 30% (ILO 1,2,5) (Exam period): Analytical problems regarding the econometric methods taught in the course and a discussion problem about an empirical microeconomics paper.
+   - Success criterion: Provide correct analytical solutions and a well-reasoned, clearly written discussion of the assigned paper/question.
 
 ## Schedule
 
