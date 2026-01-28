@@ -1,6 +1,6 @@
 # ECON6120T Applied Micro-econometrics (4 units)
 
-2023/2024 Spring Semester  
+2025/2026 Spring Semester  
 Department of Economics, Hong Kong University of Science and Technology
 
 ## Instructor Information
@@ -37,7 +37,49 @@ The course adopts the following approaches to meet the objectives:
 
 ### Class Time
 
-Tue & Thu, 15:00-16:50. Make sure to have lunch before the class because the school prohibits eating and drinking in the classroom.
+Tue, 9:00-12:50. We will have a break for snacks in the middle of the class.
+
+## Required Software
+
+R with RStudio
+
+## Evaluation
+
+Students in Hong Kong are not allowed to attend the class online. Only students outside Hong Kong who got the approval in advance can do so. The online students have to voice up to ask questions and participate in the classroom discussion. I treat in-class and online students equally in the evaluation. Because the contribution to the classroom discussion shares a substantial portion of the evaluation, I recommend online students to do their best to actively participate in the classroom discussion.
+
+Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
+
+1. Assignment 50%: I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown and submit the original Rmd file and the compiled HTML file. I share the submitted solutions with the other students for their reference.
+2. Participation 30%: Every time you ask a question during the class, you will earn 1 point up to 30 points. To claim a point, you have to note the question and answer in the designated channel of the Discord server. The point per class is up to 3 points.
+3. Presentation 20%: 10% x 2. Each student picks up an empirical microeconomics paper published in the top 5 journals since 2010 and discusses the article in the classroom. The student summarizes the motivation, questions, and findings of the paper. Then, the student lists up the empirical claims and explains the methods the authors used to support the claims, the assumptions made for the methods, and the arguments to justify the assumptions. Finally, the student critically evaluates the authors’ arguments. The time for each presentation depends on the classroom size.
+
+## Schedule
+
+The weekly schedule is tentative and may change.
+
+- Potential outcome: Week 1
+- Assignment mechanism: Week 2
+- Classical randomized experiments
+  - Completely randomized experiment: Week 3
+  - Stratified randomized experiment: Week 4
+  - Clustered randomized experiment: Week 5
+- Regular assignment mechanism
+  - Without noncompliers: Week 6
+  - With noncompliers: Week 7
+- Regression discontinuity
+  - Basics: Week 8
+  - Advanced: Week 9
+- Difference-in-difference
+  - Basics: Week 10
+  - Advanced: Week 11
+- Other topics
+  - Multiple testing: Week 12
+  - Heterogeneous treatment effects: Week 13
+- Presentations and discussions
+
+## Academic Integrity
+
+Without academic integrity, there is no serious learning. Thus, you are expected to hold the highest standard of academic integrity in the course. You are encouraged to study and do homework in groups. However, no cheating, plagiarism will be tolerated. Anyone caught cheating, plagiarism will fail the course. Please make sure adhere to the HKUST Academic Honor Code at all time (see http://www.ust.hk/vpaao/integrity/).
 
 ### Course Materials
 
@@ -179,45 +221,5 @@ I update the reference during the semester.
 - Hadley Wickham and Garrett Grolemund, R for Data Science. https://r4ds.had.co.nz/
 - Hadley Wickham, R Packages. https://r-pkgs.org/
 
-## Required Software
 
-R with RStudio
-
-## Evaluation
-
-Students in Hong Kong are not allowed to attend the class online. Only students outside Hong Kong who got the approval in advance can do so. The online students have to voice up to ask questions and participate in the classroom discussion. I treat in-class and online students equally in the evaluation. Because the contribution to the classroom discussion shares a substantial portion of the evaluation, I recommend online students to do their best to actively participate in the classroom discussion.
-
-Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
-
-1. Assignment 50%: I will assign approximately ten pieces of homework. The score is based on the best 5 submissions. Students have to write the solution in Rmarkdown and submit the original Rmd file and the compiled HTML file. I share the submitted solutions with the other students for their reference.
-2. Participation 30%: Every time you ask a question during the class, you will earn 1 point up to 30 points. To claim a point, you have to note the question and answer in the designated channel of the Discord server. The point per class is up to 3 points.
-3. Presentation 20%: 10% x 2. Each student picks up an empirical microeconomics paper published in the top 5 journals since 2010 and discusses the article in the classroom. The student summarizes the motivation, questions, and findings of the paper. Then, the student lists up the empirical claims and explains the methods the authors used to support the claims, the assumptions made for the methods, and the arguments to justify the assumptions. Finally, the student critically evaluates the authors’ arguments. The time for each presentation depends on the classroom size.
-
-## Schedule
-
-The weekly schedule is tentative and may change.
-
-- Potential outcome: Week 1
-- Assignment mechanism: Week 2
-- Classical randomized experiments
-  - Completely randomized experiment: Week 3
-  - Stratified randomized experiment: Week 4
-  - Clustered randomized experiment: Week 5
-- Regular assignment mechanism
-  - Without noncompliers: Week 6
-  - With noncompliers: Week 7
-- Regression discontinuity
-  - Basics: Week 8
-  - Advanced: Week 9
-- Difference-in-difference
-  - Basics: Week 10
-  - Advanced: Week 11
-- Other topics
-  - Multiple testing: Week 12
-  - Heterogeneous treatment effects: Week 13
-- Presentations and discussions
-
-## Academic Integrity
-
-Without academic integrity, there is no serious learning. Thus, you are expected to hold the highest standard of academic integrity in the course. You are encouraged to study and do homework in groups. However, no cheating, plagiarism will be tolerated. Anyone caught cheating, plagiarism will fail the course. Please make sure adhere to the HKUST Academic Honor Code at all time (see http://www.ust.hk/vpaao/integrity/).
 
