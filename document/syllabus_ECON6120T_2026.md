@@ -25,13 +25,18 @@ The prerequisite is ECON 5300 Econometrics. The students are also recommended to
 
 ### Course objectives and intended learning outcomes
 
-This course teaches classical and recent applied econometric methods in empirical microeconomics for Ph.D. students. The learning goal of this course is to be able to understand, design, and implement effective empirical strategies to support empirical claims, particularly causal claims, at the level required for professional researchers of empirical microeconomics. These empirical strategies include randomized experiments with and without compliance, regression discontinuity, the difference-in-difference, and recent techniques such as causal machine learning. In addition, I expect students to understand how to write code in R to perform simulation, estimation, and inference. Finally, I also expect students to learn how to read and present empirical microeconomics papers critically.
+This course teaches classical and recent applied econometric methods in empirical microeconomics for Ph.D. students. The learning goal of this course is to be able to understand, design, and implement effective empirical strategies to support empirical claims, particularly causal claims, at the level required for professional researchers of empirical microeconomics. These empirical strategies include randomized experiments with and without compliance, regression discontinuity, the difference-in-difference, and recent techniques such as causal machine learning. I also expect students to learn how to read and present empirical microeconomics papers critically. In addition, I expect students to understand how to write code in R or Python to perform simulation, estimation, and inference. To run applied microeconomics projects, I expect students to learn how to manage a data science project using modern tools including git/GitHub, VS Code/Cursor, and AI.
 
 Intended learning outcomes (ILOs)
 
 1. Understand, design, and implement effective empirical strategies to support empirical claims, particularly causal claims, at the level required for professional researchers of empirical microeconomics.
-2. Understand how to write code in R to perform simulation, estimation, and inference.
-3. Read and present empirical microeconomics papers critically.
+
+2. Read and present empirical microeconomics papers critically.
+
+3. Understand how to write code in R or Python to perform simulation, estimation, and inference.
+
+4. Manage a data science project using modern tools including git/GitHub, VS Code/Cursor, and AI.
+
 
 ### Teaching and leanrning activities
 
