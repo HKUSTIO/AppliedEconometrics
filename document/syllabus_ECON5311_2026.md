@@ -69,9 +69,9 @@ Approximately A range for >= 90, B range for >= 80, and C range for >= 50.
 
 3. Presentation 10% (ILO 1,5,6): 10% x 1. Each student picks up an empirical microeconomics paper published in the top 5 journals since 2010 and discusses the article in the classroom. The student summarizes the motivation, questions, and findings of the paper. Then, the student lists up the empirical claims and explains the methods the authors used to support the claims, the assumptions made for the methods, and the arguments to justify the assumptions. Finally, the student critically evaluates the authors’ arguments. The time for each presentation depends on the classroom size.
 
-4. Midterm exam 20% (ILO 1,2) (End of March): Analytical problems regarding the econometric methods taught in the course.
+4. Closed-book Midterm exam 20% (ILO 1,2) (End of March): Analytical problems regarding the econometric methods taught in the course. 
 
-5. Final exam 30% (ILO 1,2,5) (Exam period): Analytical problems regarding the econometric methods taught in the course and a discussion problem about an empirical microeconomics paper.
+5. Closed-book Final exam 30% (ILO 1,2,5) (Exam period): Analytical problems regarding the econometric methods taught in the course and a discussion problem about an empirical microeconomics paper.
 
 ## Schedule
 
