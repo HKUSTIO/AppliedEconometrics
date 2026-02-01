@@ -152,7 +152,7 @@ lim_mean_y %>%
 
 # Analysis
 
-## Estmiating with `rdrobust` package
+## Estimating with `rdrobust` package
 
 By specifying the outcome variable `y` and the score variable `x` to the `rdrobust` function, a list of results can be obtained. One of the current inconveniences of `rdrobust` is that it does not allow for formulation using formulas like other regression analysis packages.
 

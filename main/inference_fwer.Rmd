@@ -15,7 +15,7 @@ output:
                  # "espresso", "zenburn", "haddock", "textmate"
     df_print: paged
     code_folding: show
-date: 'Lastu pdate: `r Sys.Date()`'
+date: 'Last Update: `r Sys.Date()`'
 ---
 
 In this report, we introduce the problem of multiple testing and methods to control FWER.
