@@ -71,9 +71,9 @@ $(document).ready(function() {
 $$
 y_{lj} = \beta_0 + \beta \ln x_{lj} + \beta_2 X_l + \epsilon_{lj}.
 $$
-- However, $x_{lj}$ and $\epsilon_{lj}$ can be correlated due to a labor demand shock specitic to the skill group and the city.
+- However, $x_{lj}$ and $\epsilon_{lj}$ can be correlated due to a labor demand shock specific to the skill group and the city.
 
-## A cannonical example
+## A canonical example
 
 - Consider aggregate shocks,  $g_{kj}$, the number of people arriving in the United States from 1990 to 2000 from country group $k$ and skill group $j$.
 - Consider immigrant shares:

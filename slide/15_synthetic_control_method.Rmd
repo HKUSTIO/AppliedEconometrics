@@ -64,7 +64,7 @@ $(document).ready(function() {
 
 ## Single Treated Unit
 
-- DID requires to estimate:
+- DID requires estimating:
 $$
 \begin{split}
 \tau_{DID} 

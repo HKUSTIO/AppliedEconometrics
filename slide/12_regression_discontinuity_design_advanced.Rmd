@@ -64,7 +64,7 @@ glance.rdrobust <- function(object, ...){
 
 # Fuzzy Regression Discontinuity Design 
 
-## Treatment assignment and recipt
+## Treatment assignment and receipt
 
 - The treatment assignment is still determined by:
 $$
@@ -100,7 +100,7 @@ knitr::include_graphics("../figuretable/10_fig_1.png")
 
 ## Intent-to-treat effect
 
-- The sharp RD estimator of the effect of treatment assignment $Z_i$ on the outcome $Y_i$ now estimate:
+- The sharp RD estimator of the effect of treatment assignment $Z_i$ on the outcome $Y_i$ now estimates:
 $$
 \begin{split}
 &\lim_{x \downarrow 0} \mathbb{E}[Y_i|X_i = x] - \lim_{x \uparrow 0} \mathbb{E}[Y_i|X_i = x]\\

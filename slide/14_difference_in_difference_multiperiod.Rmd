@@ -75,7 +75,7 @@ $(document).ready(function() {
 - $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
 - Period: $t \in \{1, \cdots, T\}$.
 - Group: $G_i \in \{0, 1\}$.
-- Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, teated in period $q$.
+- Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, treated in period $q$.
 - Potential outcomes: $Y_{it}^\ast(0), Y_{it}^\ast(1)$.
 - Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(1) + (1 - D_{it}) \cdot Y_{it}^\ast(0)$.
 - There are one control (never-treated) and one treatment timing (eventually treated) groups.
@@ -139,7 +139,7 @@ where $\hat{\tau}_{r}$ is the DID estimator between cohorts $r$ and $l$ and $s_{
 - $(Y_{it}, G_{it})$, $i = 1, \cdots, N$.
 - Period: $t \in \{1, \cdots, T\}$.
 - Group: $G_i \in \{0, 1\}$.
-- Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, teated in period $q$.
+- Treatment: $D_{it} = G_i \cdot 1\{t \ge q\}$, that is, treated in period $q$.
 - Potential outcomes: $Y_{it}^\ast(0), Y_{it}^\ast(1)$.
 - Observed outcome: $Y_{it} = D_{it} \cdot Y_{it}^\ast(1) + (1 - D_{it}) \cdot Y_{it}^\ast(0)$.
 

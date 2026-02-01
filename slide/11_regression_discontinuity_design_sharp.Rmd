@@ -74,7 +74,7 @@ $(document).ready(function() {
 - There is only one cutoff.
 - Compliance with treatment assignment is perfect.
 
-## Score, cuttoff, and treatment
+## Score, cutoff, and treatment
 
 - There are $n$ units, indexed by $i = 1, \cdots, n$.
 - Each unit has a score $X_i$.
@@ -96,7 +96,7 @@ knitr::include_graphics("../figuretable/9_fig_1.png")
 
 ## Estimand
 
-- We are interested in the _shartp RD treatment effect_:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote>
+- We are interested in the _sharp RD treatment effect_:<footnote> Figure 2 of Cattaneo et al. (2020) </footnote>
 $$
 \tau_{srd} \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0) | X_i = 0].
 $$
@@ -106,7 +106,7 @@ knitr::include_graphics("../figuretable/9_fig_2.png")
 ```
 
 
-## Continuity at the cuttoff
+## Continuity at the cutoff
 
 - Assume that the regression functions $\mathbb{E}[Y_i^\ast(1) | X_i = x]$ and $\mathbb{E}[Y_i^\ast(0)| X_i = x]$ are continuous at $x = 0$.
 - Then, we have:
@@ -497,7 +497,7 @@ $$
 - Because the estimation of bias requires to estimate the $p + 1$th older local polynomials, we use additional bandwidth $b$ for the bias estimation.
 - We need to ensure $\rho = h/b \to 0$ to ensure that the bias term is asymptotically zero.
 - The asymptotic variance is the same with the conventional inference.
-- This confidence interval has a poor finite-sample performance, becuase $h/b$ is not zero in the finite sample.
+- This confidence interval has a poor finite-sample performance, because $h/b$ is not zero in the finite sample.
 - The `Bias-Corrected` row represent this result: the estimated is corrected, but the standard error is same with the conventional standard error.
 
 ## Robust bias corection
@@ -638,7 +638,7 @@ result %>% modelsummary::modelsummary()
 - The continuity assumptions that gurantee the validity of the RD design are about unobservable features and as such are inherently untestable.
 - Nevertheless, the RD designs offers an array of empirical methods that can provide useful side evidence about the plausibility of its assumptions.
 - The null treatment effect on predetermined covariates or placebo outcomes.
-- The continuity of the score density around the cuttoff.
+- The continuity of the score density around the cutoff.
 - The treatment effect at artificial cutoff values.
 - The exclusion of observations near the cutoff.
 - The sensitivity to bandwidth choices.
