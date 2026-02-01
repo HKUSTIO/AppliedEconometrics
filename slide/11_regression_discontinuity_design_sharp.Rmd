@@ -161,7 +161,7 @@ $$
 
 ```{r}
 df <-
-  haven::read_dta("../input/meyersson_2014/regdata0.dta")
+  haven::read_dta("../input/meyersson_1994/regdata0.dta")
 df <-
   df %>%
   dplyr::mutate(
@@ -411,7 +411,7 @@ glance.rdrobust <- function(object, ...){
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "uniform", p = 1, h = 20)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
@@ -420,14 +420,14 @@ result %>% modelsummary::modelsummary()
 
 <!-- ```{r} -->
 <!-- result <- df %>% dplyr::filter(abs(x) <= 20) %>% lm(data = ., formula = y ~ 1 + t + as.factor(t):x) -->
-<!-- result %>% modelsummary::modelsummary() -->
+<!-- summary(result) -->
 <!-- ``` -->
 
 ## Implementing point estimation with `rdrobust`: $h = 20$, triangular kernel
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "triangular", p = 1, h = 20)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 <!-- ## Manually implementing the same point estimation -->
@@ -452,7 +452,7 @@ bw$bws
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "triangular", p = 1, h = bw$bws[1])
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
@@ -462,7 +462,7 @@ result %>% modelsummary::modelsummary()
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "triangular", p = 1, bwselect = "mserd")
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
@@ -518,7 +518,7 @@ $$
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 ## Coverage error rate (CER) optimal bandwidth
@@ -535,7 +535,7 @@ result %>% modelsummary::modelsummary()
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, kernel = "triangular", p = 1, bwselect = "cerrd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
@@ -614,7 +614,7 @@ and $\gamma_Y, \gamma_{Y+}$, and $\gamma_{Y-}$ are some vectors.
 ```{r}
 z <- df %>% dplyr::select(vshr_islam1994, partycount, lpop1994, merkezi, merkezp, subbuyuk, buyuk)
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, covs = z, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 ## Clustering the standard error
@@ -628,7 +628,7 @@ result %>% modelsummary::modelsummary()
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 0, covs = z, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE, cluster = df$province_post)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 # Validation and Falsification Tests
@@ -662,7 +662,7 @@ rdrobust::rdplot(y = df$lpop1994, x = df$x, c = 0, binselect = "espr")
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$lpop1994, x = df$x, c = 0, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 ## Permutation test of covariate continuity
@@ -761,7 +761,7 @@ result$test$p_jk
 
 ```{r}
 result <- rdrobust::rdrobust(y = df$y, x = df$x, c = 1, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
@@ -773,7 +773,7 @@ result %>% modelsummary::modelsummary()
 ```{r}
 df_sub <- df %>% dplyr::filter(abs(x) >= 0.3)
 result <- rdrobust::rdrobust(y = df_sub$y, x = df_sub$x, c = 0, kernel = "triangular", p = 1, bwselect = "mserd", all = TRUE)
-result %>% modelsummary::modelsummary()
+summary(result)
 ```
 
 
