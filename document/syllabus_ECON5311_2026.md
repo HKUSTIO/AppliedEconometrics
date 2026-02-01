@@ -23,8 +23,6 @@ Department of Economics, Hong Kong University of Science and Technology
 
 The prerequisite is ECON 5300 Econometrics. The students are also recommended to take ECON4274 Programming Econometrics with R.
 
-### Course objectives and intended learning outcomes
-
 # Course Description
 
 This course teaches classical and recent applied econometric methods in empirical microeconomics for Ph.D. students. The goal of this course is to enable students to understand, design, and implement effective empirical strategies to support empirical claims, particularly causal claims, at the level required for professional researchers in empirical microeconomics. These empirical strategies include randomized experiments with and without compliance, regression discontinuity, difference-in-differences, and recent techniques such as causal machine learning. In addition, students will write code in R/Python to perform simulation, estimation, and inference and to learn how to read empirical microeconomics papers critically. Students also learn best practices for data science project management using modern tools including git/GitHub, VS Code/Cursor, and AI.
@@ -55,11 +53,9 @@ Tue, 9:00-12:50. We will have a break for snacks in the middle of the class.
 
 ## Required Software
 
-R with RStudio
+R, Python, Cursor or other VS Code forks, git, bash
 
 ## Evaluation
-
-Students in Hong Kong are not allowed to attend the class online. Only students outside Hong Kong who got the approval in advance can do so. The online students have to voice up to ask questions and participate in the classroom discussion. I treat in-class and online students equally in the evaluation. Because the contribution to the classroom discussion shares a substantial portion of the evaluation, I recommend online students to do their best to actively participate in the classroom discussion.
 
 Approximately A range for >= 85, B range for >= 70, and C range for >= 50.
 
@@ -82,12 +78,10 @@ Approximately A range for >= 85, B range for >= 70, and C range for >= 50.
 
 The weekly schedule is tentative and may change.
 
-- Project management and effective use of AI: Week 1
-- Potential outcome and assignment mechanism: Week 2
-- Classical randomized experiments
-  - Completely randomized experiment: Week 3
-  - Stratified randomized experiment: Week 4
-  - Clustered randomized experiment: Week 5
+- Potential outcome and assignment mechanism: Week 1
+- Project management: Week 2
+- effective use of AI: Week 3
+- Classical randomized experiments: Week 4 and 5
 - Regular assignment mechanism
   - Without noncompliers: Week 6
   - With noncompliers: Week 7
@@ -101,6 +95,7 @@ The weekly schedule is tentative and may change.
   - Multiple testing: Week 12
   - Heterogeneous treatment effects: Week 13
 - Presentations and discussions
+  - Every week
 
 ## Academic Integrity
 
@@ -240,11 +235,8 @@ I update the reference during the semester.
 - Colin Cameron, A., and Douglas L. Miller. 2015. “A Practitioner’s Guide to Cluster-Robust Inference.” The Journal of Human Resources 50 (2): 317–72.
 - Wager, Stefan, and Susan Athey. 2018. “Estimation and Inference of Heterogeneous Treatment Effects Using Random Forests.” Journal of the American Statistical Association 113 (523): 1228–42.
 
-### R
+### GitHub Repository
 
-- Garrett Grolemund, Hands-on Programming with R. https://rstudio-education.github.io/hopr/
-- Hadley Wickham and Garrett Grolemund, R for Data Science. https://r4ds.had.co.nz/
-- Hadley Wickham, R Packages. https://r-pkgs.org/
-
-
+- Project management: https://github.com/kohei-kawaguchi/Economics
+- Effective use of AI: https://github.com/kohei-kawaguchi/TestAI
 
