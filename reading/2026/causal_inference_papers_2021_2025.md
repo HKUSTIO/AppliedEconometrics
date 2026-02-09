@@ -55,7 +55,9 @@ This file is a curated reading list of papers published in the last five years (
 
 | Topic tag | Reference | Source |
 | --- | --- | --- |
-| Causal machine learning | Stevenson, Megan T., and Jennifer L. Doleac. 2024. “Algorithmic Risk Assessment in the Hands of Humans.” American Economic Journal: Economic Policy 16(4): 382–414. | https://www.aeaweb.org/articles?id=10.1257/pol.20220620 |
+| Causal machine learning; heterogeneous treatment effects | Munro, Evan, Kuang Xu, and Stefan Wager. 2025. "Treatment Effects in Market Equilibrium." American Economic Review 115(10): 3273–3321. | https://www.aeaweb.org/articles?id=10.1257/aer.20230039 |
+| Causal machine learning; double machine learning | Ellickson, Paul B., Wreetabrata Kar, and James C. Reeder. 2023. "Estimating Marketing Component Effects: Double Machine Learning from Targeted Digital Promotions." Marketing Science 42(4): 704–728. | https://pubsonline.informs.org/doi/10.1287/mksc.2022.1408 |
+| Causal machine learning | Chernozhukov, Victor, Mert Demirer, Esther Duflo, and Iván Fernández-Val. 2025. "Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments, With an Application to Immunization in India." Econometrica 93(4): 1121–1164. | https://www.econometricsociety.org/publications/econometrica/2025/07/01/FisherSchultz-Lecture-Generic-Machine-Learning-Inference-on-Heterogeneous-Treatment-Effects-in-Randomized-Experiments-With-an-Application-to-Immunization-in-India |
 
 ## Other topics (quasi-experimental)
 
