@@ -31,13 +31,12 @@ This file is a curated reading list of papers published in the last five years (
 
 | Topic tag | Reference | Source |
 | --- | --- | --- |
-| Difference-in-differences | Hahn, Anja M., Konstantin A. Kholodilin, Sofie R. Waltl, and Marco Fongoni. 2023. “Forward to the Past: Short-Term Effects of the Rent Freeze in Berlin.” Management Science (published online May 22, 2023). | https://pubsonline.informs.org/doi/full/10.1287/mnsc.2023.4775 |
-| Difference-in-differences | Lamorgese, Andrea, Megha Patnaik, Andrea Linarello, and Fabiano Schivardi. 2024. “Management Practices and Resilience to Shocks: Evidence from COVID-19.” Management Science 70(12): 9058–9072. | https://pubsonline.informs.org/doi/10.1287/mnsc.2021.01341 |
-| Difference-in-differences | Bachas, Pierre, Paul Gertler, Sean Higgins, and Enrique Seira. 2021. “How Debit Cards Enable the Poor to Save More.” The Journal of Finance 76(4): 1913–1957. | https://onlinelibrary.wiley.com/doi/10.1111/jofi.13021 |
-| Difference-in-differences | Fetzer, Thiemo. 2022. “Subsidising the Spread of COVID-19: Evidence from the UK’s Eat-Out-to-Help-Out Scheme.” The Economic Journal 132(643): 1200–1217. | https://academic.oup.com/ej/article/132/643/1200/6382847 |
-| Difference-in-differences | Chalmers, John, Yu (Steve) Liu, and Z. Jay Wang. 2021. “The Difference a Day Makes: Timely Disclosure and Trading Efficiency in the Muni Market.” Journal of Financial Economics 139(1): 313–335. | https://www.sciencedirect.com/science/article/pii/S0304405X20302257 |
-| Difference-in-differences | Bartram, Söhnke M., Kewei Hou, and Sehoon Kim. 2022. “Real Effects of Climate Policy: Financial Constraints and Spillovers.” Journal of Financial Economics 143(2): 668–696. | https://www.sciencedirect.com/science/article/abs/pii/S0304405X21002853 |
-| Difference-in-differences | Isakov, Dušan, Christophe Pérignon, and Jean-Philippe Weisskopf. 2021. “What If Dividends Were Tax-Exempt? Evidence from a Natural Experiment.” The Review of Financial Studies 34(12): 5756–5800. | https://academic.oup.com/rfs/article-abstract/34/12/5756/6124376 |
+| Difference-in-differences; 2WFE problems | Nagengast, Arne J., and Yoto V. Yotov. 2025. "Staggered Difference-in-Differences in Gravity Settings: Revisiting the Effects of Trade Agreements." American Economic Journal: Applied Economics 17(1): 271–296. | https://www.aeaweb.org/articles?id=10.1257/app.20230089 |
+| Difference-in-differences; 2WFE problems | Sager, Lutz, and Gregor Singer. 2025. "Clean Identification? The Effects of the Clean Air Act on Air Pollution, Exposure Disparities, and House Prices." American Economic Journal: Economic Policy 17(1): 1–36. | https://www.aeaweb.org/articles?id=10.1257/pol.20210248 |
+| Difference-in-differences; staggered variation | Hagedorn, Marcus, Iourii Manovskii, and Kurt Mitman. 2025. "The Impact of Unemployment Benefit Extensions on Employment: The 2014 Employment Miracle?" American Economic Journal: Macroeconomics 17(4): 168–203. | https://www.aeaweb.org/articles?id=10.1257/mac.20200239 |
+| Difference-in-differences; staggered variation | Burkhauser, Richard V., Drew McNichols, and Joseph J. Sabia. 2025. "Minimum Wages and Poverty: New Evidence from Dynamic Difference-in-Differences Estimates." The Review of Economics and Statistics (published online). | https://direct.mit.edu/rest/article-abstract/doi/10.1162/rest_a_01590/128891 |
+| Difference-in-differences; triple difference | Zuo, George W. 2021. "Wired and Hired: Employment Effects of Subsidized Broadband Internet for Low-Income Americans." American Economic Journal: Economic Policy 13(3): 447–482. | https://www.aeaweb.org/articles?id=10.1257/pol.20190648 |
+| Difference-in-differences; synthetic control | Berman, Ron, and Ayelet Israeli. 2022. "The Value of Descriptive Analytics: Evidence from Online Retailers." Marketing Science 41(6): 1074–1096. | https://pubsonline.informs.org/doi/10.1287/mksc.2022.1354 |
 
 ## Synthetic control
 
