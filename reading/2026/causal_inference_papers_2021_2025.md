@@ -50,20 +50,3 @@ This file is a curated reading list of papers published in the last five years (
 | Topic tag | Reference | Source |
 | --- | --- | --- |
 | Shift-share design | Graham, James, and Christos A. Makridis. 2023. “House Prices and Consumption: A New Instrumental Variables Approach.” American Economic Journal: Macroeconomics 15(1): 411–443. | https://www.aeaweb.org/articles?id=10.1257/mac.20200246 |
-
-## Heterogeneous treatment effects; causal machine learning
-
-| Topic tag | Reference | Source |
-| --- | --- | --- |
-| Causal machine learning; heterogeneous treatment effects | Munro, Evan, Kuang Xu, and Stefan Wager. 2025. "Treatment Effects in Market Equilibrium." American Economic Review 115(10): 3273–3321. | https://www.aeaweb.org/articles?id=10.1257/aer.20230039 |
-| Causal machine learning; double machine learning | Ellickson, Paul B., Wreetabrata Kar, and James C. Reeder. 2023. "Estimating Marketing Component Effects: Double Machine Learning from Targeted Digital Promotions." Marketing Science 42(4): 704–728. | https://pubsonline.informs.org/doi/10.1287/mksc.2022.1408 |
-| Causal machine learning | Chernozhukov, Victor, Mert Demirer, Esther Duflo, and Iván Fernández-Val. 2025. "Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments, With an Application to Immunization in India." Econometrica 93(4): 1121–1164. | https://www.econometricsociety.org/publications/econometrica/2025/07/01/FisherSchultz-Lecture-Generic-Machine-Learning-Inference-on-Heterogeneous-Treatment-Effects-in-Randomized-Experiments-With-an-Application-to-Immunization-in-India |
-
-## Other topics (quasi-experimental)
-
-| Topic tag | Reference | Source |
-| --- | --- | --- |
-| Other topics; quasi-experimental designs | Bhuller, Manudeep, Laura Khoury, and Katrine V. Løken. 2025. “Mental Health Consequences of Correctional Sentencing.” American Economic Journal: Economic Policy 17(1): 70–105. | https://www.aeaweb.org/articles?id=10.1257/pol.20220227 |
-| Other topics; quasi-experimental designs | Kandrac, John, and Bernd Schlusche. 2021. “The Effect of Bank Supervision and Examination on Risk Taking: Evidence from a Natural Experiment.” The Review of Financial Studies 34(6): 3181–3224. | https://academic.oup.com/rfs/article/34/6/3181/5912025 |
-| Other topics; quasi-experimental designs | Clifford, Christopher P., and William C. Gerken. 2021. “Property Rights to Client Relationships and Financial Advisor Incentives.” The Journal of Finance 76(5): 2409–2445. | https://onlinelibrary.wiley.com/doi/10.1111/jofi.13058 |
-
