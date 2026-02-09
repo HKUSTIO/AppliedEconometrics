@@ -43,7 +43,7 @@ This file is a curated reading list of papers published in the last five years (
 | Topic tag | Reference | Source |
 | --- | --- | --- |
 | Synthetic control | Li, Kathleen, and Venkatesh Shankar. 2023. "A Two-Step Synthetic Control Approach for Estimating Causal Effects of Marketing Events." Management Science (published online August 2, 2023). | https://pubsonline.informs.org/doi/10.1287/mnsc.2023.4878 |
-| Synthetic control | Chen, Haitao, Suman Jain, and Shiliang Yang. 2023. "The Impact of Trade Credit Provision on Retail Inventory: An Empirical Investigation Using Synthetic Controls." Management Science (published online). | https://pubsonline.informs.org/doi/abs/10.1287/mnsc.2022.4665 |
+| Synthetic control | Chen, Haitao, Suman Jain, and Shiliang Yang. 2023. "The Impact of Trade Credit Provision on Retail Inventory: An Empirical Investigation Using Synthetic Controls." Management Science (published online). | https://pubsonline.informs.org/doi/10.1287/mnsc.2022.4600 |
 
 ## Shift-share design
 
