@@ -100,7 +100,7 @@ $$
 ## Share-shift design
 
 - What are identifying assumptions for this estimator? 
-- _Share-view_: assume the shares $z_{kl}$ are exogenous (Goldsmith-Pinkham et al. 2020).
+- _Share-view_: assume the shares $z_{lk}$ are exogenous (Goldsmith-Pinkham et al. 2020).
 - _Shock-view_: assume the shocks $g_{kj}$ are exogenous (Borusyak et al 2021).
 - They differ in the assumptions and valid inference.
 
@@ -186,7 +186,7 @@ $$
 - The first-stage regression:
 $$
 \begin{split}
-x_l & = \gamma_0 + \gamma_1 B_t + \eta_{lt}\\
+x_l & = \gamma_0 + \gamma_1 B_l + \eta_l\\
 &= \gamma_0 + \gamma_1 g_2 + \gamma (g_1 - g_2) z_{l1} + \eta_l\\
 &= \tilde{\gamma}_0 + \tilde{\gamma}_1 z_{l1} + \eta_l
 \end{split}

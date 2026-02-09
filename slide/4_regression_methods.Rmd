@@ -98,10 +98,10 @@ which is the expected value of the unit-level treatment effects under the distri
 
 - For each covariate value $w$;
 $$
-\mu_0(w) \equiv \mathbb{E}[Y_i^\ast(0)|W_i = w], \mu_1 \equiv \mathbb{E}[Y_i^\ast(1) | W_i = w],
+\mu_0(w) \equiv \mathbb{E}[Y_i^\ast(0)|W_i = w], \mu_1(w) \equiv \mathbb{E}[Y_i^\ast(1) | W_i = w],
 $$
 $$
-\sigma_0^2(w) \equiv \mathbb{V}_0[Y_i^\ast(0)|W_i = w], \sigma_1^2 \equiv \mathbb{V}[Y_i^\ast(1)|W_i = w],
+\sigma_0^2(w) \equiv \mathbb{V}_0[Y_i^\ast(0)|W_i = w], \sigma_1^2(w) \equiv \mathbb{V}[Y_i^\ast(1)|W_i = w],
 $$
 $$
 \tau(w) \equiv \mathbb{E}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w], \sigma_{10}^2(w) \equiv \mathbb{V}[Y_i^\ast(1) - Y_i^\ast(0)| W_i = w].
@@ -210,7 +210,7 @@ $$
 $$
 where:
 $$
-s_0^2 \equiv \frac{1}{N_0 - 1} \sum_{i: Z_i = 0} (Y_i - \overline{Y})^2, s_1^2 \equiv \frac{1}{N_1 - 1} \sum_{i: Z_i = 1} (Y_i - \overline{Y})^2.
+s_0^2 \equiv \frac{1}{N_0 - 1} \sum_{i: Z_i = 0} (Y_i - \overline{Y}_0)^2, s_1^2 \equiv \frac{1}{N_1 - 1} \sum_{i: Z_i = 1} (Y_i - \overline{Y}_1)^2.
 $$
 - Whereas $\widehat{\mathbb{V}}_{Neyman}$ for $\hat{\tau}_{fs}$ is justified as a conservative estimator for the variance of $\hat{\tau}_{fs}$ due to random assignment, $\widehat{\mathbb{V}}_{hetero}$ is justified as a consistent estimator to the variance of $\hat{\tau}_{ols}$ under random sampling.
 

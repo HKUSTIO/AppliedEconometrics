@@ -3379,7 +3379,7 @@ G_i \equiv
 N_{co} \equiv \sum_{i = 1}^N 1_{G_i = co}, N_{nc} \equiv \sum_{i = 1}^N 1_{G_i = nc}.
 \]</li>
 <li>The sample fractions of compliers and noncompliers \[
-\pi_{co} \equiv \frac{N_{co}}{N}, \pi_{nt} \equiv \frac{N_{nc}}{N} = 1 - \pi_{co}.
+\pi_{co} \equiv \frac{N_{co}}{N}, \pi_{nc} \equiv \frac{N_{nc}}{N} = 1 - \pi_{co}.
 \]</li>
 </ul>
 
@@ -3392,7 +3392,7 @@ ITT_D \equiv \frac{1}{N}\sum_{i = 1}^N[D_i^\ast(1) - D_i^\ast(0)],
 \widehat{ITT}_D \equiv \overline{D}_1 - \overline{D}_0 = \overline{D}_1.
 \]</li>
 <li>The standard error is also estimated by: \[
-\widehat{\mathbb{V}}(\widehat{ITT}_D) \equiv \frac{s_{W, 0}^2}{N_0} + \frac{s_{W, 1}^2}{N_1}.
+\widehat{\mathbb{V}}(\widehat{ITT}_D) \equiv \frac{s_{D, 0}^2}{N_0} + \frac{s_{D, 1}^2}{N_1}.
 \]</li>
 </ul>
 
@@ -3413,9 +3413,9 @@ ITT_Y \equiv \frac{1}{N}\sum_{i = 1}^N\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D
 
 <ul>
 <li>Using the ITT effect for the outcome by compliance status: \[
-ITT_{Y, co} \equiv \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\}, 
+ITT_{Y, co} \equiv \frac{1}{N_{co}} \sum_{i: G_i = co}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\}, 
 \] and: \[
-ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\},
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\},
 \] we can decompose \(ITT_Y\) as: \[
 ITT_Y = ITT_{Y, co} \cdot ITT_D + ITT_{Y, nc} \cdot (1 - ITT_D).
 \]</li>
@@ -3469,7 +3469,7 @@ Y_i^\ast(0, 0) = Y_i^\ast(1, 0).
 
 <ul>
 <li>The exclusion restriction for noncompliers implies: \[
-ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i = 1: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\} = 0.
+ITT_{Y, nc} \equiv \frac{1}{N_{nc}} \sum_{i: G_i = nc}\{Y_i^\ast[1, D_i^\ast(1)] - Y_i^\ast[0, D_i^\ast(0)]\} = 0.
 \]</li>
 <li>Therefore: \[
 ITT_Y = ITT_{Y, co} \cdot ITT_D + ITT_{Y, nc} \cdot (1 - ITT_D) = ITT_{Y, co} \cdot ITT_D,
@@ -3491,7 +3491,7 @@ Y_i^\ast(0, 0) = Y_i^\ast(1, 0), Y_i^\ast(0, 1) = Y_i^\ast(1, 1).
 \]</li>
 </ul></li>
 <li>If this assumption holds: \[
-ITT_{Y, co} = \frac{1}{N_{co}} \sum_{i = 1: G_i = co}\{Y_i^*(1) - Y_i^*(0)\},
+ITT_{Y, co} = \frac{1}{N_{co}} \sum_{i: G_i = co}\{Y_i^*(1) - Y_i^*(0)\},
 \] which we call the <strong>local average treatment effect (LATE)</strong> \(\tau_{late}\).</li>
 </ul>
 
@@ -3892,8 +3892,8 @@ D =1\{e(Z, X) \ge U_D\}, U_D|X \sim U[0, 1].
 
 <ul>
 <li>Chapter 23-24, Guido W. Imbens and Donald B. Rubin, 2015, Causal Inference for Statistics, Social, and Biomedical Sciences, Cambridge University Press.</li>
-<li>Section 9, Athey, Susan, and Guido Imbens. 2016. “The Econometrics of Randomized Experiments.” arXiv [stat.ME]. arXiv. <a href='http://arxiv.org/abs/1607.00698' title=''>http://arxiv.org/abs/1607.00698</a>.</li>
-<li>Vytlacil, Edward J. 2002. “Independence, Monotonicity, and Latent Index Models: An Equivalence Result”, Econometrica 70 (1): 331–41.</li>
+<li>Section 9, Athey, Susan, and Guido Imbens. 2016. &ldquo;The Econometrics of Randomized Experiments.&rdquo; arXiv [stat.ME]. arXiv. <a href='http://arxiv.org/abs/1607.00698' title=''>http://arxiv.org/abs/1607.00698</a>.</li>
+<li>Vytlacil, Edward J. 2002. &ldquo;Independence, Monotonicity, and Latent Index Models: An Equivalence Result&rdquo;, Econometrica 70 (1): 331–41.</li>
 <li>Heckman and Vytlacil (2005) &ldquo;Structural Equations, Treatment Effects, and Econometric Policy Evaluation&rdquo;, Econometrica 73 (3): 669-738.</li>
 </ul></article></slide>
 

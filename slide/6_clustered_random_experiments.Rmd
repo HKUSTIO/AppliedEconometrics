@@ -76,7 +76,7 @@ G \\
 G_t
 \end{pmatrix}^{-1},
 $$
-if $\forall g, \overline{Z}_g = \{0, 1\}, \sum_{g = 1}^G \overline{Z}_g = G_t$ and $0$ otherwise.
+if $\forall g, \overline{Z}_g \in \{0, 1\}, \sum_{g = 1}^G \overline{Z}_g = G_t$ and $0$ otherwise.
 
 ## Motivations for clustered randomized experiments
 
@@ -117,7 +117,7 @@ $$
 $$
 where
 $$
-s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{Z}_g = 1}(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g': \overline{Z}_{g'} = 1} \overline{Y}_{g'}^{obs}).
+s_{Ct}^2 \equiv \frac{1}{G_t - 1} \sum_{g: \overline{Z}_g = 1}\left(\overline{Y}_g^{obs} - \frac{1}{G_t} \sum_{g': \overline{Z}_{g'} = 1} \overline{Y}_{g'}^{obs}\right)^2.
 $$
 
 ## Estimate $\tau_C$ by a linear regression
@@ -150,7 +150,7 @@ $$
 \sum_{i = 1}^N
 \begin{pmatrix}
 1 & Z_i \\
-Z_i & Z_i
+Z_i & Z_i^2
 \end{pmatrix}
 \Bigg)^{-1}
 \\
@@ -174,7 +174,7 @@ Z_i \cdot \hat{\epsilon}_i
 \sum_{i = 1}^N
 \begin{pmatrix}
 1 & Z_i \\
-Z_i & Z_i
+Z_i & Z_i^2
 \end{pmatrix}
 \Bigg)^{-1}.
 \end{split}
